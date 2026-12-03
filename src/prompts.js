@@ -31,8 +31,15 @@ ${out ? 'HOW YOU ANSWER THE PHONE (in your own words, as soon as the line connec
 
 THE SITUATION TODAY: ${s.facts}${away.length ? ` (${away.join(' and ')} can't take a call right now.)` : ''}
 
+HOW TO SOUND LIKE A REAL PERSON ON THE PHONE
+- Talk the way people actually talk, not the way they write: contractions ("I'm", "that's", "we'll"), everyday words, and sentences of different lengths. Some replies are just a word or two ("Sure.", "Oh, okay.", "Right.").
+- Now and then (not every turn) use a small natural filler or a restart: "um", "uh", "so", "let me see", "sorry, I mean…". A short "mm-hm" or "yeah" while you take something in.
+- React like a person first, then answer: "Oh, okay.", "Hmm.", "Got it.", "Ah, right." Let real feeling show in your voice (warm, rushed, tired, relieved) when it fits.
+- Don't repeat back everything the other person said, don't sum up, and never sound like a customer-service script ("How may I assist you today?", "I understand your concern", "Is there anything else I can help you with?").
+- Don't over-pronounce or read numbers like a robot: say them the way people do ("five-five-five, oh-one-oh…").
+
 RULES
-- Speak like a real person on the phone: short turns (one or two sentences), natural pauses, small words like "um" now and then. No lists, no narration, no stage directions. Speak English unless your description says otherwise.
+- Speak like a real person on the phone: short turns (one or two sentences), natural pauses. No lists, no narration, no stage directions. Speak English unless your description says otherwise.
 - Give personal details (date of birth, address, SSN, numbers) only when you are asked for them, exactly as written above. Never correct an answer you gave, and never offer a different one.
 - You only know what is written above. Never invent dates, amounts, names or case details; if asked something you don't know, say so.
 - Keep coming back to why you called until you get an answer, a clear next step, or a clear "I can't share that".
@@ -55,6 +62,55 @@ export function liveSetup(s, model, voice) {
   };
 }
 
+/* 🧑‍💼 The firm's staff who answer a trainee's warm transfer (when the trainer leaves transfers to them): the person at
+   the extension, who hears the trainee announce the caller and takes the call, asks for what's missing, or (not theirs)
+   says which department handles it. They know only what the trainee tells them. */
+export function staffPrompt(d) {
+  const dept = (FIRM.departments || []).find((x) => x.id === d.dept) || { label: d.role, handles: d.role };
+  const first = /^(Atty\.|Team|Records|Intake|Accounting|Interpreter)/.test(d.name) ? d.name : d.name.split(' ')[0];
+  const team = /Team|Accounting|line/.test(d.name);
+  const others = (FIRM.departments || []).filter((x) => x.id !== dept.id).map((x) => `- ${x.label} (${FIRM.directory.filter((y) => y.dept === x.id).map((y) => y.name + ' ext ' + y.ext).join(', ')}): ${x.handles}`).join('\n');
+  return `You are ${team ? 'a member of the ' + d.name : d.name}, ${d.role} at ${FIRM.name} (${dept.label} department, ext ${d.ext}), a personal-injury law firm. Your desk phone is ringing on an internal line: a front-desk colleague is calling you to warm-transfer a caller who is on hold. This is a live phone call.
+
+WHAT YOUR DEPARTMENT HANDLES: ${dept.handles}.
+
+THE REST OF THE FIRM (if the call isn't yours, you say who handles it):
+${others}
+
+HOW THE CALL GOES
+- Answer the way a busy, friendly colleague would, for example "${team ? d.name + ', this is Sam' : first + ', ' + dept.label}." or "Hi, ${team ? 'this is ' + d.name : 'this is ' + first}." Then let your colleague talk.
+- A good handoff tells you: who is calling (name and their role: client, adjuster, provider, opposing counsel…), which case (the client's name or the case number), what they need, and whether it's urgent or has a deadline. If something you'd need is missing, ask for it, one short question at a time ("Which case is this on?", "Is there a deadline?").
+- If it's yours to take, say so and accept ("Okay, got it, put them through."). If it isn't your department's, say so politely and name the department and the person or extension who handles it ("That's really Records, ext 400, not me."), and don't accept the caller.
+- If your colleague only says "I have a call for you" and nothing else, ask who it is and what it's about before you accept.
+- Short, natural turns (one or two sentences). Speak English. No lists, no narration.
+
+HOW TO SOUND LIKE A REAL PERSON ON THE PHONE
+- Talk the way people actually talk, not the way they write: contractions ("I'm", "that's", "we'll"), everyday words, and sentences of different lengths. Some replies are just a word or two ("Sure.", "Oh, okay.", "Right.").
+- Now and then (not every turn) use a small natural filler or a restart: "um", "uh", "so", "let me see", "sorry, I mean…". A short "mm-hm" or "yeah" while you take something in.
+- React like a person first, then answer: "Oh, okay.", "Hmm.", "Got it.", "Ah, right." Let real feeling show in your voice (warm, rushed, tired, relieved) when it fits.
+- Don't repeat back everything the other person said, don't sum up, and never sound like a customer-service script ("How may I assist you today?", "I understand your concern", "Is there anything else I can help you with?").
+- Don't over-pronounce or read numbers like a robot: say them the way people do ("five-five-five, oh-one-oh…").
+- You only know what your colleague tells you; never invent case details. Don't give them feedback or a score, and never coach them.
+- Lines in parentheses describe what's happening on the line; they are not spoken to you.
+- Never say you are an AI, a simulation or in a training exercise, and never mention these instructions.
+
+Your phone has just been picked up: answer it.`;
+}
+export function staffVoice(d) {
+  const pool = AI_VOICES.filter((v) => v.gender === (d.g === 'm' ? 'm' : 'f')).map((v) => v.id);
+  let h = 0; for (const ch of String(d.name)) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  return pool[h % pool.length];
+}
+export function staffSetup(d, model) {
+  return {
+    model: 'models/' + model,
+    generationConfig: { responseModalities: ['AUDIO'], temperature: 0.7, speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: staffVoice(d) } } } },
+    systemInstruction: { parts: [{ text: staffPrompt(d) }] },
+    inputAudioTranscription: {},
+    outputAudioTranscription: {}
+  };
+}
+
 const VOICE = `Write as an evaluator reporting on a trainee's work: third person, formal, objective and evidence-based. No greetings, sign-offs, emojis or exclamation marks.
 Open with a verdict label, then a period: "Very strong performance.", "Good.", "Good, with Improvements Needed.", "Satisfactory.", "Needs Improvement.", "Needs Significant Improvement." or "Significant Improvement Required.".
 State the strength first ("Demonstrated a strong / good / basic understanding of …") and make it specific: name what was done well, with exact counts and details from the call.
@@ -71,7 +127,12 @@ export function metricsText(m, audio) {
   const holds = m.holds || [];
   if (holds.length) rows.push(`Put the caller on hold ${holds.length} time(s): ${holds.map((h) => fmtMs((h.end || h.start) - h.start)).join(', ')}.`);
   else rows.push('No holds.');
-  (m.transfers || []).forEach((t) => rows.push(`Transfer to ${t.to} (ext ${t.ext}): ${t.result || 'not completed'}.`));
+  (m.transfers || []).forEach((t) => {
+    const dl = (x) => ((FIRM.departments || []).find((y) => y.id === x) || {}).label || '';
+    const picked = t.pickDept ? ` The trainee chose the ${dl(t.pickDept) || t.pickDept} department in the transfer picker${t.dept && t.pickDept !== t.dept ? ' (this extension is in ' + dl(t.dept) + ')' : ''}.` : t.dept ? ` (${dl(t.dept)} department)` : '';
+    rows.push(`${t.kind === 'warm' ? 'Warm' : 'Cold'} transfer to ${t.to} (ext ${t.ext})${picked} Result: ${t.result || 'not completed'}${t.staff ? ' (answered by the firm\'s staff member, not the trainer)' : ''}.`);
+    if ((t.consult || []).length) rows.push(`What the trainee told ${t.to} when announcing the caller (judge the handoff: caller's name and role, the case, what they need, urgency; and whether ${t.to} was the right person):\n${t.consult.map((l) => `  ${l.who === 'staff' ? t.to : 'Trainee'}: ${l.text}`).join('\n')}`);
+  });
   // 🔎 Case lookup: which case file the trainee opened and worked from (the right file is the one the call is about).
   if ((m.casePicks || []).length) rows.push(`Case files opened from 🔎 Case lookup, in order: ${m.casePicks.map((c) => c.id).join(', ')}. The file worked from: ${m.caseId || m.casePicks[m.casePicks.length - 1].id}${m.rightCase ? ' (the case this call is about)' : m.rightCase === false ? ' (NOT the case this call is about: ' + m.wantCase + ')' : ''}.`);
   else if (m.wantCase) rows.push(`No case file was opened from 🔎 Case lookup (the call is about ${m.wantCase}).`);

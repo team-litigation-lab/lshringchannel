@@ -11,6 +11,7 @@
    isn't available (the caller's lines can be read aloud).
 
    AiCall.start({ callId, onState, onLine, onError, onNotice })  → 'voice' | 'text'
+     (🧑‍💼 a staff member answering a transfer: livePath, textPath, extra (more for those requests), openWith (they speak first))
      onState: connecting · live · ended      onLine(who, text, id)   who: trainee | caller
    AiCall.hold(on) · mute(on) · transfer(name, available) · say(text) · stop() → { transcript, recording }
    ========================================================= */
@@ -53,7 +54,7 @@
     const skip = [];
     for (let tries = 0; tries < 6 && C === call; tries++) {
       let t;
-      try { t = await API.post('/api/ai/live', { callId: opts.callId, skip }); }
+      try { t = await API.post(opts.livePath || '/api/ai/live', Object.assign({ callId: opts.callId, skip }, opts.extra || {})); }
       catch (e) { return startText(call, (e.message || 'Live voice isn\'t available') + ' This call is typed instead.'); }
       if (C !== call) return 'ended';
       call.maxSeconds = t.maxSeconds;
@@ -122,7 +123,9 @@
     } catch (e) { call.rec = null; }
     call.opts.onState && call.opts.onState('live');
     timeLimit(call);
-    call.kick = setTimeout(() => { if (C === call && !call.heard) say('(The person who answered hasn\'t said anything yet.)', true); }, 4500);
+    // 🧑‍💼 A staff member answering a transfer speaks first (openWith); an AI caller waits for the trainee's greeting.
+    if (call.opts.openWith) say(call.opts.openWith, true);
+    else call.kick = setTimeout(() => { if (C === call && !call.heard) say('(The person who answered hasn\'t said anything yet.)', true); }, 4500);
   }
 
   function timeLimit(call) {
@@ -171,7 +174,29 @@
     gain.gain.value = 1.8 * vol();   // 🔉 the phone's volume slider
     comp.connect(gain); gain.connect(ctx.destination);
     call.voiceGain = gain;
+    // ☎ A colleague on a desk phone (phoneLine): the voice through a handset's band (about 250 Hz to 3.6 kHz, a little warmth
+    // around 1.5 kHz) over a faint office room tone, so it sounds like a person down the hall, not a studio voice.
+    if (call.opts.phoneLine) {
+      const hp = ctx.createBiquadFilter(), lp = ctx.createBiquadFilter(), mid = ctx.createBiquadFilter();
+      hp.type = 'highpass'; hp.frequency.value = 250; hp.Q.value = 0.7;
+      lp.type = 'lowpass'; lp.frequency.value = 3600; lp.Q.value = 0.7;
+      mid.type = 'peaking'; mid.frequency.value = 1500; mid.gain.value = 2.5; mid.Q.value = 0.9;
+      hp.connect(lp); lp.connect(mid); mid.connect(comp);
+      roomTone(call, gain);
+      return (call.voiceOut = hp);
+    }
     return (call.voiceOut = comp);
+  }
+  // A soft, steady office hum under the line (brown-ish noise, well below the voice), from the moment the phone picks up.
+  function roomTone(call, out) {
+    try {
+      const ctx = call.ctx, len = ctx.sampleRate * 2, buf = ctx.createBuffer(1, len, ctx.sampleRate), ch = buf.getChannelData(0);
+      let last = 0; for (let i = 0; i < len; i++) { last = (last + 0.02 * (Math.random() * 2 - 1)) / 1.02; ch[i] = last * 3.5; }
+      const src = ctx.createBufferSource(), lp = ctx.createBiquadFilter(), g = ctx.createGain();
+      src.buffer = buf; src.loop = true; lp.type = 'lowpass'; lp.frequency.value = 900; g.gain.value = 0.012;
+      src.connect(lp); lp.connect(g); g.connect(out); src.start();
+      call.room = src;
+    } catch (e) {}
   }
   const vol = () => (window.App && App.volume != null ? App.volume : 1);
   function setVol(v) { if (C && C.voiceGain) C.voiceGain.gain.value = 1.8 * v; }
@@ -184,13 +209,16 @@
     if (why) call.opts.onNotice && call.opts.onNotice(why);
     call.opts.onState && call.opts.onState('live');
     call.maxSeconds = call.maxSeconds || 0;
+    if (call.opts.openWith) textTurn(call, '');
     return 'text';
   }
   async function textTurn(call, text) {
     if (text) { call.heard = true; call.line = null; addText(call, 'trainee', text); call.line = null; }
     call.busy = true; call.opts.onBusy && call.opts.onBusy(true);
     try {
-      const r = await API.post('/api/ai/text', { callId: call.opts.callId, text: text || '' });
+      const r = call.opts.textPath
+        ? await API.post(call.opts.textPath, Object.assign({ callId: call.opts.callId, turns: call.transcript.map((x) => ({ who: x.who === 'caller' ? 'staff' : 'trainee', text: x.text })) }, call.opts.extra || {}))
+        : await API.post('/api/ai/text', { callId: call.opts.callId, text: text || '' });
       if (C !== call || call.ended) return;
       if (r.text) { call.line = null; addText(call, 'caller', r.text); call.line = null; speak(call, r.text); }
     } catch (e) { call.opts.onError && call.opts.onError(e.message); }
@@ -200,10 +228,21 @@
     if (!call.opts.readAloud || !window.speechSynthesis) return;
     try {
       const u = new SpeechSynthesisUtterance(text);
-      const vs = speechSynthesis.getVoices().filter((v) => /^en/i.test(v.lang));
-      if (vs.length) u.voice = vs[(call.opts.gender === 'm' ? 1 : 0) % vs.length];
-      u.rate = 1.02; speechSynthesis.speak(u);
+      u.voice = humanVoice(call.opts.gender);
+      u.rate = 1.0; u.pitch = 1; speechSynthesis.speak(u);
     } catch (e) {}
+  }
+
+  /* The most natural-sounding English voice this browser has (the neural "Natural" / Google / premium ones first),
+     a man's or a woman's to suit the speaker, rather than the first robotic one on the list. */
+  const MALE = /\b(male|man|guy|david|mark|james|guy|george|daniel|ryan|eric|christopher|andrew|brian|roger|steffan|tony|davis|jason|aaron|fred|alex|tom)\b/i;
+  const FEMALE = /\b(female|woman|zira|aria|jenny|samantha|karen|susan|hazel|libby|sonia|michelle|emma|ava|allison|victoria|moira|tessa|fiona|serena|joanna|salli|kendra)\b/i;
+  function humanVoice(gender) {
+    const vs = (window.speechSynthesis ? speechSynthesis.getVoices() : []).filter((v) => /^en[-_]/i.test(v.lang) || /^en$/i.test(v.lang));
+    if (!vs.length) return null;
+    const score = (v) => (/natural|neural|online/i.test(v.name) ? 8 : 0) + (/google|premium|enhanced|siri/i.test(v.name) ? 4 : 0) + (/en[-_]US/i.test(v.lang) ? 2 : 0)
+      + (gender === 'm' ? (MALE.test(v.name) ? 3 : FEMALE.test(v.name) ? -3 : 0) : (FEMALE.test(v.name) ? 3 : MALE.test(v.name) ? -3 : 0));
+    return vs.slice().sort((a, b) => score(b) - score(a))[0];
   }
 
   /* ---------- controls ---------- */
@@ -241,6 +280,7 @@
     call.ended = true;
     if (call.offMic) { call.offMic(); call.offMic = null; }
     clearTimeout(call.kick); clearTimeout(call.warn); clearTimeout(call.limit);
+    try { if (call.room) call.room.stop(); } catch (e) {}
     try { if (call.ws && call.ws.readyState <= 1) call.ws.close(1000); } catch (e) {}
     flush(call);
     try { if (call.src) call.src.disconnect(); } catch (e) {}

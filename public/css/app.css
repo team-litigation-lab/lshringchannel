@@ -353,6 +353,17 @@ table.list tr.click:hover td { background: #f8fafc; }
 .case-body .row { margin-top: 8px; }
 .dir-row { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid #eef2f7; }
 .dir-row .ext { font-family: var(--mono); font-weight: 700; color: var(--navy); width: 44px; }
+.tx-dept { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 4px 0 10px; }
+.tx-dept select { flex: 1 1 240px; }
+.tx-dept #txDeptWhat { flex: 1 1 100%; }
+.dev-msg .staff-lines { max-height: 180px; margin-top: 8px; background: rgba(255,255,255,.06); border-radius: 8px; font-size: 13px; }
+.dev-msg .staff-lines .tl { color: #0f172a; font-size: 13px; }
+.soft.wide { grid-column: 1 / -1; }
+.xfer-panel .staff-lines { max-height: 220px; margin-top: 8px; }
+.tx-review { display: flex; flex-direction: column; gap: 10px; margin: 12px 0; }
+.tx-item { border: 1px solid var(--line, #e2e8f0); border-radius: 10px; padding: 10px 12px; }
+.tx-item .row { gap: 8px; flex-wrap: wrap; }
+.tx-item .staff-lines { max-height: 240px; margin-top: 8px; }
 .rules li { margin-bottom: 8px; }
 .transcript { max-height: 360px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; padding: 4px; }
 .tl { max-width: 85%; padding: 7px 11px; border-radius: 12px; font-size: 14px; }

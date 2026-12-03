@@ -127,7 +127,20 @@
     const d = c.audioStats && c.audioStats.deadAir;
     if (d) out.push(`<div class="stat ${d.count ? 'bad' : 'good'}" title="Both sides silent for 4 seconds or more (holds excluded), measured in the recording"><div class="v">${d.count}</div><div class="k">Dead air ${d.count ? `· ${d.total} s, longest ${d.longest} s` : '(none over 4 s)'}</div></div>`);
     if (m.endedBy) out.push(`<div class="stat"><div class="v" style="font-size:15px">${m.endReason === 'transferred' ? 'Transferred' : m.endReason === 'disconnected' ? 'Dropped' : esc(m.endedBy === 'trainer' || m.endedBy === 'caller' ? 'Caller' : 'Trainee')}</div><div class="k">Ended the call</div></div>`);
-    return `<div class="stats">${out.join('')}</div>`;
+    return `<div class="stats">${out.join('')}</div>${transfersHTML(tx)}`;
+  }
+  /* ↪ Each transfer to a firm extension: warm or cold, the department the trainee picked against the extension's own,
+     what happened, and (🧑‍💼 the firm's staff answered) how the trainee announced the caller. */
+  function transfersHTML(tx) {
+    const deps = App.cfg.firm.departments || [], dl = (id) => (deps.find((d) => d.id === id) || {}).label || '';
+    const rows = tx.filter((x) => !x.trainee && (x.dept || x.pickDept || (x.consult || []).length));
+    if (!rows.length) return '';
+    const res = (r) => ({ connected: '✅ handed over', consult: 'announced', voicemail: '📨 voicemail', 'no-answer': '📵 no answer', cancelled: '↩ taken back', returned: '↩ taken back after announcing' }[r] || (r ? esc(r) : 'not finished'));
+    return `<div class="tx-review">${rows.map((x) => {
+      const match = x.pickDept && x.dept ? (x.pickDept === x.dept ? `<span class="badge green">🏢 ${esc(dl(x.pickDept))} ✓</span>` : `<span class="badge red" title="The extension is in ${esc(dl(x.dept))}">🏢 Picked ${esc(dl(x.pickDept))}, ext is ${esc(dl(x.dept))}</span>`) : x.dept ? `<span class="badge">🏢 ${esc(dl(x.dept))}</span>` : '';
+      return `<div class="tx-item"><div class="row"><b>↪ ${x.kind === 'warm' ? 'Warm' : 'Cold'} transfer to ${esc(x.to)} (ext ${esc(x.ext)})</b>${match}${x.staff ? '<span class="badge blue">🧑‍💼 staff answered</span>' : ''}<span class="spacer"></span><span class="small">${res(x.result)}</span></div>
+        ${(x.consult || []).length ? `<div class="transcript staff-lines">${x.consult.map((l) => `<div class="tl ${l.who === 'staff' ? 'caller' : 'trainee'}"><b>${l.who === 'staff' ? esc(x.to) : 'Trainee'}</b>${esc(l.text)}</div>`).join('')}</div>` : ''}</div>`;
+    }).join('')}</div>`;
   }
 
   // A WebM from MediaRecorder reports an endless duration: jump to the end once so the player learns it, then play.

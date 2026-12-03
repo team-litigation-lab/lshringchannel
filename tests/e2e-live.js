@@ -50,6 +50,9 @@ const playCall = async (pg, sid) => {
   ok('LSH CommX\'s own link shows the way to the Portal, with no trainee sign-in form (and the old sign-in is gone)');
   await tr.goto(Portal.trainer(B, 'Coach Ana'));
   await tr.waitForSelector('#roster .tr[data-tid]');
+  // 🧑‍💼 This test has the trainer answer transfers as the extension (the firm's staff answering is e2e-staff.js).
+  await tr.click('#roster label:has(#pkStaff)');
+  await tr.waitForFunction(() => !document.querySelector('#pkStaff').checked);
   const ext = (await tr.textContent('#roster .tr[data-tid] .bt')).match(/ext (\d+)/);
   if (!ext || ext[1] !== '7001') throw new Error('The trainee should have desk extension 7001: ' + (await tr.textContent('#roster .tr[data-tid] .bt')));
   if (!/ext 7001/.test(await te.textContent('#device .dev-head'))) throw new Error('The trainee\'s phone should show its extension');

@@ -34,6 +34,9 @@ const BATCH = 'B110426';
   await riley.goto(Portal.trainee(B, 'Riley Park', BATCH)); await riley.waitForSelector('#device .lcd');
   await sam.goto(Portal.trainee(B, 'Sam Lee', BATCH)); await sam.waitForSelector('#device .lcd');
   await tr.goto(Portal.trainer(B, 'Coach Dee')); await tr.waitForSelector('#dialer .dialpad');
+  // 🧑‍💼 This test has the trainer answer transfers as the extension (the firm's staff answering is e2e-staff.js).
+  await tr.click('#roster label:has(#pkStaff)');
+  await tr.waitForFunction(() => !document.querySelector('#pkStaff').checked);
   const ext = {};
   for (const [n, p] of [['jamie', jamie], ['riley', riley], ['sam', sam]]) { await p.waitForFunction(() => App.myExt); ext[n] = await p.evaluate(() => App.myExt); }
   await jamie.waitForFunction((e) => (App.peers || []).some((x) => x.ext === e), ext.sam);
@@ -65,6 +68,7 @@ const BATCH = 'B110426';
   await jamie.waitForFunction(() => !App.p.held);
   ok('Riley put the caller on hold (Jamie is told, and hears the music) and took them back');
   await riley.click('#device [data-act="transfer"]');
+  await riley.selectOption('.modal #txDept', 'attorneys');   // 🏢 the department first, then the person
   await riley.waitForSelector('.modal [data-tx="cold"][data-ext="201"]');
   if (!(await riley.$eval('.modal [data-tx][data-tid]', (b) => b.disabled))) throw new Error('A practice call between trainees can\'t go to a third trainee');
   await riley.click('.modal [data-tx="cold"][data-ext="201"]');
@@ -188,6 +192,7 @@ const BATCH = 'B110426';
 
   /* 🗣 Warm transfer to a firm extension: the trainer answers as the attorney, Sam announces the caller, then completes it. */
   await sam.click('#device [data-act="transfer"]');
+  await sam.selectOption('.modal #txDept', 'attorneys');
   await sam.waitForSelector('.modal [data-tx="warm"][data-ext="202"]');
   await sam.click('.modal [data-tx="warm"][data-ext="202"]');
   await tr.waitForSelector('#xfer [data-xfer="consult"]', { timeout: 20000 });

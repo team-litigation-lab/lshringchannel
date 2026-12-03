@@ -20,7 +20,9 @@
   const C = window.Console = {};
   const remote = () => document.getElementById('remoteAudio');
   const active = (t) => t && ['ringing', 'connecting', 'live'].includes(t.status);
-  const pick = C.pick = { dial: '', traineeId: '', scenarioId: '', track: 'reception', record: true, withhold: false, batch: '', graded: null, voice: '', aiPool: [] };
+  const pick = C.pick = { dial: '', traineeId: '', scenarioId: '', track: 'reception', record: true, withhold: false, batch: '', graded: null, voice: '', aiPool: [], staff: true };
+  // 🧑‍💼 The firm's staff answer the trainee's transfers (on by default; off: the trainer answers as the extension). Kept on this computer.
+  try { if (localStorage.getItem('mcv_staff') === '0') pick.staff = false; } catch (e) {}
   // 📋 Graded mock call: starts as ⚙️ Setup says, then as the trainer last left it (on this computer).
   const gradedPick = () => {
     if (pick.graded === null) { let v = null; try { v = localStorage.getItem('mcv_graded'); } catch (e) {} pick.graded = v === null ? !!(App.cfg.settings && App.cfg.settings.defaultGraded) : v === '1'; }
@@ -168,10 +170,25 @@
         return;
       case 'transfer':
         if (!mine) return;
-        t.transfer = { to: m.to, ext: m.ext, role: m.role, kind: m.kind || 'cold', unavailable: !!m.unavailable, at: Date.now() };
+        t.transfer = { to: m.to, ext: m.ext, role: m.role, dept: m.dept || '', kind: m.kind || 'cold', unavailable: !!m.unavailable, staff: !!m.staff, lines: [], at: Date.now() };
         Sounds.beep();
         renderTransfer();
         return;
+      // 🧑‍💼 The staff member at the extension answered (or its voicemail did), on the trainee's phone.
+      case 'transfer-result':
+        if (!mine || !t.transfer || !m.staff) return;
+        t.transfer.result = m.result;
+        renderTransfer();
+        return;
+      case 'staff-line': {
+        if (!mine || !t.transfer) return;
+        const ls = t.transfer.lines = t.transfer.lines || [];
+        const l = ls.find((x) => x.id === m.id);
+        if (l) l.text = m.text; else ls.push({ id: m.id, who: m.who, text: m.text });
+        const box = U.$('#xferLines');
+        if (box) { box.innerHTML = staffLinesHTML(t.transfer); box.scrollTop = box.scrollHeight; } else renderTransfer();
+        return;
+      }
       case 'note':
         if (!mine) return;
         { const before = t.note || {}; t.note = m.note || {}; renderLiveNote(before); }
@@ -525,7 +542,7 @@
     VoIP.ice();   // warm up the TURN credentials
     App.t = null;
     const graded = gradedPick();
-    App.board.send({ t: 'ring', traineeId: pick.traineeId, scenarioId: pick.scenarioId || '', track: pick.track, graded, record: (pick.record || graded) && App.cfg.features.recordings, withhold: pick.withhold });
+    App.board.send({ t: 'ring', traineeId: pick.traineeId, scenarioId: pick.scenarioId || '', track: pick.track, graded, record: (pick.record || graded) && App.cfg.features.recordings, withhold: pick.withhold, staff: pick.staff });
   }
 
   /* ⚡ While the trainee's phone rings, the connection is built and its offer made (held back until they answer), so
@@ -710,6 +727,7 @@
         <label class="soft ${graded ? 'on' : ''} ${onCall ? 'dis' : ''}" title="Graded mock calls are recorded, autograded on the program's Mock Calls Metrics, and listed in 📋 Graded calls"><input type="checkbox" id="pkGraded" ${graded ? 'checked' : ''} ${onCall ? 'disabled' : ''}><i class="dot"></i>📋 Graded</label>
         <label class="soft ${rec ? 'on' : ''} ${recOk && !graded && !onCall ? '' : 'dis'}" title="${recOk ? (graded ? 'Graded calls are always recorded' : 'Record the call (both voices) for the review') : 'Recordings aren\'t set up on this site'}"><input type="checkbox" id="pkRec" ${rec ? 'checked' : ''} ${recOk && !graded && !onCall ? '' : 'disabled'}><i class="dot"></i>Record</label>
         <label class="soft ${pick.withhold ? 'on' : ''} ${onCall ? 'dis' : ''}" title="The trainee's phone shows PRIVATE CALLER instead of the caller ID"><input type="checkbox" id="pkHide" ${pick.withhold ? 'checked' : ''} ${onCall ? 'disabled' : ''}><i class="dot"></i>🙈 Hide ID</label>
+        <label class="soft wide ${pick.staff ? 'on' : ''} ${onCall ? 'dis' : ''}" title="When the trainee transfers the caller, someone at the extension picks up (an AI staff member, by voice on the trainee's phone) and hears the trainee announce the caller. Off: you answer as the extension."><input type="checkbox" id="pkStaff" ${pick.staff ? 'checked' : ''} ${onCall ? 'disabled' : ''}><i class="dot"></i>🧑‍💼 Staff answer transfers</label>
       </div>
       <div class="dev-btns">
         <button type="button" class="dev-btn ai" data-act="airing" title="Ring the trainee on the dialer with an AI caller: the AI plays the call picked, you follow it live, and the AI reviews it" ${App.cfg.features.ai ? '' : 'disabled'}>🤖 AI caller</button>
@@ -1091,8 +1109,24 @@
     App.tick();
   }
 
+  const staffLinesHTML = (x) => (x.lines || []).map((l) => `<div class="tl ${l.who === 'staff' ? 'caller' : 'trainee'}"><b>${l.who === 'staff' ? esc(x.to) : 'Trainee'}</b>${esc(l.text)}</div>`).join('') || '<div class="small muted">Waiting for them to speak…</div>';
   function renderTransfer() {
     const el = U.$('#xfer'); const t = App.t; if (!el) return;
+    // 🧑‍💼 The firm's staff answer on this call: the trainer only follows it (the caller stays on hold music).
+    if (t && t.transfer && t.transfer.staff) {
+      const x = t.transfer, dl = ((App.cfg.firm.departments || []).find((d) => d.id === x.dept) || {}).label;
+      const st = !x.result ? `📞 Ringing ${esc(x.to)}… ${x.unavailable ? '(the call says they\'re out: it goes to voicemail)' : 'they pick up after two rings.'}`
+        : x.result === 'consult' ? `🗣 <b>${esc(x.to)} picked up</b> and is hearing the trainee announce the caller (you're on hold and can't hear them).`
+        : x.result === 'connected' ? `✅ ${esc(x.to)} took the caller: the call is handed over.`
+        : x.result === 'voicemail' ? `📨 ${esc(x.to)}'s voicemail picked up: the trainee should come back to you and offer a message.`
+        : x.result === 'returned' ? `↩ The trainee took you back from ${esc(x.to)} without handing you over.`
+        : `↩ The transfer to ${esc(x.to)} was cancelled.`;
+      el.innerHTML = `<div class="xfer-panel"><div class="row"><b style="font-size:16px">↪ ${x.kind === 'warm' ? 'Warm' : 'Cold'} transfer to ${esc(x.to)} (ext ${esc(x.ext)})</b><span class="spacer"></span><span class="small">${esc(x.role || '')}${dl ? ' · ' + esc(dl) : ''}</span></div>
+        <p class="small" style="margin:6px 0 0">🧑‍💼 The firm's staff answer transfers on this call: nothing to click. ${st}</p>
+        ${x.result === 'consult' || (x.lines || []).length ? `<div class="transcript staff-lines" id="xferLines">${staffLinesHTML(x)}</div>` : ''}</div>`;
+      const box = U.$('#xferLines', el); if (box) box.scrollTop = box.scrollHeight;
+      return;
+    }
     if (t && t.transfer && t.transfer.result === 'consult') {
       el.innerHTML = `<div class="xfer-panel"><b style="font-size:16px">🗣 You're ${esc(t.transfer.to)} (ext ${esc(t.transfer.ext)}) now</b>
         <p class="small" style="margin:6px 0 0">A warm transfer: the trainee should tell you who is calling and why before they hand the caller over. Answer as ${esc(t.transfer.to)} would; when the trainee completes the transfer the call ends, or they take the caller back.</p></div>`;
@@ -1383,6 +1417,7 @@
     else if (e.target.id === 'pkRec') { pick.record = e.target.checked; renderRoster(); renderDialer(); }
     else if (e.target.id === 'pkGraded') { pick.graded = e.target.checked; try { localStorage.setItem('mcv_graded', pick.graded ? '1' : '0'); } catch (err) {} renderRoster(); renderDialer(); }
     else if (e.target.id === 'pkHide') { pick.withhold = e.target.checked; renderRoster(); renderDialer(); }
+    else if (e.target.id === 'pkStaff') { pick.staff = e.target.checked; try { localStorage.setItem('mcv_staff', pick.staff ? '1' : '0'); } catch (err) {} renderRoster(); }
     else if (e.target.id === 'ocCase') { const x = App.cfg.cases[e.target.value], pre = U.$('#ocCaseText'); if (pre) { pre.textContent = x ? x.text : ''; pre.classList.toggle('hidden', !x); } }
     else if (e.target.dataset.goal != null) { tick(Number(e.target.dataset.goal), e.target.checked); e.target.closest('.goal').classList.toggle('done', e.target.checked); }
   }

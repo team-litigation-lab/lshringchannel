@@ -152,7 +152,7 @@ export class Switchboard extends DurableObject {
     const line = lineOf(s.track);
     const b = { callId: r.id, status: r.status, line, lineLabel: LINES[line].label, lineNumber: LINES[line].number, track: s.track,
       callerId: r.data.withheld ? { name: 'PRIVATE CALLER', number: 'Unknown' } : { name: s.caller.idName, number: s.caller.number },
-      createdAt: r.created_at, answeredAt: r.answered_at || null, recording: !!r.data.record, trainer: r.trainer, live: r.data.live || {} };
+      createdAt: r.created_at, answeredAt: r.answered_at || null, recording: !!r.data.record, trainer: r.trainer, live: r.data.live || {}, staff: !!r.data.staff };
     if (r.data.conf) b.conf = { parent: r.data.conf.parent, handover: !!r.data.conf.handover, consult: !!r.data.conf.consult, by: r.data.conf.by || 'trainer', kind: r.data.conf.kind || '', from: r.data.conf.from || '' };
     if (r.mode === 'peer') b.peer = { name: r.data.callerName || r.trainer, ext: r.data.callerExt || '', to: r.trainee_name, toExt: (this.trainee(r.trainee_id) || {}).ext || '' };
     if (r.data.handoverFrom) b.handoverFrom = r.data.handoverFrom;
@@ -486,7 +486,7 @@ export class Switchboard extends DurableObject {
         if (!phones.length) return this.send(ws, { t: 'ring-failed', reason: `${tr.name} isn't online.` });
         if (phones.some((w) => { const a = this.att(w); if (!a.call) return false; const c = this.row(a.call); return c && ['ringing', 'live'].includes(c.status); })) return this.send(ws, { t: 'ring-failed', reason: `${tr.name} is on another call.` });
         const r2 = { id: newId(), mode: 'live', track: s.track, scenario_id: s.id, title: s.title, trainee_id: tr.id, trainee_name: tr.name, batch: tr.batch, trainer: me.name,
-          status: 'ringing', created_at: t, data: { scenario: s, trainerCid: me.cid, graded: !!m.graded, record: m.record !== false || !!m.graded, withheld: !!m.withhold, metrics: {}, note: {}, ticks: [], events: [{ t: 'ring', at: t }] } };
+          status: 'ringing', created_at: t, data: { scenario: s, trainerCid: me.cid, graded: !!m.graded, record: m.record !== false || !!m.graded, withheld: !!m.withhold, staff: m.staff !== false, metrics: {}, note: {}, ticks: [], events: [{ t: 'ring', at: t }] } };
         this.save(r2);
         this.setAtt(ws, { call: r2.id });
         phones.forEach((w) => { this.setAtt(w, { call: r2.id, hand: false, handAt: 0 }); this.send(w, Object.assign({ t: 'incoming' }, this.brief(r2, 't'))); });
@@ -580,8 +580,11 @@ export class Switchboard extends DurableObject {
         const txs = r.data.metrics.transfers = r.data.metrics.transfers || [];
         const pending = txs[txs.length - 1];
         if (pending && !pending.result) pending.result = 'cancelled';
-        const x = { to: d.name, ext: d.ext, role: d.role, kind, unavailable: (r.data.scenario.unavailable || []).includes(d.ext) };
-        const tx = { to: d.name, ext: d.ext, at: t, result: null, kind };
+        // 🏢 The department the trainee picked in the transfer picker, and the one the extension is in (graded together).
+        const pickDept = (FIRM.departments || []).some((y) => y.id === m.dept) ? m.dept : '';
+        const staff = !!r.data.staff && r.mode !== 'peer';
+        const x = { to: d.name, ext: d.ext, role: d.role, dept: d.dept || '', kind, unavailable: (r.data.scenario.unavailable || []).includes(d.ext), staff };
+        const tx = { to: d.name, ext: d.ext, at: t, result: null, kind, dept: d.dept || '', pickDept, staff };
         txs.push(tx);
         // 🤝 A practice call between trainees has nobody to play the extension: it answers as the call says it would.
         if (r.mode === 'peer') {
@@ -595,6 +598,23 @@ export class Switchboard extends DurableObject {
         this.setLive(r, { transfer: x });
         this.save(r);
         this.send(this.peerOf(r, 't'), Object.assign({ t: 'transfer', callId: r.id }, x));
+        // 🧑‍💼 The firm's staff answer transfers on this call (the trainer's choice): the trainee's phone rings the
+        // extension, and its staff member (or its voicemail, when the call says they're out) answers there.
+        if (staff) this.send(ws, { t: 'transfer-ring', callId: r.id, ext: d.ext, to: d.name, kind, unavailable: x.unavailable });
+        return;
+      }
+      case 'staff-line': {   // 🧑‍💼 what the trainee and the staff member say, for the trainer following the call
+        if (side !== 't' || r.status !== 'live' || !r.data.staff) return;
+        this.send(this.peerOf(r, 't'), { t: 'staff-line', callId: r.id, id: String(m.id || '').slice(0, 40), who: m.who === 'staff' ? 'staff' : 'trainee', text: String(m.text || '').slice(0, 1500) });
+        return;
+      }
+      case 'staff-log': {   // …and the whole conversation, kept on the transfer for the scorecard and the AI grade
+        if (side !== 't' || !['live', 'ended'].includes(r.status) || !r.data.staff) return;
+        const tx = (r.data.metrics.transfers || []).filter((x) => x.ext === String(m.ext || '') && x.consultAt).slice(-1)[0];
+        if (!tx) return;
+        tx.consult = (Array.isArray(m.lines) ? m.lines : []).slice(0, 80).map((l) => ({ who: l && l.who === 'staff' ? 'staff' : 'trainee', text: String((l && l.text) || '').slice(0, 1500) })).filter((l) => l.text);
+        tx.voice = m.mode === 'text' ? 'text' : 'voice';
+        this.save(r);
         return;
       }
       case 'transfer-complete': {   // warm: the trainee announced the caller, and hands them over
@@ -618,7 +638,8 @@ export class Switchboard extends DurableObject {
         return;
       }
       case 'transfer-result': {
-        if (side !== 'a' || r.status !== 'live') return;
+        // The trainer answers as the extension, or (🧑‍💼 the staff answer transfers on this call) the trainee's phone says what happened.
+        if (r.status !== 'live' || !(side === 'a' || (side === 't' && r.data.staff))) return;
         const tx = (r.data.metrics.transfers || []).slice(-1)[0];
         if (!tx || tx.result || tx.legId) return;
         const result = ['connected', 'no-answer', 'voicemail', 'consult'].includes(m.result) ? m.result : 'no-answer';
@@ -627,13 +648,13 @@ export class Switchboard extends DurableObject {
           tx.consultAt = t;
           this.setLive(r, { transfer: Object.assign({}, (r.data.live || {}).transfer, { state: 'consult' }) });
           this.save(r);
-          this.send(this.peerOf(r, 'a'), { t: 'transfer-result', callId: r.id, result, to: tx.to, ext: tx.ext });
+          this.send(this.peerOf(r, side), { t: 'transfer-result', callId: r.id, result, to: tx.to, ext: tx.ext, staff: side === 't' });
           return;
         }
         tx.result = result; tx.done = t;
         this.setLive(r, { transfer: null, lastTransfer: { to: tx.to, ext: tx.ext, result } });
         this.save(r);
-        this.send(this.peerOf(r, 'a'), { t: 'transfer-result', callId: r.id, result, to: tx.to, ext: tx.ext });
+        this.send(this.peerOf(r, side), { t: 'transfer-result', callId: r.id, result, to: tx.to, ext: tx.ext, staff: side === 't' });
         if (result === 'connected') this.endCall(r, 'trainee', 'transferred');
         return;
       }
