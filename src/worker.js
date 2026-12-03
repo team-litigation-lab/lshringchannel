@@ -28,7 +28,7 @@ import { makeToken, readToken, readTokenString, renewToken, SESSION_HEADER, safe
 import { FIRM, CASES, TRACKS, NOTE_FORMS, LINES, LEVELS, CMS_URL, AI_VOICES, PROGRAM_TABS, traineeView, openCall } from './scenarios.js';
 import { hasAI, keyNames, generate, parseJson, liveToken } from './gemini.js';
 import { claudeOn, claudeModel, claudeCheck } from './claude.js';
-import { callerPrompt, liveSetup } from './prompts.js';
+import { callerPrompt, liveSetup, staffPrompt, staffSetup } from './prompts.js';
 import { traineeThreads, threadById, contactPrompt, msgGradePrompt, cleanMsgGrade, MSG_RUBRIC, MSG_SHEET, MSG_RULES, MESSAGE_LINE, CLIENT_LINE, MESSAGE_PROGRAMS, MESSAGE_ROLES, ROLE_LABELS } from './messaging.js';
 import { readPortalTicket, portalHome, mintTicket, calendarLink } from './portal.js';
 
@@ -372,6 +372,39 @@ async function handle(request, env, s) {
         if (res.error) return json({ error: res.error }, res.status || 400);
         await sb.logUsage(me.id, 'aicall');
         return json({ callId: res.id, scenario: traineeView(res.scenario), maxSeconds: aiMinutes(env) * 60 });
+      }
+      /* 🧑‍💼 The firm's staff member who answers a trainee's warm transfer on a live mock call (the trainer left transfers
+         to the staff): a Gemini Live voice on the trainee's phone, or typed turns when voice isn't there. Only while
+         that transfer is being announced (the switchboard marked it 'consult'). */
+      if (path === '/api/ai/staff-live' || path === '/api/ai/staff-text') {
+        if (!hasAI(env)) return json({ error: 'AI staff aren\'t set up on this site.' }, 501);
+        const r = await sb.getCall(String(body.callId || ''));
+        if (!r || r.mode !== 'live' || r.trainee_id !== me.id || r.status !== 'live') return json({ error: 'This call is over.' }, 404);
+        const tx = ((r.data.metrics || {}).transfers || []).slice(-1)[0];
+        const d = FIRM.directory.find((x) => x.ext === String(body.ext || ''));
+        if (!d || !tx || tx.ext !== d.ext || tx.result || !tx.consultAt || !r.data.staff) return json({ error: 'There\'s no transfer to announce right now.' }, 409);
+        if (path === '/api/ai/staff-live') {
+          if ((await sb.countUsage(me.id, 'live', 3600000)) >= 60) return json({ error: 'Too many voice connections; this one is typed.', code: 'RATE_LIMIT' }, 429);
+          await sb.logUsage(me.id, 'live');
+          const t = await liveToken(env, (model) => staffSetup(d, model), 4, Array.isArray(body.skip) ? body.skip.map(String) : [], me.id);
+          return t.ok ? json({ token: t.token, model: t.model, url: t.url, pair: t.pair, maxSeconds: 240 }) : json({ error: t.error, code: t.code }, t.code === 'BUSY' ? 429 : 502);
+        }
+        if ((await sb.countUsage(me.id, 'aitext', 3600000)) >= 400) return json({ error: 'Too many messages this hour.' }, 429);
+        await sb.logUsage(me.id, 'aitext');
+        const contents = [];
+        for (const x of (Array.isArray(body.turns) ? body.turns : []).slice(-30)) {
+          const role = x && x.who === 'staff' ? 'model' : 'user';
+          const text = String((x && x.text) || '').slice(0, 1500);
+          if (!text) continue;
+          if (contents.length && contents[contents.length - 1].role === role) contents[contents.length - 1].parts[0].text += '\n' + text;
+          else contents.push({ role, parts: [{ text }] });
+        }
+        if (!contents.length || contents[0].role !== 'user') contents.unshift({ role: 'user', parts: [{ text: '(Your phone is picked up.)' }] });
+        if (contents[contents.length - 1].role !== 'user') contents.push({ role: 'user', parts: [{ text: '(The line is quiet.)' }] });
+        try {
+          const g = await generate(env, { system: staffPrompt(d) + '\n\nThis call is typed: reply with only what you say out loud, one or two short sentences.', contents, maxTokens: 200, temperature: 0.7, user: me.id });
+          return json({ text: g.text.replace(/^\s*[A-Z][\w. ]{0,30}:\s*/, '').trim() });
+        } catch (e) { return json({ error: String(e.message || e) }, 502); }
       }
       if (path === '/api/ai/live' || path === '/api/ai/text') {
         const r = await sb.getCall(String(body.callId || ''));

@@ -13,7 +13,7 @@ PORT=${PORT:-8799}
 STATE=$(mktemp -d)
 # wrangler dev runs under npx in a subshell: stop the whole tree, or an old server keeps the port for the next run.
 killtree() { local c; for c in $(pgrep -P "$1" 2>/dev/null); do killtree "$c"; done; kill "$1" 2>/dev/null || true; }
-cleanup() { [ -n "${WR:-}" ] && killtree "$WR"; kill "${MOCK:-}" 2>/dev/null || true; rm -rf "$STATE"; }
+cleanup() { [ -n "${KEEPLOG:-}" ] && cp "$STATE/wrangler.log" "$KEEPLOG"; [ -n "${WR:-}" ] && killtree "$WR"; kill "${MOCK:-}" 2>/dev/null || true; rm -rf "$STATE"; }
 trap cleanup EXIT
 node mock-gemini.js > "$STATE/mock.log" 2>&1 & MOCK=$!
 cat > "$STATE/.dev.vars" <<VARS
@@ -37,6 +37,7 @@ node --no-warnings gemini-unit.mjs
 node e2e-live.js
 node e2e-portal.js
 node e2e-trainee.js
+node e2e-staff.js
 if [ -z "${LIVE_ONLY:-}" ]; then
   node e2e-ai.js
   node e2e-msg.js

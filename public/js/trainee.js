@@ -79,6 +79,7 @@
       case 'taken': if ((mine || (p && p.assigned && p.callId === m.callId)) && p.status === 'ringing') { clearTimeout(p.ringTimer); stopAlerts(); if (p.mode === 'live') cleanupLive(p); App.p = null; U.toast('Answered on another tab.'); renderAll(); } return;
       case 'moved': if (mine) { stopAlerts(); cleanupLive(p); App.p = null; App.ownCall(null); U.toast('The call moved to your other tab.'); renderAll(); App.onCallBar(); } return;
       case 'transfer-cancel': return;
+      case 'transfer-ring': if (mine) staffRing(p, m); return;
       case 'gone': if (mine && p.status !== 'ended') { stopAlerts(); cleanupLive(p); App.p = null; U.toast('That call is no longer on the line.'); renderAll(); } return;
       case 'connected':
         if (!mine) return;
@@ -120,7 +121,9 @@
     merged: !!(m.conf && !m.conf.handover && !m.conf.consult),
     handedFrom: (m.conf && m.conf.handover ? m.conf.from : '') || m.handoverFrom || '',
     // consultFrom: a colleague is warm-transferring a caller to you (you speak to them first). peer: a 🤝 practice call from another trainee.
-    consultFrom: m.conf && m.conf.consult ? m.conf.from : '', peer: m.peer || null });
+    consultFrom: m.conf && m.conf.consult ? m.conf.from : '', peer: m.peer || null,
+    // 🧑‍💼 the firm's staff answer transfers on this call (the trainer's choice), not the trainer
+    staff: !!m.staff && !m.peer });
 
   function incoming(m) {
     T.dial = '';
@@ -262,6 +265,7 @@
       else { await p.rtc.setOutgoing(VoIP.Mic.track()); if (p.music) p.music.stop(); p.music = null; remote().muted = false; }
       p.merging = null;
       // Taking the caller back while the extension still rings cancels the transfer.
+      if (!on && p.transfer && p.transfer.staff) { Sounds.stop(); if (p.transfer.state === 'consult') saveStaff(p, p.transfer); }
       if (!on && p.transfer && ['ringing', 'consult'].includes(p.transfer.state)) App.board.send({ t: p.transfer.trainee ? 'tx-cancel' : 'transfer-cancel', callId: p.callId });
       App.board.send({ t: 'hold', callId: p.callId, on });
       if (!on && p.transfer) p.transfer = null;
@@ -280,7 +284,7 @@
     const d = App.dirEntry(ext); if (!d) return;
     U.toast(`↪ On a call this rings ${d.name} (ext ${ext}): tell the caller, Hold, then Transfer. The caller hears hold music while it rings.`);
   }
-  async function doTransfer(ext, kind) {
+  async function doTransfer(ext, kind, dept) {
     const p = App.p; if (!p || p.status !== 'live') return;
     const d = App.dirEntry(ext); if (!d) return;
     if (p.transfer && ['ringing', 'consult'].includes(p.transfer.state)) return U.toast('A transfer is already on: finish it or press Resume to take the caller back.', 'error');
@@ -290,7 +294,7 @@
       renderDevice();
       const res = await AiCall.transfer(d.name, !(p.scenario.unavailable || []).includes(ext));
       if (App.p !== p || p.status !== 'live') return;
-      p.metrics.transfers.push({ to: d.name, ext, result: res });
+      p.metrics.transfers.push({ to: d.name, ext, result: res, dept: d.dept || '', pickDept: dept || '' });
       if (res === 'connected') return endAi('trainee', 'transferred', `Transferred to ${d.name} (ext ${ext})`);
       // nobody picked up: back to the caller (the AI hears it)
       const hs = p.metrics.holds; if (hs.length && !hs[hs.length - 1].end) hs[hs.length - 1].end = Date.now();
@@ -299,8 +303,8 @@
       return;
     }
     if (!p.held) await toggleHold();
-    p.transfer = { to: d.name, ext, state: 'ringing', kind: kind === 'warm' ? 'warm' : 'cold' };
-    App.board.send({ t: 'transfer', callId: p.callId, ext, kind: p.transfer.kind });
+    p.transfer = { to: d.name, ext, state: 'ringing', kind: kind === 'warm' ? 'warm' : 'cold', staff: !!p.staff };
+    App.board.send({ t: 'transfer', callId: p.callId, ext, kind: p.transfer.kind, dept: dept || '' });
     renderDevice();
   }
   /* ↪ 👥 To another trainee's line (their trainer's console is the bridge, so the trainer stays the caller):
@@ -330,8 +334,65 @@
     if (!p.held || p.music || !p.rtc) return;
     p.music = Sounds.holdStream(); p.rtc.setOutgoing(p.music.track); remote().muted = true;
   }
+  /* 🧑‍💼 The firm's staff answer the transfer (the trainer left transfers to them): the extension rings twice on this
+     phone (the caller keeps their hold music), then its staff member picks up — or its voicemail, when the call says
+     they're out. Cold: they take the caller at once. Warm: they're on the line with the trainee (an AI voice on this
+     phone, the caller can't hear it) until the trainee hands the caller over or takes them back. */
+  function staffRing(p, m) {
+    const tx = p.transfer; if (!tx || tx.ext !== m.ext || tx.state !== 'ringing') return;
+    tx.staff = true;
+    Sounds.ringback();
+    setTimeout(() => {
+      if (App.p !== p || p.transfer !== tx || tx.state !== 'ringing' || p.status !== 'live') return;
+      Sounds.stop();
+      if (m.unavailable) { tx.state = 'voicemail'; App.board.send({ t: 'transfer-result', callId: p.callId, result: 'voicemail' }); renderDevice(); return; }
+      if (tx.kind !== 'warm') { App.board.send({ t: 'transfer-result', callId: p.callId, result: 'connected' }); return; }   // the call ends, transferred
+      tx.state = 'consult';
+      App.board.send({ t: 'transfer-result', callId: p.callId, result: 'consult' });
+      Sounds.beep();
+      startStaff(p, tx);
+      renderDevice();
+    }, 6500);
+  }
+  async function startStaff(p, tx) {
+    tx.lines = []; tx.mode = 'voice';
+    const ids = new Map(); let sent = {}, timer = null;
+    const flush = () => { timer = null; const o = sent; sent = {}; Object.values(o).forEach((l) => App.board.send(Object.assign({ t: 'staff-line', callId: p.callId }, l))); };
+    tx.mode = await AiCall.start({
+      callId: p.callId, livePath: '/api/ai/staff-live', textPath: '/api/ai/staff-text', extra: { ext: tx.ext }, phoneLine: true,
+      openWith: '(Your desk phone rings. You pick it up.)', readAloud: true, gender: (App.dirEntry(tx.ext) || {}).g,
+      onState: (st) => {
+        // The staff member's line dropped (or reached its time limit): the trainee is back to the caller's hold.
+        if (st === 'ended' && App.p === p && p.transfer === tx && tx.state === 'consult') { saveStaff(p, tx); tx.state = 'hung-up'; App.board.send({ t: 'transfer-cancel', callId: p.callId }); renderDevice(); }
+      },
+      onLine: (who, text, id) => {
+        if (App.p !== p || p.transfer !== tx) return;
+        const w = who === 'caller' ? 'staff' : 'trainee';
+        let l = ids.get(id); if (!l) { l = { id, who: w, text }; ids.set(id, l); tx.lines.push(l); } else l.text = text;
+        sent[id] = { id, who: w, text }; if (!timer) timer = setTimeout(flush, 400);
+        staffLines();
+      },
+      onBusy: (on) => { tx.busy = on; const b = U.$('#staffBusy'); if (b) b.classList.toggle('hidden', !on); },
+      onError: (e) => U.toast(e, 'error'),
+      onNotice: (n) => { if (!/practice call/.test(n)) U.toast(n); }
+    });
+    if (App.p === p && p.transfer === tx) renderDevice();
+  }
+  // What the trainee and the staff member have said, under the transfer on the phone.
+  function staffLines() {
+    const box = U.$('#staffLines'), tx = App.p && App.p.transfer; if (!box || !tx) return;
+    box.innerHTML = (tx.lines || []).map((l) => `<div class="tl ${l.who === 'staff' ? 'caller' : 'trainee'}"><b>${l.who === 'staff' ? esc(tx.to) : 'You'}</b>${esc(l.text)}</div>`).join('') || `<div class="small muted">${esc(tx.to)} is picking up…</div>`;
+    box.scrollTop = box.scrollHeight;
+  }
+  // The conversation goes on the transfer for the scorecard; the staff member's line closes.
+  function saveStaff(p, tx) {
+    if (tx.saved) return; tx.saved = true;
+    if (AiCall.active()) AiCall.stop(true);
+    App.board.send({ t: 'staff-log', callId: p.callId, ext: tx.ext, mode: tx.mode, lines: (tx.lines || []).map((l) => ({ who: l.who, text: l.text })) });
+  }
   function txComplete() {
     const p = App.p; if (!p || !p.transfer || p.transfer.state !== 'consult') return;
+    if (p.transfer.staff) saveStaff(p, p.transfer);
     App.board.send({ t: p.transfer.trainee ? 'tx-complete' : 'transfer-complete', callId: p.callId });
   }
   function txMerge() {
@@ -353,7 +414,11 @@
         : `<button class="btn btn-sm" data-tx="warm" data-tid="${esc(x.id)}" ${off} title="Talk to ${esc(x.name)} first while the caller holds">🗣 Warm</button><button class="btn btn-sm" data-tx="cold" data-tid="${esc(x.id)}" ${off} title="Send the caller straight through to ${esc(x.name)}">↪ Cold</button><button class="btn btn-sm" data-tx="merge" data-tid="${esc(x.id)}" ${off} title="Ring ${esc(x.name)} into the call: everyone hears everyone">👥 Merge</button>`;
     };
     const f = App.cfg.firm;
-    const firm = only === 'merge' ? '' : `<h4 style="margin:14px 0 6px">📇 Firm extensions</h4>${f.directory.map((d) => `<div class="dir-row"><span class="ext">${esc(d.ext)}</span><div style="flex:1"><b>${esc(d.name)}</b><div class="small muted">${esc(d.role)}</div></div>${live ? `${p.mode === 'ai' ? '' : `<button class="btn btn-sm" data-tx="warm" data-ext="${esc(d.ext)}" title="Announce the caller to ${esc(d.name)} before you hand them over">🗣 Warm</button>`}<button class="btn btn-sm" data-tx="cold" data-ext="${esc(d.ext)}" title="Send the caller straight through">↪ ${p.mode === 'ai' ? 'Transfer' : 'Cold'}</button>` : `<button class="btn btn-sm" data-tx="look" data-ext="${esc(d.ext)}">↪ Transfer</button>`}</div>`).join('')}`;
+    /* 🏢 The firm's extensions by department: the trainee picks the department the caller needs first, then the person
+       (which department they chose is on the call's record and graded with the transfer). */
+    const depts = f.departments || [];
+    const deptSel = depts.length ? `<div class="tx-dept"><label for="txDept"><b>🏢 Department</b></label><select class="input" id="txDept"><option value="">Choose the department the caller needs…</option>${depts.map((x) => `<option value="${esc(x.id)}">${esc(x.label)}</option>`).join('')}</select><span class="small muted" id="txDeptWhat"></span></div>` : '';
+    const firm = only === 'merge' ? '' : `<h4 style="margin:14px 0 6px">📇 Firm extensions${p && p.staff && !p.peer && p.mode === 'live' ? ' <span class="badge green" title="Someone at the extension picks up: tell them who is calling and why">🧑‍💼 staff answer</span>' : ''}</h4>${deptSel}<div id="txDeptEmpty" class="empty small${depts.length ? '' : ' hidden'}">Choose a department to see who to transfer to.</div>${f.directory.map((d) => `<div class="dir-row${depts.length ? ' hidden' : ''}" data-dept="${esc(d.dept || '')}"><span class="ext">${esc(d.ext)}</span><div style="flex:1"><b>${esc(d.name)}</b><div class="small muted">${esc(d.role)}</div></div>${live ? `${p.mode === 'ai' ? '' : `<button class="btn btn-sm" data-tx="warm" data-ext="${esc(d.ext)}" title="Announce the caller to ${esc(d.name)} before you hand them over">🗣 Warm</button>`}<button class="btn btn-sm" data-tx="cold" data-ext="${esc(d.ext)}" title="Send the caller straight through">↪ ${p.mode === 'ai' ? 'Transfer' : 'Cold'}</button>` : `<button class="btn btn-sm" data-tx="look" data-ext="${esc(d.ext)}">↪ Transfer</button>`}</div>`).join('')}`;
     const m = App.modal({ deck: true, title: only === 'merge' ? '👥 Merge another trainee into the call' : '↪ Transfer the call',
       body: `<p class="small muted">${only === 'merge' ? 'Their phone rings like any call. Once they answer, everyone hears everyone: the caller, you and them.' : '<b>🗣 Warm</b>: the caller holds while you tell the other person who is calling and why, then you hand them over (or 👥 merge all three). <b>↪ Cold</b>: the caller holds while it rings and goes straight through. Tell the caller before you transfer them.'}</p>
         ${why ? `<div class="note-box small">${esc(why)}</div>` : ''}
@@ -364,7 +429,14 @@
       m.close();
       if (b.dataset.tx === 'look') return previewTransfer(b.dataset.ext);
       if (b.dataset.tid) { const x = mates.find((y) => y.id === b.dataset.tid); if (x) txTrainee(x, b.dataset.tx); }
-      else doTransfer(b.dataset.ext, b.dataset.tx);
+      else doTransfer(b.dataset.ext, b.dataset.tx, (U.$('#txDept', m.el) || {}).value || '');
+    });
+    const sel = U.$('#txDept', m.el);
+    if (sel) sel.addEventListener('change', () => {
+      const v = sel.value, x = depts.find((y) => y.id === v);
+      U.$$('.dir-row[data-dept]', m.el).forEach((row) => row.classList.toggle('hidden', !v || row.dataset.dept !== v));
+      U.$('#txDeptEmpty', m.el).classList.toggle('hidden', !!v);
+      U.$('#txDeptWhat', m.el).textContent = x ? x.handles.charAt(0).toUpperCase() + x.handles.slice(1) + '.' : '';
     });
   }
 
@@ -452,6 +524,7 @@
       return;
     }
     if (p.status === 'ended') return;
+    if (p.transfer && p.transfer.staff && p.transfer.state === 'consult') saveStaff(p, p.transfer);
     cleanupLive(p);
     p.status = 'ended'; p.endedAt = Date.now();
     if (!p.answeredAt) p.answeredAt = p.endedAt;
@@ -827,6 +900,10 @@
       const tx = p.transfer;
       const where = `<b>${esc(tx.to)}</b>${tx.ext ? ` (ext ${esc(tx.ext)})` : ''}`;
       msg = tx.state === 'ringing' ? `<div class="dev-msg transfer">${tx.kind === 'warm' ? '🗣 Warm transfer: ringing' : '↪ Transferring to'} ${where}… The caller hears hold music.${p.mode === 'live' ? ' <b>Resume</b> takes the caller back.' : ''}</div>`
+        : tx.state === 'consult' && tx.staff ? `<div class="dev-msg transfer">🗣 <b>${esc(tx.to)} picked up.</b> The caller is on hold and can't hear you: tell ${esc(tx.to)} who is calling and why, then hand the caller over when they say to put them through.
+            <div class="transcript staff-lines" id="staffLines"></div>
+            ${tx.mode === 'text' ? `<div class="row" style="margin-top:6px"><input class="input" id="staffIn" placeholder="Type what you say to ${esc(tx.to)}…" style="flex:1" autocomplete="off"><button class="btn btn-sm btn-primary" data-act="staffsay">Send</button><span id="staffBusy" class="small muted hidden">${esc(tx.to)} is typing…</span></div>` : ''}
+            <div class="row" style="margin-top:8px"><button class="btn btn-sm btn-green" data-act="tx-complete">↪ Complete the transfer</button><button class="btn btn-sm" data-act="hold">⏸ Back to the caller</button></div></div>`
         : tx.state === 'consult' ? `<div class="dev-msg transfer">🗣 <b>${esc(tx.to)} picked up.</b> The caller is on hold and can't hear you: tell ${esc(tx.to)} who is calling and why.
             <div class="row" style="margin-top:8px"><button class="btn btn-sm btn-green" data-act="tx-complete">↪ Complete the transfer</button>${tx.trainee ? '<button class="btn btn-sm" data-act="tx-merge">👥 Merge all three</button>' : ''}<button class="btn btn-sm" data-act="hold">⏸ Back to the caller</button></div></div>`
         : tx.state === 'hung-up' ? `<div class="dev-msg transfer">📵 ${where} hung up before taking the caller. Press <b>Resume</b> to go back to the caller.</div>`
@@ -849,6 +926,7 @@
     const shownCall = p && p.status !== 'waiting' ? p : null;
     const pad = padHTML(shownCall);
     el.classList.toggle('pad', !!pad);
+    const typed = U.$('#staffIn', el), typedVal = typed ? typed.value : '', typedFocus = typed && document.activeElement === typed;
     el.innerHTML = `<div class="dev-head">${head}</div>
       ${p && p.out ? outLcd(p) : App.lcdHTML(shownCall, idleInfo(mode), dialLcd(shownCall), lineCid(shownCall, mode))}
       ${msg}
@@ -856,6 +934,14 @@
       ${pad}
       ${p && p.out ? outKeysHTML(p) : App.keysHTML(shownCall, idleKeys)}
       <div class="dev-foot"><span title="Call volume">🔉</span><input type="range" min="0" max="1" step="0.05" value="${App.volume}" data-act="volume" aria-label="Call volume">${!App.connected && mode === 'live' ? '<span>Offline</span>' : `<button type="button" class="dev-link" data-act="miccheck">🎧 Audio check</button>`}</div>`;
+    staffLines();
+    const ti = U.$('#staffIn', el); if (ti) { ti.value = typedVal; if (typedFocus) ti.focus(); }
+  }
+  // 🧑‍💼 Typed to the staff member (no microphone, or live voice wasn't available).
+  function staffSay() {
+    const i = U.$('#staffIn'), tx = App.p && App.p.transfer; if (!i || !tx || tx.busy) return;
+    const v = i.value.trim(); if (!v) return;
+    i.value = ''; AiCall.say(v);
   }
   // 🤝 The screen and keys of a practice call you placed (you are the caller).
   function outLcd(p) {
@@ -1097,6 +1183,7 @@
       else if (act === 'transfer') pickTransfer();
       else if (act === 'merge') pickTransfer('merge');
       else if (act === 'tx-complete') txComplete();
+      else if (act === 'staffsay') staffSay();
       else if (act === 'tx-merge') txMerge();
       else if (act === 'transfer-to') doTransfer(b.dataset.ext, b.dataset.kind);
       else if (act === 'miccheck') App.micCheck();
@@ -1115,7 +1202,7 @@
       if (k && App.p && !App.p.submitted) { App.p.note[k] = e.target.value; pushNote(); }
     });
     root.addEventListener('change', (e) => { const k = e.target.dataset && e.target.dataset.k; if (k && App.p && !App.p.submitted) { App.p.note[k] = e.target.value; pushNote(); } });
-    root.addEventListener('keydown', (e) => { if (e.target.id === 'typeIn' && e.key === 'Enter') { e.preventDefault(); sendTyped(); } });
+    root.addEventListener('keydown', (e) => { if (e.target.id === 'typeIn' && e.key === 'Enter') { e.preventDefault(); sendTyped(); } if (e.target.id === 'staffIn' && e.key === 'Enter') { e.preventDefault(); staffSay(); } });
   }
 
   function askNotify(tell) {
