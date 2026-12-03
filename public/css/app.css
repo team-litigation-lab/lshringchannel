@@ -673,6 +673,10 @@ audio.rec { width: 100%; margin-top: 6px; }
 
 /* ---------- 📺 the Class view (presented in Google Meet: large, high contrast, 16:9) ---------- */
 body.classview { background: var(--navy-deep); color: #e2e8f0; }
+/* 📺 the class audio is off while a call is on: Meet shares silence from this tab until it's started */
+.cv-quiet { display: block; width: 100%; margin: 0 0 16px; padding: 16px 20px; border-radius: 14px; border: 2px solid var(--orange); background: rgba(249, 115, 22, .16); color: #fff; font: inherit; font-size: 18px; font-weight: 700; text-align: left; cursor: pointer; animation: cvq 1.6s ease-in-out infinite; }
+.cv-quiet b { color: #fdba74; }
+@keyframes cvq { 50% { background: rgba(249, 115, 22, .32); } }
 body.classview .top, body.classview #netbar, body.classview #oncall, body.classview .site-foot { display: none !important; }
 body.classview main { max-width: none; padding: 0; }
 .cv { min-height: 100vh; display: flex; flex-direction: column; padding: 22px 28px; gap: 18px; }

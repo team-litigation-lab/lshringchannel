@@ -76,7 +76,7 @@
       case 'incoming': return incoming(m);
       case 'ai-incoming': return aiIncoming(m);
       case 'ai-stop': if (p && p.mode === 'ai' && p.callId === m.callId && active(p)) { endAi('caller', 'stopped', 'Your trainer ended the call'); U.toast('Your trainer ended the AI call.'); } return;
-      case 'taken': if ((mine || (p && p.assigned && p.callId === m.callId)) && p.status === 'ringing') { clearTimeout(p.ringTimer); stopAlerts(); App.p = null; U.toast('Answered on another tab.'); renderAll(); } return;
+      case 'taken': if ((mine || (p && p.assigned && p.callId === m.callId)) && p.status === 'ringing') { clearTimeout(p.ringTimer); stopAlerts(); if (p.mode === 'live') cleanupLive(p); App.p = null; U.toast('Answered on another tab.'); renderAll(); } return;
       case 'moved': if (mine) { stopAlerts(); cleanupLive(p); App.p = null; App.ownCall(null); U.toast('The call moved to your other tab.'); renderAll(); App.onCallBar(); } return;
       case 'transfer-cancel': return;
       case 'gone': if (mine && p.status !== 'ended') { stopAlerts(); cleanupLive(p); App.p = null; U.toast('That call is no longer on the line.'); renderAll(); } return;
@@ -132,6 +132,7 @@
     App.p = Object.assign(fromBrief(m), { status: 'ringing', ringAt: Date.now() });
     App.hand = false;
     Sounds.ring();
+    warm(App.p);
     App.notify('📞 Incoming mock call', `${m.lineLabel}: ${m.callerId.name} ${m.callerId.number}`);
     App.flashTitle(true, '📞 Incoming call…');
     if (App.route.name !== 'phone') App.nav('#/phone'); else renderAll();
@@ -178,18 +179,32 @@
     if (p.held && p.music) p.rtc.setOutgoing(p.music.track);   // a new connection while the caller is on hold keeps the music
   }
 
+  /* ⚡ While it rings: the microphone, the relay servers and the connection are made ready, so 📞 Answer only has to say so.
+     (Nothing is sent until the trainee answers; a call declined, missed or taken on another tab closes it again.) */
+  function warm(p) {
+    p.warming = (async () => {
+      let stream; try { stream = await VoIP.Mic.open(); } catch (e) { return; }   // blocked or no microphone: Answer says why
+      const servers = await VoIP.ice();
+      if (App.p !== p || !['ringing', 'connecting'].includes(p.status) || p.rtc) { if (App.p !== p) VoIP.Mic.close(); return; }
+      makeRtc(p, stream, servers, 0);
+    })().catch(() => {});
+  }
   async function answer() {
     const p = App.p;
     if (!p || p.status !== 'ringing') return;
     if (p.mode === 'ai') return answerAi();
     stopAlerts();
     p.status = 'connecting'; renderDevice();
-    let stream;
-    try { stream = await VoIP.Mic.open(); }
-    catch (e) { U.toast(e.message, 'error'); if (App.p === p) { p.status = 'ringing'; Sounds.ring(); renderDevice(); } return; }
-    const servers = await VoIP.ice();
+    if (p.warming) await p.warming;
     if (App.p !== p || p.status !== 'connecting') return;
-    makeRtc(p, stream, servers, 0);
+    if (!p.rtc) {
+      let stream;
+      try { stream = await VoIP.Mic.open(); }
+      catch (e) { U.toast(e.message, 'error'); if (App.p === p) { p.status = 'ringing'; Sounds.ring(); renderDevice(); } return; }
+      const servers = await VoIP.ice();
+      if (App.p !== p || p.status !== 'connecting') return;
+      makeRtc(p, stream, servers, 0);
+    }
     App.board.send({ t: 'accept', callId: p.callId });
   }
 
@@ -213,6 +228,8 @@
   function onSignal(data) {
     const p = App.p;
     if (!p || p.mode !== 'live' || !p.rtc || !data) return;
+    // The first offer of the call: the connection made ready while it rang takes the trainer's connection number.
+    if (data.gen != null && p.rtc.gen === 0 && !p.rtc.pc.remoteDescription && data.sdp && data.sdp.type === 'offer') p.rtc.gen = data.gen;
     if (data.gen != null && data.gen !== p.rtc.gen) {
       // A new connection from the trainer (their page reloaded, or they rejoined us).
       if (data.sdp && data.sdp.type === 'offer') makeRtc(p, VoIP.Mic.stream, (VoIP.iceInfo() || {}).servers || [], data.gen);
@@ -227,6 +244,7 @@
     if (p.mode === 'ai' && p.assigned) { clearTimeout(p.ringTimer); App.board.send({ t: 'ai-decline', callId: p.callId, reason: 'declined' }); App.p = null; renderAll(); App.onCallBar(); return; }
     if (p.mode === 'ai') { endAi('trainee', 'declined'); return; }
     App.board.send({ t: 'decline', callId: p.callId });
+    cleanupLive(p);
     App.p = null; renderAll();
   }
 

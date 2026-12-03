@@ -111,6 +111,7 @@
         App.t = Object.assign(fromBrief(m), { status: 'ringing' });
         Sounds.ringback();
         render(); App.onCallBar();
+        prepare(App.t);
         return;
       case 'ring-failed': C.ringSent = 0; U.toast(m.reason, 'error'); VoIP.Mic.close(); render(); return;
       case 'accepted':
@@ -527,14 +528,29 @@
     App.board.send({ t: 'ring', traineeId: pick.traineeId, scenarioId: pick.scenarioId || '', track: pick.track, graded, record: (pick.record || graded) && App.cfg.features.recordings, withhold: pick.withhold });
   }
 
-  async function connect(t, gen) {
+  /* ⚡ While the trainee's phone rings, the connection is built and its offer made (held back until they answer), so
+     answering doesn't wait on it: on 'accepted' the offer goes straight out (connect → release). */
+  async function prepare(t) {
+    if (t.rtc || t.preparing) return;
+    t.preparing = true;
+    try { await connect(t, Date.now(), true); } finally { t.preparing = false; }
+  }
+  async function connect(t, gen, hold) {
+    if (!hold && t.rtc && t.rtc.held && !t.rtc.closed) {   // built while it rang: send the offer now
+      t.rtc.release();
+      clearTimeout(t.slowTimer);
+      t.slowTimer = setTimeout(() => { if (App.t === t && t.status === 'connecting') { t.slow = true; renderDialer(); } }, 12000);
+      return;
+    }
+    if (!hold && t.preparing) { t.releaseWhenReady = true; return; }   // answered while it was still being built
     let stream;
     try { stream = await VoIP.Mic.open(); } catch (e) { U.toast(e.message, 'error'); return; }
     const servers = await VoIP.ice();
     if (App.t !== t) return;
     if (t.rtc) t.rtc.close();
+    if (hold && t.status !== 'ringing') hold = false;   // answered while the microphone or the relay servers were coming
     t.rtc = new VoIP.RtcCall({
-      board: App.board, callId: t.callId, offerer: true, iceServers: servers, stream, gen,
+      board: App.board, callId: t.callId, offerer: true, iceServers: servers, stream, gen, hold,
       onRemote: (s) => {
         const a = remote(); a.srcObject = s; a.volume = App.volume; VoIP.playAudio(a);
         C.syncAudio();
@@ -549,7 +565,8 @@
       },
       onQuality: (q) => { if (App.t === t) { t.quality = q; renderDialBadges(); } }
     });
-    t.rtc.start();
+    await t.rtc.start();
+    if (hold) { if (!t.releaseWhenReady) return; t.releaseWhenReady = false; t.rtc.release(); }
     clearTimeout(t.slowTimer);
     t.slowTimer = setTimeout(() => { if (App.t === t && t.status === 'connecting') { t.slow = true; renderDialer(); } }, 12000);
   }
@@ -686,7 +703,7 @@
         <button type="button" class="dev-btn ai" data-act="airing" title="Ring the trainee on the dialer with an AI caller: the AI plays the call picked, you follow it live, and the AI reviews it" ${App.cfg.features.ai ? '' : 'disabled'}>🤖 AI caller</button>
         <button type="button" class="dev-btn" data-act="aisetup" title="Choose the calls the AI may play, the voice it speaks with, and the trainees to ring (several at once)" ${App.cfg.features.ai ? '' : 'disabled'}>🎭 Choose…</button>
         <button type="button" class="dev-btn wide" data-act="playpick" title="The Scenario Picker, in a tab of its own: the calls you can play, and ＋ write your own. The Console stays where it is" ${onCall ? 'disabled' : ''}>🎭 ${s ? 'Call to play: ' + esc(s.title) : 'Call to play…'}</button>
-        <button type="button" class="dev-btn wide ${C.classOn() ? 'on' : ''}" data-act="classview" title="A tab to present in Google Meet: the trainee's side of the call and their note, no script">📺 ${C.classOn() ? 'Class view on' : 'Class view'}</button>
+        <button type="button" class="dev-btn wide ${C.classOn() ? 'on' : ''}" data-act="classview" title="A tab to present in Google Meet: the trainee's side of the call and their note, no script">📺 ${C.classOn() ? 'Class view on' : C.classWin && !C.classWin.closed ? 'Class view: 🔇 audio off' : 'Class view'}</button>
       </div></div>`;
   }
 
@@ -1186,7 +1203,13 @@
     if (t && t.status === 'live' && t.classSent !== on) { t.classSent = on; App.board.send({ t: 'class', callId: t.callId, on }); }
     if (C._shown !== on) { C._shown = on; renderDialer(); renderRoster(); }
   };
-  setInterval(() => { if (C.classWin && C.classWin.closed) { C.classWin = null; C.classAudio = false; } C.syncAudio(); }, 1000);
+  setInterval(() => {
+    if (C.classWin && C.classWin.closed) { C.classWin = null; C.classAudio = false; }
+    C.syncAudio();
+    // the 📺 key says whether the class can hear the call (Class view on, or open with its audio off)
+    const k = C.classOn() ? 'on' : C.classWin ? 'quiet' : 'off';
+    if (k !== C.classKey) { C.classKey = k; if (App.route.name === 'console') renderRoster(); }
+  }, 1000);
   // What the class may see: never the caller's script or the goals; the call's title only once it's over.
   C.classState = function () {
     const t = App.t;

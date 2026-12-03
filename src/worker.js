@@ -72,7 +72,16 @@ function forTrainer(r) {
   };
 }
 
+/* The relay credentials last a day (ttl 86400), so this Worker keeps them for 12 hours rather than asking Cloudflare's TURN
+   service on every 📞 Answer: a phone that answers gets them at once. (Kept per Worker instance; a new instance asks again.) */
+let iceKept = null;
 async function iceServers(env) {
+  if (iceKept && iceKept.until > Date.now() && iceKept.key === env.TURN_KEY_ID) return iceKept.value;
+  const value = await freshIceServers(env);
+  if (value.turn) iceKept = { value, key: env.TURN_KEY_ID, until: Date.now() + 12 * 3600000 };
+  return value;
+}
+async function freshIceServers(env) {
   const fallback = [{ urls: ['stun:stun.cloudflare.com:3478', 'stun:stun.l.google.com:19302'] }];
   if (!env.TURN_KEY_ID || !env.TURN_KEY_API_TOKEN) return { iceServers: fallback, turn: false };
   try {
