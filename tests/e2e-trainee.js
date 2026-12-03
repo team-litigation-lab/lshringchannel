@@ -19,6 +19,7 @@ const BATCH = 'B110426';
   const mk = async () => { const c = await browser.newContext({ permissions: ['microphone'], viewport: { width: 1360, height: 900 } }); const p = await c.newPage(); p.on('pageerror', (e) => console.log('PAGE ERROR', e.message)); return p; };
   const inb = (p) => p.evaluate(async () => {
     const rtc = App.trainer() ? App.t.rtc : App.p.rtc;
+    if (!rtc) throw new Error("No connection on this phone: " + JSON.stringify({ status: App.p && App.p.status, mode: App.p && App.p.mode, out: App.p && App.p.out }));
     const st = await rtc.pc.getStats(); let bytes = 0;
     st.forEach((s) => { if (s.type === 'inbound-rtp' && s.kind === 'audio') bytes = s.bytesReceived; });
     return bytes;

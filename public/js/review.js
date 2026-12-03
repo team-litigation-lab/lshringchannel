@@ -650,12 +650,20 @@
           <div class="stat ${st.toReview ? 'bad' : ''}"><div class="v">${st.toReview}</div><div class="k">Live calls to review</div></div>
           <div class="stat"><div class="v">${st.trainees}</div><div class="k">Trainees</div></div></div>
         <div class="grid2" style="margin-top:16px">
+        <div class="card" style="grid-column:1 / -1"><h2>🤖 AI</h2>
+          <p class="small">${r.setup && r.setup.claude ? `<b>Claude is on</b> (${esc(r.setup.claudeModel)}): it plays the typed and practice callers' lines and grades calls and messaging threads, with Gemini as the backup.` : '<b>Claude is off</b>: ANTHROPIC_API_KEY isn\'t set on this site, so the AI runs on Gemini.'} The live voice callers use Gemini Live (spoken, real-time audio).</p>
+          <div class="row"><button class="btn" id="tClaude">🤖 Test Claude</button><span id="claudeOut" class="small"></span></div></div>
         <div class="card" id="gradeSet" style="grid-column:1 / -1"></div>
         <div class="card" style="grid-column:1 / -1"><h2>🧪 Test this computer</h2>
           <p class="small muted">Checks the microphone, the headset and the speaker, and which ways this network can carry a call: direct (host), through the router (srflx) or through the TURN relay (relay). Trainees can run the mic check from their phone.</p>
           <div class="row"><button class="btn" id="tMic">🎧 Audio check</button><button class="btn" id="tNet">🌐 Network test</button></div><div id="netOut" class="small" style="margin-top:12px"></div></div></div>`;
       drawGradeSettings();
       U.$('#tMic').onclick = () => App.micCheck();
+      U.$('#tClaude').onclick = async () => {
+        const out = U.$('#claudeOut'); out.textContent = 'Asking Claude…';
+        try { const c = await API.post('/api/ai/check'); out.innerHTML = c.ok ? `✅ Claude answered in ${(c.ms / 1000).toFixed(1)} s (${esc(c.model)}): “${esc(c.reply)}”` : `⚠️ ${esc(c.error)}`; }
+        catch (e) { out.textContent = '⚠️ ' + e.message; }
+      };
       U.$('#tNet').onclick = async () => {
         const out = U.$('#netOut'); out.textContent = 'Gathering…';
         const servers = await VoIP.ice();

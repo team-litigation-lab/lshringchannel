@@ -92,3 +92,26 @@ export async function claudeGenerate(env, opts) {
   if (!text.trim()) { console.warn(`claude: no text came back (${msg.stop_reason || 'empty'})`); return null; }
   return { text, model: msg.model || params.model, via: 'claude' };
 }
+
+/* ⚙️ Setup → 🤖 Test Claude: one small request, sent the way the app sends a caller's line, with a plain answer for the
+   trainer: { ok, model, ms } or { ok: false, error }. It ignores the rest after a failure, so a fixed key shows at once. */
+export async function claudeCheck(env) {
+  if (!claudeOn(env)) return { ok: false, on: false, model: claudeModel(env), error: 'ANTHROPIC_API_KEY isn\'t set on this Worker, so the AI runs on Gemini.' };
+  const params = claudeParams(env, { system: 'You are checking a connection. Answer in a few words.', contents: [{ role: 'user', parts: [{ text: 'Say: Claude is connected.' }] }] });
+  const t0 = Date.now();
+  try {
+    const msg = await clientFor(env).beta.messages.create(params, { timeout: 30000 });
+    const text = (msg.content || []).filter((b) => b && b.type === 'text').map((b) => b.text || '').join('').trim();
+    if (msg.stop_reason === 'refusal') return { ok: false, on: true, model: msg.model || params.model, error: 'Claude declined the test request.' };
+    restUntil = 0;
+    return { ok: !!text, on: true, model: msg.model || params.model, ms: Date.now() - t0, reply: text.slice(0, 120), error: text ? '' : 'No text came back.' };
+  } catch (e) {
+    const why = e instanceof Anthropic.AuthenticationError || e instanceof Anthropic.PermissionDeniedError ? 'The ANTHROPIC_API_KEY was refused: check it in Cloudflare (Workers → lshringchannel → Settings → Variables and Secrets).'
+      : e instanceof Anthropic.NotFoundError ? `The model ${params.model} wasn't found: check ANTHROPIC_MODEL.`
+      : e instanceof Anthropic.RateLimitError ? 'Claude is rate-limited right now (429): try again in a minute.'
+      : e instanceof Anthropic.APIConnectionError ? 'Claude couldn\'t be reached (network or timeout).'
+      : e instanceof Anthropic.APIError ? `Claude answered with an error ${e.status}: ${String(e.message || '').slice(0, 200)}`
+      : String((e && e.message) || e).slice(0, 200);
+    return { ok: false, on: true, model: params.model, ms: Date.now() - t0, error: why };
+  }
+}

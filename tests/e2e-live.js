@@ -218,6 +218,18 @@ const playCall = async (pg, sid) => {
   if (sb !== 'MC-37 MC-51') throw new Error('Case lookup should find both of Schuyler Beauchamp\'s files: ' + sb);
   await te.route(/lshcasemanagementtraining/, (r) => r.fulfill({ contentType: 'text/html', body: '<!doctype html><title>CMS</title><h1 id="cms">CMS stand-in</h1>' }));
   await tr.route(/lshcasemanagementtraining/, (r) => r.fulfill({ contentType: 'text/html', body: '<!doctype html><title>CMS</title><h1 id="cms">CMS Watch live stand-in</h1>' }));
+  // 📝 After their first notes, the trainee opens LSH CaseWorX from the Note tab: it opens under the note, the note stays.
+  await te.click('[data-tab="note"]');
+  await te.fill('#work [data-pane="note"] textarea >> nth=0', 'Caller asking about her case; verifying identity.');
+  await te.click('#work [data-act="cmsnote"]');
+  await te.waitForSelector('#cmsSplit:not(.hidden) iframe.cms-frame[src*="from=ringchannel"]');
+  if (!(await te.isVisible('[data-tab="note"].on'))) throw new Error('Opening LSH CaseWorX from the Note tab should stay on the note');
+  if (!/verifying identity/.test(await te.inputValue('#work [data-pane="note"] textarea >> nth=0'))) throw new Error('The note should be kept when LSH CaseWorX opens');
+  ok('📝 After their first notes the trainee opened LSH CaseWorX from the Note tab: it opens under the note, which stays in sight');
+  await te.click('[data-tab="lookup"]');
+  await te.click('[data-tab="lookup"]');   // the search, folded away by LSH CaseWorX, opens again
+  await te.fill('#lkQ', 'schuyler beauchamp');
+  await te.waitForSelector('#lkHits [data-case="MC-37"]');
   await te.click('#lkHits [data-case="MC-37"]');
   await te.click('.case-body [data-case-open="MC-37"]');
   await te.waitForSelector('#cmsSplit:not(.hidden) iframe.cms-frame[src*="from=ringchannel"]');
@@ -267,8 +279,12 @@ const playCall = async (pg, sid) => {
   await tr.click('#cmsWatch [data-cmsw="script"]');   // the rest of the call needs the checklist
   ok('👁 The trainee opened the CMS: the trainer\'s console opened the CMS\'s Watch live on them (Jamie Cruz, ' + wsrc.searchParams.get('watchBatch') + ') beside the dialer, in the script\'s place (🎭 Script brings the script back, the CMS stays loaded)');
   await te.evaluate(() => { document.querySelector('#cmsSplit iframe').dataset.kept = '1'; });
+  // 📝 Note: the note and LSH CaseWorX together (the trainee writes their first notes, then works the file under them).
   await te.click('[data-tab="note"]');
-  if (!(await te.isHidden('#cmsSplit'))) throw new Error('The CMS frame should hide on another tab');
+  if (!(await te.isVisible('#cmsSplit iframe[data-kept="1"]'))) throw new Error('LSH CaseWorX should stay open under the 📝 Note tab');
+  if (!(await te.isVisible('#work [data-pane="note"] textarea, #work [data-pane="note"] input'))) throw new Error('The note should show above LSH CaseWorX');
+  await te.click('[data-tab="dir"]');
+  if (!(await te.isHidden('#cmsSplit'))) throw new Error('The CMS frame should hide on 📇 Directory');
   await te.click('[data-tab="lookup"]');
   if (!(await te.isVisible('#cmsSplit iframe[data-kept="1"]'))) throw new Error('The CMS frame should be kept (not reloaded) across tabs');
   if (await te.$('#device .dev-collapse, #device [data-act="meetshare"]')) throw new Error('The phone should have no ◀ Collapse tab and no 📺 Share in Meet');

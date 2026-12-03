@@ -27,6 +27,7 @@ import { Grader, GRADE_AUDIO } from './grader.js';
 import { makeToken, readToken, readTokenString, renewToken, SESSION_HEADER, safeEqual, traineeId, secretOf } from './auth.js';
 import { FIRM, CASES, TRACKS, NOTE_FORMS, LINES, LEVELS, CMS_URL, AI_VOICES, PROGRAM_TABS, traineeView, openCall } from './scenarios.js';
 import { hasAI, keyNames, generate, parseJson, liveToken } from './gemini.js';
+import { claudeOn, claudeModel, claudeCheck } from './claude.js';
 import { callerPrompt, liveSetup } from './prompts.js';
 import { traineeThreads, threadById, contactPrompt, msgGradePrompt, cleanMsgGrade, MSG_RUBRIC, MSG_SHEET, MSG_RULES, MESSAGE_LINE, CLIENT_LINE, MESSAGE_PROGRAMS, MESSAGE_ROLES, ROLE_LABELS } from './messaging.js';
 import { readPortalTicket, portalHome, mintTicket, calendarLink } from './portal.js';
@@ -260,10 +261,16 @@ async function handle(request, env, s) {
       if (path === '/api/trainees') { if (!admin) return json({ error: 'Not allowed' }, 403); return json({ trainees: await sb.listTrainees() }); }
       if (path === '/api/utilization') { if (!admin) return json({ error: 'Not allowed' }, 403); return json({ trainees: await sb.utilization() }); }
       if (path === '/api/trainees/archive') { if (!admin) return json({ error: 'Not allowed' }, 403); return json({ trainee: await sb.setArchived(String(body.id || ''), !!body.archived) }); }
+      if (path === '/api/ai/check') {   // ⚙️ Setup → 🤖 Test Claude
+        if (!admin) return json({ error: 'Not allowed' }, 403);
+        if ((await sb.countUsage(me.id, 'aicheck', 3600000)) >= 20) return json({ error: 'Too many tests this hour.' }, 429);
+        await sb.logUsage(me.id, 'aicheck');
+        return json(await claudeCheck(env));
+      }
       if (path === '/api/stats') {
         if (!admin) return json({ error: 'Not allowed' }, 403);
         const ice = await iceServers(env);
-        return json({ stats: await sb.stats(), setup: { ai: hasAI(env), aiKeys: keyNames(env).length, turn: ice.turn, turnError: ice.error || '', recordings: !!env.LSH_KV, recordingDays: recDays(env), portal: portalHome(env), portalSecret: !!String(env.PORTAL_SSO_SECRET || '').trim(), courseResults: !!String(env.AI_GATEWAY_SECRET || '').trim() } });
+        return json({ stats: await sb.stats(), setup: { ai: hasAI(env), aiKeys: keyNames(env).length, claude: claudeOn(env), claudeModel: claudeModel(env), turn: ice.turn, turnError: ice.error || '', recordings: !!env.LSH_KV, recordingDays: recDays(env), portal: portalHome(env), portalSecret: !!String(env.PORTAL_SSO_SECRET || '').trim(), courseResults: !!String(env.AI_GATEWAY_SECRET || '').trim() } });
       }
       // 📊 How much of the Cloudflare account's monthly request allowance (shared by every LSH site) is used.
 
