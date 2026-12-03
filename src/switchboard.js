@@ -1079,12 +1079,16 @@ export class Switchboard extends DurableObject {
     if (!opts.force && !opts.again && (ag.state === 'done' || ag.state === 'grading')) return ag;
     const t = now(), end = r.ended_at || t;
     let due = t;
-    if (!opts.force) {
+    // A grade a trainer (or the trainee, on a practice call) asked for now stays now: a later automatic re-queue (the
+    // recording's audio arriving, the note autosaving) doesn't push it back behind the note and audio waits.
+    const forced = !!opts.force || (!!ag.forced && ag.state === 'queued');
+    if (!forced) {
       const recorded = r.mode === 'live' ? !!d.record : !!(d.metrics && d.metrics.voice === 'voice');
       if (recorded && this.env.LSH_KV && !d.gradeAudio) due = Math.max(due, end + AUDIO_WAIT);
       if (!d.noteSubmittedAt) due = Math.max(due, end + NOTE_WAIT);
     }
     d.autograde = { state: 'queued', due, at: t };
+    if (forced) d.autograde.forced = true;
     this.save(r);
     await this.env.GRADER.get(this.env.GRADER.idFromName('grader')).enqueue(id, due);
     this.tellGraded(r);

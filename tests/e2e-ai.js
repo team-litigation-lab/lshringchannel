@@ -89,7 +89,9 @@ const playCall = async (pg, sid) => {
   await tr.selectOption('#fMode', 'live');
   await tr.waitForSelector('[data-open]');
   // open a live call that has a recording
-  const id = await tr.evaluate(async () => (await API.post('/api/calls', { mode: 'live' })).calls.find((c) => c.recording).id);
+  // the hard case on purpose: a recorded live call whose trainee hasn't submitted the note (a regrade must not wait for it)
+  const id = await tr.evaluate(async () => { const calls = (await API.post('/api/calls', { mode: 'live' })).calls.filter((c) => c.recording);
+    return (calls.find((c) => !c.noteSubmitted) || calls[0]).id; });
   await tr.goto(B + '/#/call/' + id);
   await tr.waitForSelector('[data-act="grade"]');
   await tr.click('#scoreForm [data-act="grade"]');
