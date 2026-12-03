@@ -252,6 +252,9 @@ async function handle(request, env, s) {
       if (path === '/api/ice') {
         if ((await sb.countUsage(me.id, 'ice', 3600000)) >= 120) return json({ error: 'Too many requests.' }, 429);
         await sb.logUsage(me.id, 'ice');
+        // fresh: a call that didn't connect is being built again, so new relay credentials (and kept for the next phones).
+        let fresh = false; try { fresh = !!(await request.clone().json()).fresh; } catch (e) {}
+        if (fresh) iceKept = null;
         return json(await iceServers(env));
       }
 

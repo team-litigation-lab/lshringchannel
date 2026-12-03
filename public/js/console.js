@@ -538,8 +538,7 @@
   async function connect(t, gen, hold) {
     if (!hold && t.rtc && t.rtc.held && !t.rtc.closed) {   // built while it rang: send the offer now
       t.rtc.release();
-      clearTimeout(t.slowTimer);
-      t.slowTimer = setTimeout(() => { if (App.t === t && t.status === 'connecting') { t.slow = true; renderDialer(); } }, 12000);
+      watchConnect(t);
       return;
     }
     if (!hold && t.preparing) { t.releaseWhenReady = true; return; }   // answered while it was still being built
@@ -567,8 +566,21 @@
     });
     await t.rtc.start();
     if (hold) { if (!t.releaseWhenReady) return; t.releaseWhenReady = false; t.rtc.release(); }
-    clearTimeout(t.slowTimer);
+    watchConnect(t);
+  }
+  /* 🔁 Answered but no audio yet: after 7 s the console builds the connection again (a new one, with fresh relay
+     credentials), twice at most; the trainee's phone takes the new offer by itself. "Still connecting" shows after 12 s. */
+  function watchConnect(t) {
+    clearTimeout(t.slowTimer); clearTimeout(t.retryTimer);
     t.slowTimer = setTimeout(() => { if (App.t === t && t.status === 'connecting') { t.slow = true; renderDialer(); } }, 12000);
+    t.retryTimer = setTimeout(async () => {
+      if (App.t !== t || t.status !== 'connecting' || (t.retries || 0) >= 2) return;
+      t.retries = (t.retries || 0) + 1;
+      console.warn('call not connected after 7 s: building it again', t.retries, t.rtc && t.rtc.pc.iceConnectionState);
+      await VoIP.ice(true);
+      if (App.t !== t || t.status !== 'connecting') return;
+      connect(t, Date.now());
+    }, 7000 + (t.retries || 0) * 3000);
   }
 
   function hangup() {
@@ -583,7 +595,7 @@
     const t = App.t; if (!t || t.status === 'ended') return;
     Sounds.stop();
     legsClose();
-    clearTimeout(t.slowTimer);
+    clearTimeout(t.slowTimer); clearTimeout(t.retryTimer);
     if (App.ownCall() === t.callId) App.ownCall(null);
     const answered = t.status !== 'ringing' && t.answeredAt;
     if (t.rtc) { t.rtc.close(); t.rtc = null; }
