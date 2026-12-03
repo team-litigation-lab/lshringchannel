@@ -154,9 +154,9 @@
   }.load();
 
   let iceCache = null;
-  async function ice() {
-    if (iceCache && iceCache.at > Date.now() - 3600000) return iceCache.servers;
-    try { const r = await API.post('/api/ice'); iceCache = { at: Date.now(), servers: r.iceServers, turn: r.turn }; return r.iceServers; }
+  async function ice(fresh) {
+    if (!fresh && iceCache && iceCache.at > Date.now() - 3600000) return iceCache.servers;
+    try { const r = await API.post('/api/ice', fresh ? { fresh: true } : undefined); iceCache = { at: Date.now(), servers: r.iceServers, turn: r.turn }; return r.iceServers; }
     catch (e) { return [{ urls: ['stun:stun.cloudflare.com:3478', 'stun:stun.l.google.com:19302'] }]; }
   }
 

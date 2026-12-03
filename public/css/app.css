@@ -340,6 +340,7 @@ table.list tr.click:hover td { background: #f8fafc; }
 .work:has(.pane.lk-folded.on) .work-tabs { margin-bottom: -4px; border-bottom: 0; }
 .lk-caret { font-size: 10px; opacity: .7; }
 .lk-cms { display: flex; justify-content: flex-end; margin-bottom: 8px; }
+.lk-cms.note-cms { justify-content: flex-start; align-items: center; gap: 10px; flex-wrap: wrap; }
 .work-tabs { display: flex; gap: 2px; border-bottom: 1px solid var(--line); margin: -4px 0 14px; overflow-x: auto; }
 .work-tabs button { border: 0; background: transparent; padding: 10px 14px; font-weight: 600; color: var(--muted); cursor: pointer; border-bottom: 2px solid transparent; white-space: nowrap; }
 .work-tabs button.on { color: var(--navy); border-bottom-color: var(--orange); }

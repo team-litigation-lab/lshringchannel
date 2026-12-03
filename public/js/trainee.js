@@ -834,7 +834,7 @@
         : tx.state === 'voicemail' ? `<div class="dev-msg transfer">📨 Ext ${esc(tx.ext)} (${esc(tx.to)}) went to voicemail. Press <b>Resume</b> to go back to the caller: offer voicemail or take a message.</div>`
         : `<div class="dev-msg transfer">📵 No answer at ext ${esc(tx.ext)} (${esc(tx.to)}). ${p.mode === 'ai' ? 'You are back with the caller.' : 'Press <b>Resume</b> to go back to the caller.'}</div>`;
     } else if (p && p.peerLost) msg = `<div class="dev-msg lost">The caller's connection dropped. Waiting for them to come back…</div>`;
-    else if (p && p.slow && p.status === 'connecting') msg = `<div class="dev-msg lost">Still connecting the audio… If it doesn't connect, your network may be blocking calls: tell your trainer (the TURN relay fixes this).</div>`;
+    else if (p && p.slow && p.status === 'connecting') msg = `<div class="dev-msg lost">Still connecting the audio… (the line is being tried again). If it doesn't connect, ${(VoIP.iceInfo() || {}).turn === false ? 'this site has no TURN relay set up, and your network may be blocking calls: tell your trainer.' : 'your network may be blocking calls: tell your trainer, or try another network.'}</div>`;
     else if (p && p.merging && p.status === 'live') msg = `<div class="dev-msg coach">👥 Ringing <b>${esc(p.merging.to)}</b> into the call… Once they answer, everyone hears everyone.</div>`;
     else if (p && p.consultFrom && ['ringing', 'live'].includes(p.status)) msg = `<div class="dev-msg transfer">🗣 <b>${esc(p.consultFrom)}</b> ${p.status === 'ringing' ? 'wants' : 'is about'} to transfer a caller to you (a warm transfer). ${p.status === 'ringing' ? 'Pick up: ' : ''}the caller is on hold and can't hear you two — find out who is calling and why, then ${esc(p.consultFrom)} hands them over.</div>`;
     else if (p && p.peer && ['ringing', 'live'].includes(p.status) && !p.held) msg = `<div class="dev-msg">🤝 <b>A practice call from ${esc(p.peer.name)}</b>${p.peer.ext ? ` (ext ${esc(p.peer.ext)})` : ''}: they play the caller. Take it as at the front desk. It isn't graded.</div>`;
@@ -927,7 +927,7 @@
     // The call is over and the note isn't in: Submit my note at the end of the tab row.
     const submit = ended && !p.submitted ? `<span class="spacer"></span><button type="button" class="btn btn-orange btn-sm" id="submitNote" data-act="submit" title="${p.mode === 'ai' ? 'The AI scores the call when you submit' : 'Your trainer scores the call and the note'}">Submit my note</button>` : '';
     el.innerHTML = `${wrap}<div class="work-tabs">${tabs.map(([k, l]) => `<button data-tab="${k}" class="${k === first ? 'on' : ''}"${k === 'lookup' && p.cmsOpen ? ` title="${p.lkOpen ? 'Click to fold the search away' : 'Click to search the case files'}"` : ''}>${l}${k === 'lookup' && p.cmsOpen ? ` <span class="lk-caret">${p.lkOpen ? '▲' : '▼'}</span>` : ''}</button>`).join('')}${submit}</div>
-      <div class="pane ${first === 'note' ? 'on' : ''}" data-pane="note">${App.noteFormHTML(track, p.note, p.submitted, { bare: true })}</div>
+      <div class="pane ${first === 'note' ? 'on' : ''}" data-pane="note">${p.cmsOpen || p.status === 'ringing' ? '' : `<div class="lk-cms note-cms"><button type="button" class="btn btn-sm btn-primary" data-act="cmsnote" title="LSH CaseWorX under your note, signed in as you: keep writing the note while you work the file">🗂 Open LSH CaseWorX</button><span class="small muted">Your note stays here, LSH CaseWorX opens under it.</span></div>`}${App.noteFormHTML(track, p.note, p.submitted, { bare: true })}</div>
       ${trPane.replace('class="pane"', `class="pane ${first === 'tr' ? 'on' : ''}"`)}
       <div class="pane ${first === 'lookup' ? 'on' : ''} ${p.cmsOpen && !p.lkOpen ? 'lk-folded' : ''}" data-pane="lookup">${p.cmsOpen && !p.lkOpen
         ? ''
@@ -945,8 +945,10 @@
      (the same Portal ticket 🔎 Case lookup's "Open in LSH CaseWorX" uses; LSH CaseWorX keeps its session in a frame, see its
      functions/_utils.js). The frame is made once and kept: the workspace redraws often during a call, and a frame
      that's redrawn reloads, so it lives beside #work (not in it) and is only shown or hidden. */
-  // LSH CaseWorX shows under 🔎 Case lookup once it's opened there (on the other tabs it's kept, hidden).
-  const cmsTabOn = () => { const p = shown(); return !!(p && !p.out && p.status !== 'waiting' && p.cmsOpen && U.$('#work [data-pane="lookup"].on')); };
+  // LSH CaseWorX shows under 🔎 Case lookup and under 📝 Note once it's opened (the note and the file side by side:
+  // the trainee writes their first notes, then works the file in LSH CaseWorX with the note still in sight).
+  // On 📇 Directory and 📘 Rules it's kept, hidden.
+  const cmsTabOn = () => { const p = shown(); return !!(p && !p.out && p.status !== 'waiting' && p.cmsOpen && U.$('#work [data-pane="lookup"].on, #work [data-pane="note"].on')); };
   /* 👁 Whether the trainee has LSH CaseWorX beside the call now, for the trainers' Watch live (App.cmsOpen): the frame is
      kept loaded between calls so it doesn't reload, but it's only "open" while the call on the phone has it open. */
   T.cmsShown = () => { const p = shown(), box = U.$('#cmsSplit'); return !!(box && box.dataset.loaded && p && !p.out && p.status !== 'waiting' && p.cmsOpen); };   // a file reloading in it is still open
@@ -965,10 +967,10 @@
     if (p && p.callId && !p.out && !p.peer && p.mode === 'live' && ['connecting', 'live', 'ended'].includes(p.status)) { App.board.send({ t: 'cms', callId: p.callId }); p.cmsTold = true; }
   }
   // Open LSH CaseWorX under Case lookup (the search folds to one bar), on a case file when one is given.
-  function openCmsSplit(caseId) {
+  function openCmsSplit(caseId, tab) {
     const p = shown(), box = U.$('#cmsSplit'), w = U.$('#work');
     if (!box || !w || !p) { App.openCase(caseId); return; }
-    p.cmsOpen = true; p.lkOpen = false; p.tab = 'lookup';
+    p.cmsOpen = true; p.lkOpen = false; p.tab = tab || 'lookup';
     // 💻 A laptop: the switchboard folds away the first time LSH CaseWorX opens, so LSH CaseWorX has the room (« brings it back).
     if (window.innerWidth < 1500 && !T.autoFolded && !App.folded('tside')) { T.autoFolded = true; App.folded('tside', true); renderSide(); }
     if (caseId) p.cmsCase = caseId;   // the file asked for, not the one picked for the note
@@ -990,7 +992,7 @@
     box.onclick = (e) => {
       const b = e.target.closest('[data-cms]'); if (!b) return;
       if (b.dataset.cms === 'tab') { App.openCase(box.dataset.case || '', b); tellCms(); }
-      else { box.innerHTML = ''; delete box.dataset.loaded; delete box.dataset.case; box.classList.add('hidden'); const q = shown(); if (q) { q.tab = 'lookup'; q.cmsOpen = false; q.cmsCase = ''; } renderWork(); App.cmsReport(); }
+      else { box.innerHTML = ''; delete box.dataset.loaded; delete box.dataset.case; box.classList.add('hidden'); const q = shown(); if (q) { if (q.tab !== 'note') q.tab = 'lookup'; q.cmsOpen = false; q.cmsCase = ''; } renderWork(); App.cmsReport(); }
     };
     try {
       const r = await API.post('/api/cms-link', { caseId: caseId || '' });
@@ -1089,6 +1091,7 @@
       else if (act === 'mute') toggleMute();
       else if (act === 'speaker') App.toggleSpeaker(renderDevice);
       else if (act === 'cmsopen') openCmsSplit((App.p && App.p.caseId) || '');
+      else if (act === 'cmsnote') openCmsSplit((App.p && App.p.caseId) || '', 'note');
       else if (act === 'lkopen') { const q = shown(); if (q) { q.lkOpen = !q.lkOpen; renderWork(); } }
       else if (act === 'hold') toggleHold();
       else if (act === 'transfer') pickTransfer();
