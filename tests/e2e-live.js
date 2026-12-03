@@ -285,7 +285,12 @@ const playCall = async (pg, sid) => {
   const [cv] = await Promise.all([tr.context().waitForEvent('page'), tr.click('#roster [data-act="classview"]')]);
   cv.on('pageerror', (e) => console.log('CLASS VIEW ERROR', e.message));
   await cv.waitForSelector('#cvStart');
-  await cv.click('#cvStart');
+  // The class audio starts by itself where the browser lets a page play (this test's browser does); otherwise it's a click.
+  await sleep(500);
+  const autoOn = await cv.evaluate(() => document.querySelector('#cvStart').disabled);
+  if (!autoOn) await cv.click('#cvStart');
+  if (!autoOn) throw new Error('The Class view should start its own audio when the browser allows it');
+  if (await cv.$('.cv-quiet')) throw new Error('With the class audio on, the Class view should not say the class can\'t hear');
   await cv.waitForFunction(() => /Playing the call/.test(document.querySelector('#cvAudioState').textContent), null, { timeout: 10000 });
   await sleep(1500);
   // Listen to what this tab itself plays (its own AudioContext's output), which is what Meet's "share tab audio" sends:
