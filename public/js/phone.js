@@ -184,6 +184,8 @@
       // gen: which connection this is. A phone that reloads mid-call starts a new one (a new gen),
       // and the other side drops its old connection when it sees the new gen's offer.
       this.o = o; this.callId = o.callId; this.gen = o.gen || 0; this.pending = []; this.closed = false; this.restarts = 0;
+      // hold: built while the phone is still ringing. Its offer and candidates wait here until release() (the call was answered).
+      this.outbox = o.hold ? [] : null;
       const pc = this.pc = new RTCPeerConnection({ iceServers: o.iceServers, iceCandidatePoolSize: 2 });
       const track = o.stream.getAudioTracks()[0];
       this.sender = pc.addTrack(track, o.stream);
@@ -199,7 +201,12 @@
         if (st === 'connected') { this.restarts = 0; this.startStats(); }
       };
     }
-    signal(data) { this.o.board.send({ t: 'signal', callId: this.callId, data: Object.assign({ gen: this.gen }, data) }); }
+    signal(data) {
+      const m = { t: 'signal', callId: this.callId, data: Object.assign({ gen: this.gen }, data) };
+      if (this.outbox) this.outbox.push(m); else this.o.board.send(m);
+    }
+    get held() { return !!this.outbox; }
+    release() { const q = this.outbox || []; this.outbox = null; q.forEach((m) => this.o.board.send(m)); }
     async start() {
       if (!this.o.offerer) return;
       const offer = await this.pc.createOffer();

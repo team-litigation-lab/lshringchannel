@@ -60,6 +60,8 @@
       VoIP.Speaker.follow(opener().VoIP.Speaker);   // 🔊 this tab's sound goes where the console's Speaker key says
       U.$('#cvStart').onclick = start;
       U.$('#cvHide').onclick = () => U.$('#cvSetup').classList.add('hidden');
+      U.$('#cvBody').addEventListener('click', (e) => { if (e.target.closest('[data-cvstart]')) start(); });
+      autoStart();
       clearInterval(timer);
       timer = setInterval(tick, 300);
       tick();
@@ -77,6 +79,17 @@
     U.$('#cvStart').disabled = true;
     last = '';
     tick();
+  }
+  /* 🔊 Start the class audio by itself when the tab opens, where the browser lets a page play without a click (it usually
+     does for a tab the console just opened). Where it doesn't, the button stays, and a call on the line with the class
+     audio off shows a banner across the tab: Meet's "share tab audio" sends silence until it's clicked. */
+  function autoStart() {
+    try {
+      const c = outCtx();
+      const go = () => { if (!audioOn && c.state === 'running') start(); };
+      go();
+      if (c.state !== 'running') c.resume().then(go).catch(() => {});
+    } catch (e) {}
   }
   function stopAudio() {
     audioOn = false;
@@ -153,7 +166,7 @@
     if (want && !ringing) { Sounds.ringback(); ringing = true; } else if (!want && ringing) { Sounds.stop(); ringing = false; }
     const st = U.$('#cvAudioState');
     if (st) st.textContent = audioOn ? (stream ? '🔊 Playing the call' : '🔊 Class audio on') : '🔇 Class audio off';
-    const key = JSON.stringify(s);
+    const key = JSON.stringify(s) + (audioOn ? '' : ':quiet');
     if (key === last) return;
     last = key;
     draw(s);
@@ -162,6 +175,7 @@
   function draw(s) {
     const b = U.$('#cvBody'); if (!b) return;
     if (s.status === 'idle') { b.innerHTML = `<div class="cv-idle"><div class="cv-big">☎</div><h1>Waiting for the next mock call…</h1><p>The trainer's next call shows here.</p></div>`; return; }
+    const warn = audioOn ? '' : `<button type="button" class="cv-quiet" data-cvstart="1">🔇 The class can't hear this call. Click here to start the class audio (then share this tab in Meet with <b>Also share tab audio</b> on).</button>`;
     const first = String(s.trainee.name || '').split(/\s+/)[0];
     const chips = [];
     if (s.status === 'ringing') chips.push(`<span class="cv-chip ring">📞 Ringing <span data-rings="${s.ringAt}">${U.ringText(s.ringAt)}</span></span>`);
@@ -177,7 +191,7 @@
     const ended = s.status === 'ended';
     const clock = ended ? U.dur((s.endedAt || Date.now()) - (s.answeredAt || s.endedAt || Date.now()))
       : s.status === 'live' && s.answeredAt ? `<span data-since="${s.answeredAt}">${U.since(s.answeredAt)}</span>` : '0:00';
-    b.innerHTML = `<div class="cv-grid">
+    b.innerHTML = `${warn}<div class="cv-grid">
       <div class="cv-phone">
         <div class="cv-k">Taking the call</div><div class="cv-name">${esc(s.trainee.name)}</div><div class="cv-batch">${esc(s.trainee.batch)} · ${esc(s.trackLabel)}</div>
         <div class="cv-lcd">
