@@ -93,7 +93,12 @@ const playCall = async (pg, sid) => {
   await tr.goto(B + '/#/call/' + id);
   await tr.waitForSelector('[data-act="grade"]');
   await tr.click('#scoreForm [data-act="grade"]');
-  await tr.waitForFunction(() => /Autograded/.test(document.querySelector('#scoreForm').textContent) && /Specific feedback/.test(document.querySelector('#scoreForm').innerHTML), null, { timeout: 30000 });
+  await tr.waitForFunction(() => /Autograded/.test(document.querySelector('#scoreForm').textContent) && /Specific feedback/.test(document.querySelector('#scoreForm').innerHTML), null, { timeout: 30000 })
+    .catch(async (e) => {   // say why: the call it regraded, and what the page shows instead of the grade
+      const why = await tr.evaluate(async (cid) => { const c = (await API.post('/api/call', { id: cid })).call || {};
+        return { id: cid, title: c.title, mode: c.mode, recording: !!c.recording, transfers: (c.transfers || []).length, autograde: c.autograde, form: (document.querySelector('#scoreForm') || {}).textContent.replace(/\s+/g, ' ').slice(0, 400) }; }, id).catch((x) => String(x));
+      throw new Error(e.message.split('\n')[0] + ' :: ' + JSON.stringify(why));
+    });
   const hasTr = await tr.$('.transcript');
   ok(`Trainer "✨ Grade again with AI" regrades the live call from its recording${hasTr ? ' (transcript on the page)' : ''}`);
   await tr.screenshot({ path: OUT + '/13-trainer-ai-draft.png', fullPage: true });
