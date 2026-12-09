@@ -135,7 +135,6 @@
     App.p = Object.assign(fromBrief(m), { status: 'ringing', ringAt: Date.now() });
     App.hand = false;
     Sounds.ring();
-    warm(App.p);
     App.notify('📞 Incoming mock call', `${m.lineLabel}: ${m.callerId.name} ${m.callerId.number}`);
     App.flashTitle(true, '📞 Incoming call…');
     if (App.route.name !== 'phone') App.nav('#/phone'); else renderAll();
@@ -182,32 +181,18 @@
     if (p.held && p.music) p.rtc.setOutgoing(p.music.track);   // a new connection while the caller is on hold keeps the music
   }
 
-  /* ⚡ While it rings: the microphone, the relay servers and the connection are made ready, so 📞 Answer only has to say so.
-     (Nothing is sent until the trainee answers; a call declined, missed or taken on another tab closes it again.) */
-  function warm(p) {
-    p.warming = (async () => {
-      let stream; try { stream = await VoIP.Mic.open(); } catch (e) { return; }   // blocked or no microphone: Answer says why
-      const servers = await VoIP.ice();
-      if (App.p !== p || !['ringing', 'connecting'].includes(p.status) || p.rtc) { if (App.p !== p) VoIP.Mic.close(); return; }
-      makeRtc(p, stream, servers, 0);
-    })().catch(() => {});
-  }
   async function answer() {
     const p = App.p;
     if (!p || p.status !== 'ringing') return;
     if (p.mode === 'ai') return answerAi();
     stopAlerts();
     p.status = 'connecting'; renderDevice();
-    if (p.warming) await p.warming;
+    let stream;
+    try { stream = await VoIP.Mic.open(); }
+    catch (e) { U.toast(e.message, 'error'); if (App.p === p) { p.status = 'ringing'; Sounds.ring(); renderDevice(); } return; }
+    const servers = await VoIP.ice();
     if (App.p !== p || p.status !== 'connecting') return;
-    if (!p.rtc) {
-      let stream;
-      try { stream = await VoIP.Mic.open(); }
-      catch (e) { U.toast(e.message, 'error'); if (App.p === p) { p.status = 'ringing'; Sounds.ring(); renderDevice(); } return; }
-      const servers = await VoIP.ice();
-      if (App.p !== p || p.status !== 'connecting') return;
-      makeRtc(p, stream, servers, 0);
-    }
+    makeRtc(p, stream, servers, 0);
     App.board.send({ t: 'accept', callId: p.callId });
   }
 
@@ -231,8 +216,6 @@
   function onSignal(data) {
     const p = App.p;
     if (!p || p.mode !== 'live' || !p.rtc || !data) return;
-    // The first offer of the call: the connection made ready while it rang takes the trainer's connection number.
-    if (data.gen != null && p.rtc.gen === 0 && !p.rtc.pc.remoteDescription && data.sdp && data.sdp.type === 'offer') p.rtc.gen = data.gen;
     if (data.gen != null && data.gen !== p.rtc.gen) {
       // A new connection from the trainer (their page reloaded, or they rejoined us).
       if (data.sdp && data.sdp.type === 'offer') makeRtc(p, VoIP.Mic.stream, (VoIP.iceInfo() || {}).servers || [], data.gen);
@@ -911,7 +894,7 @@
         : tx.state === 'voicemail' ? `<div class="dev-msg transfer">📨 Ext ${esc(tx.ext)} (${esc(tx.to)}) went to voicemail. Press <b>Resume</b> to go back to the caller: offer voicemail or take a message.</div>`
         : `<div class="dev-msg transfer">📵 No answer at ext ${esc(tx.ext)} (${esc(tx.to)}). ${p.mode === 'ai' ? 'You are back with the caller.' : 'Press <b>Resume</b> to go back to the caller.'}</div>`;
     } else if (p && p.peerLost) msg = `<div class="dev-msg lost">The caller's connection dropped. Waiting for them to come back…</div>`;
-    else if (p && p.slow && p.status === 'connecting') msg = `<div class="dev-msg lost">Still connecting the audio… (the line is being tried again). If it doesn't connect, ${(VoIP.iceInfo() || {}).turn === false ? 'this site has no TURN relay set up, and your network may be blocking calls: tell your trainer.' : 'your network may be blocking calls: tell your trainer, or try another network.'}</div>`;
+    else if (p && p.slow && p.status === 'connecting') msg = `<div class="dev-msg lost">Still connecting the audio… If it doesn't connect, your network may be blocking calls: tell your trainer (the TURN relay fixes this).</div>`;
     else if (p && p.merging && p.status === 'live') msg = `<div class="dev-msg coach">👥 Ringing <b>${esc(p.merging.to)}</b> into the call… Once they answer, everyone hears everyone.</div>`;
     else if (p && p.consultFrom && ['ringing', 'live'].includes(p.status)) msg = `<div class="dev-msg transfer">🗣 <b>${esc(p.consultFrom)}</b> ${p.status === 'ringing' ? 'wants' : 'is about'} to transfer a caller to you (a warm transfer). ${p.status === 'ringing' ? 'Pick up: ' : ''}the caller is on hold and can't hear you two — find out who is calling and why, then ${esc(p.consultFrom)} hands them over.</div>`;
     else if (p && p.peer && ['ringing', 'live'].includes(p.status) && !p.held) msg = `<div class="dev-msg">🤝 <b>A practice call from ${esc(p.peer.name)}</b>${p.peer.ext ? ` (ext ${esc(p.peer.ext)})` : ''}: they play the caller. Take it as at the front desk. It isn't graded.</div>`;
