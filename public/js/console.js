@@ -113,7 +113,6 @@
         App.t = Object.assign(fromBrief(m), { status: 'ringing' });
         Sounds.ringback();
         render(); App.onCallBar();
-        prepare(App.t);
         return;
       case 'ring-failed': C.ringSent = 0; U.toast(m.reason, 'error'); VoIP.Mic.close(); render(); return;
       case 'accepted':
@@ -545,28 +544,14 @@
     App.board.send({ t: 'ring', traineeId: pick.traineeId, scenarioId: pick.scenarioId || '', track: pick.track, graded, record: (pick.record || graded) && App.cfg.features.recordings, withhold: pick.withhold, staff: pick.staff });
   }
 
-  /* ⚡ While the trainee's phone rings, the connection is built and its offer made (held back until they answer), so
-     answering doesn't wait on it: on 'accepted' the offer goes straight out (connect → release). */
-  async function prepare(t) {
-    if (t.rtc || t.preparing) return;
-    t.preparing = true;
-    try { await connect(t, Date.now(), true); } finally { t.preparing = false; }
-  }
-  async function connect(t, gen, hold) {
-    if (!hold && t.rtc && t.rtc.held && !t.rtc.closed) {   // built while it rang: send the offer now
-      t.rtc.release();
-      watchConnect(t);
-      return;
-    }
-    if (!hold && t.preparing) { t.releaseWhenReady = true; return; }   // answered while it was still being built
+  async function connect(t, gen) {
     let stream;
     try { stream = await VoIP.Mic.open(); } catch (e) { U.toast(e.message, 'error'); return; }
     const servers = await VoIP.ice();
     if (App.t !== t) return;
     if (t.rtc) t.rtc.close();
-    if (hold && t.status !== 'ringing') hold = false;   // answered while the microphone or the relay servers were coming
     t.rtc = new VoIP.RtcCall({
-      board: App.board, callId: t.callId, offerer: true, iceServers: servers, stream, gen, hold,
+      board: App.board, callId: t.callId, offerer: true, iceServers: servers, stream, gen,
       onRemote: (s) => {
         const a = remote(); a.srcObject = s; a.volume = App.volume; VoIP.playAudio(a);
         C.syncAudio();
@@ -581,23 +566,9 @@
       },
       onQuality: (q) => { if (App.t === t) { t.quality = q; renderDialBadges(); } }
     });
-    await t.rtc.start();
-    if (hold) { if (!t.releaseWhenReady) return; t.releaseWhenReady = false; t.rtc.release(); }
-    watchConnect(t);
-  }
-  /* 🔁 Answered but no audio yet: after 7 s the console builds the connection again (a new one, with fresh relay
-     credentials), twice at most; the trainee's phone takes the new offer by itself. "Still connecting" shows after 12 s. */
-  function watchConnect(t) {
-    clearTimeout(t.slowTimer); clearTimeout(t.retryTimer);
+    t.rtc.start();
+    clearTimeout(t.slowTimer);
     t.slowTimer = setTimeout(() => { if (App.t === t && t.status === 'connecting') { t.slow = true; renderDialer(); } }, 12000);
-    t.retryTimer = setTimeout(async () => {
-      if (App.t !== t || t.status !== 'connecting' || (t.retries || 0) >= 2) return;
-      t.retries = (t.retries || 0) + 1;
-      console.warn('call not connected after 7 s: building it again', t.retries, t.rtc && t.rtc.pc.iceConnectionState);
-      await VoIP.ice(true);
-      if (App.t !== t || t.status !== 'connecting') return;
-      connect(t, Date.now());
-    }, 7000 + (t.retries || 0) * 3000);
   }
 
   function hangup() {
