@@ -305,7 +305,7 @@
     b.on('error', (m) => U.toast(m.msg, 'error'));
     b.on('cms-at', (m) => { if (App.cms.sent && m.at) App.cms.since = m.at; });   // 🗂 when the switchboard says LSH CaseWorX was opened
     b.on('trouble', () => { API.post('/api/me').catch(() => {}); });
-    b.on('*', (m) => { if (!['hello', 'presence', 'error', 'cms-at'].includes(m.t)) (App.trainer() ? Console : Trainee).onBoard(m); });
+    b.on('*', (m) => { if (!['hello', 'presence', 'error', 'cms-at', 'au'].includes(m.t)) (App.trainer() ? Console : Trainee).onBoard(m); });
     b.on('graded', (m) => { if (App.gradedHook) App.gradedHook(m); });
     b.connect();
   };

@@ -129,7 +129,7 @@ const BATCH = 'B110426';
   };
   await warm();
   await sleep(2500);
-  const priv = await tr.evaluate(() => ({ mic: VoIP.Mic.track().id, out: [App.t.rtc.sender.track.id, App.t.legs[0].rtc.sender.track.id] }));
+  const priv = await tr.evaluate(() => ({ mic: VoIP.Mic.track().id, out: [App.t.rtc.outRaw.id, App.t.legs[0].rtc.outRaw.id] }));
   if (priv.out.includes(priv.mic)) throw new Error('During a warm word the caller\'s microphone should be left out: ' + JSON.stringify(priv));
   const w1 = await inb(riley);
   if (!(w1 > 2000)) throw new Error('No audio between the trainees on the warm transfer');

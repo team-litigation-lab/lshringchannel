@@ -8,6 +8,11 @@
               the trainee's phone. The trainer's side makes the offer;
               ICE candidates trickle both ways through the Switchboard.
               If the network drops, the trainer's side restarts ICE.
+              If the two browsers can't reach each other (a network that blocks
+              direct calls), the call's audio goes through the Switchboard instead
+              (the fallback relay: 16 kHz voice over the same WebSocket, no TURN).
+   CallAudio  the louder microphone (a boost and a limiter on what each phone
+              sends) and the fallback relay's audio.
    Recorder   mixes both voices on the trainer's console into one
               WebM/Opus file (the trainee hears "recorded" on screen).
    Mic        opens the microphone with echo cancellation.
@@ -18,6 +23,9 @@
   class Board {
     constructor() { this.ws = null; this.handlers = {}; this.queue = []; this.stopped = true; this.backoff = 1000; this.up = false; this.cid = null; this.fails = 0; }
     on(t, fn) { (this.handlers[t] = this.handlers[t] || []).push(fn); return this; }
+    off(t, fn) { this.handlers[t] = (this.handlers[t] || []).filter((x) => x !== fn); return this; }
+    // Sent now or never (call audio over the switchboard: a late frame is worse than a lost one).
+    sendLive(obj) { if (this.ws && this.ws.readyState === 1 && this.up && this.ws.bufferedAmount < 64000) { this.ws.send(JSON.stringify(obj)); return true; } return false; }
     emit(t, m) { (this.handlers[t] || []).forEach((fn) => { try { fn(m); } catch (e) { console.error(e); } }); (this.handlers['*'] || []).forEach((fn) => { try { fn(m); } catch (e) {} }); }
     connect() {
       this.stopped = false;
@@ -178,6 +186,121 @@
     return { type: desc.type, sdp: out };
   }
 
+  /* 🔊 CallAudio: one Web Audio graph per call.
+     - boost(track): the microphone louder on the far end. A gain, then a compressor that evens out soft and loud
+       speech, then a limiter so a shout doesn't distort. Echo cancellation and noise suppression have already run
+       (getUserMedia), so this only lifts the voice. Hold music and a merge's mix go through it too.
+     - The fallback relay: the voice going out as 16 kHz μ-law frames (60 ms each) and the far end's frames played
+       back through a small jitter buffer into a MediaStream (the call's "remote" like WebRTC's). */
+  const RELAY_RATE = 16000, RELAY_FRAME = 960;   // 60 ms
+  const RELAY_WORKLET = `
+  const RATE = ${RELAY_RATE}, FRAME = ${RELAY_FRAME};
+  function enc(x) {   // linear -1..1 → μ-law byte
+    let v = Math.max(-1, Math.min(1, x)) * 32635; const sign = v < 0 ? 0x80 : 0; if (v < 0) v = -v; v += 132;
+    let e = 7; for (let m = 0x4000; (v & m) === 0 && e > 0; m >>= 1) e--;
+    return ~(sign | (e << 4) | ((v >> (e + 3)) & 0x0f)) & 0xff;
+  }
+  const DEC = new Float32Array(256);
+  for (let i = 0; i < 256; i++) { const u = ~i & 0xff, sign = u & 0x80, e = (u >> 4) & 7, m = u & 0x0f; let v = (((m << 3) + 132) << e) - 132; DEC[i] = (sign ? -v : v) / 32768; }
+  class RelayIn extends AudioWorkletProcessor {
+    constructor() { super(); this.ratio = sampleRate / RATE; this.pos = 0; this.acc = 0; this.n = 0; this.out = new Uint8Array(FRAME); this.k = 0; }
+    process(inputs) {
+      const ch = inputs[0] && inputs[0][0]; if (!ch) return true;
+      for (let i = 0; i < ch.length; i++) {
+        this.acc += ch[i]; this.n++; this.pos += 1;
+        if (this.pos >= this.ratio) {
+          this.pos -= this.ratio;
+          this.out[this.k++] = enc(this.acc / this.n); this.acc = 0; this.n = 0;
+          if (this.k === FRAME) { this.port.postMessage(this.out.slice(0)); this.k = 0; }
+        }
+      }
+      return true;
+    }
+  }
+  class RelayOut extends AudioWorkletProcessor {
+    constructor() {
+      super(); this.buf = new Float32Array(RATE * 2); this.r = 0; this.w = 0; this.frac = 0; this.step = RATE / sampleRate; this.playing = false;
+      this.port.onmessage = (e) => { const d = e.data; const size = this.buf.length; for (let i = 0; i < d.length; i++) { this.buf[this.w] = DEC[d[i]]; this.w = (this.w + 1) % size; if (this.w === this.r) this.r = (this.r + 1) % size; } };
+    }
+    queued() { return (this.w - this.r + this.buf.length) % this.buf.length; }
+    process(inputs, outputs) {
+      const out = outputs[0][0], size = this.buf.length;
+      let q = this.queued();
+      if (!this.playing && q >= RATE * 0.12) this.playing = true;           // start with 120 ms in hand
+      if (q > RATE * 0.5) { this.r = (this.w - Math.round(RATE * 0.15) + size) % size; q = this.queued(); }   // fallen behind: catch up
+      for (let i = 0; i < out.length; i++) {
+        if (!this.playing || this.queued() < 2) { out[i] = 0; this.playing = false; continue; }
+        const a = this.buf[this.r], b = this.buf[(this.r + 1) % size];
+        out[i] = a + (b - a) * this.frac;
+        this.frac += this.step;
+        while (this.frac >= 1) { this.frac -= 1; this.r = (this.r + 1) % size; }
+      }
+      for (let c = 1; c < outputs[0].length; c++) outputs[0][c].set(out);
+      return true;
+    }
+  }
+  registerProcessor('lsh-relay-in', RelayIn);
+  registerProcessor('lsh-relay-out', RelayOut);`;
+  let relayUrl = null;
+  const b64 = (u8) => { let s = ''; for (let i = 0; i < u8.length; i++) s += String.fromCharCode(u8[i]); return btoa(s); };
+  const unb64 = (str) => { const s = atob(str); const u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return u; };
+  const MIC_BOOST = 2.2;   // how much louder the microphone is sent (the limiter keeps it clean)
+
+  class CallAudio {
+    constructor() {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      this.ctx = Ctx ? new Ctx({ latencyHint: 'interactive' }) : null;
+      if (!this.ctx) return;
+      const c = this.ctx;
+      this.gain = c.createGain(); this.gain.gain.value = MIC_BOOST;
+      const comp = c.createDynamicsCompressor();
+      comp.threshold.value = -24; comp.knee.value = 12; comp.ratio.value = 4; comp.attack.value = 0.005; comp.release.value = 0.2;
+      const lim = c.createDynamicsCompressor();
+      lim.threshold.value = -3; lim.knee.value = 0; lim.ratio.value = 20; lim.attack.value = 0.001; lim.release.value = 0.1;
+      this.gain.connect(comp); comp.connect(lim);
+      this.out = lim;
+      this.dest = c.createMediaStreamDestination();
+      lim.connect(this.dest);
+      this.src = null;
+      this.wake = () => { if (c.state === 'suspended') c.resume().catch(() => {}); };
+      ['pointerdown', 'keydown'].forEach((ev) => document.addEventListener(ev, this.wake, { capture: true, passive: true }));
+      this.wake();
+    }
+    running() { return !!(this.ctx && this.ctx.state === 'running'); }
+    // The louder track for this microphone (or hold music, or a merge's mix); the track as it is if Web Audio can't run yet.
+    async boost(track) {
+      if (!this.ctx || !track) return track;
+      try { await Promise.race([this.ctx.resume(), new Promise((r) => setTimeout(r, 400))]); } catch (e) {}
+      if (this.src) { try { this.src.disconnect(); } catch (e) {} this.src = null; }
+      try { this.src = this.ctx.createMediaStreamSource(new MediaStream([track])); this.src.connect(this.gain); } catch (e) { return track; }
+      return this.running() ? this.dest.stream.getAudioTracks()[0] : track;
+    }
+    // 🛟 The fallback relay: frames out (onFrame) and in (push), the far end's voice as a MediaStream.
+    async relay(onFrame) {
+      if (!this.ctx || !this.ctx.audioWorklet) throw new Error('no AudioWorklet');
+      if (!relayUrl) relayUrl = URL.createObjectURL(new Blob([RELAY_WORKLET], { type: 'application/javascript' }));
+      await this.ctx.audioWorklet.addModule(relayUrl);
+      this.ctx.resume().catch(() => {});
+      this.rin = new AudioWorkletNode(this.ctx, 'lsh-relay-in', { numberOfInputs: 1, numberOfOutputs: 0 });
+      this.rin.port.onmessage = (e) => onFrame(e.data);
+      this.out.connect(this.rin);
+      this.rout = new AudioWorkletNode(this.ctx, 'lsh-relay-out', { numberOfInputs: 0, numberOfOutputs: 1, outputChannelCount: [1] });
+      this.heard = this.ctx.createMediaStreamDestination();
+      this.rout.connect(this.heard);
+      return this.heard.stream;
+    }
+    push(u8) { if (this.rout) this.rout.port.postMessage(u8); }
+    close() {
+      if (!this.ctx) return;
+      ['pointerdown', 'keydown'].forEach((ev) => document.removeEventListener(ev, this.wake, { capture: true }));
+      try { this.ctx.close(); } catch (e) {}
+    }
+  }
+
+  // How long a call may try to connect directly before it falls back to the relay (the offerer; the answerer a little later).
+  const RELAY_AFTER = 8000;
+  const forceRelay = () => { try { return localStorage.getItem('mcv_force_relay') === '1'; } catch (e) { return false; } };
+
   class RtcCall {
     /* opts: { board, callId, offerer, iceServers, stream, onRemote(stream), onState(state), onQuality(q) } */
     constructor(o) {
@@ -188,13 +311,23 @@
       this.outbox = o.hold ? [] : null;
       const pc = this.pc = new RTCPeerConnection({ iceServers: o.iceServers, iceCandidatePoolSize: 2 });
       const track = o.stream.getAudioTracks()[0];
+      this.mode = 'direct';   // 'relay' once the audio goes through the switchboard
+      this.audio = new CallAudio();
       this.sender = pc.addTrack(track, o.stream);
+      this.setOutgoing(track);   // 🔊 the louder microphone, as soon as Web Audio is ready
+      // Web Audio held back until the first click (a page reloaded mid-call): the louder microphone once it runs.
+      if (this.audio.ctx) this.audio.ctx.addEventListener('statechange', () => { if (!this.closed && this.mode === 'direct' && this.audio.running() && this.outRaw && this.sender.track === this.outRaw) this.setOutgoing(this.outRaw); });
       // A new microphone mid-call (a headset plugged in, swapped or reconnected): the call sends it, if it was sending the old one.
-      this.offMic = Mic.onChange((next, prev) => { if (!this.closed && this.sender.track === prev) this.setOutgoing(next.getAudioTracks()[0]); });
-      pc.ontrack = (e) => { const s = e.streams && e.streams[0] ? e.streams[0] : new MediaStream([e.track]); this.remote = s; o.onRemote && o.onRemote(s); };
+      this.offMic = Mic.onChange((next, prev) => { if (!this.closed && this.outRaw === prev) this.setOutgoing(next.getAudioTracks()[0]); });
+      pc.ontrack = (e) => { if (this.mode !== 'direct') return; const s = e.streams && e.streams[0] ? e.streams[0] : new MediaStream([e.track]); this.remote = s; o.onRemote && o.onRemote(s); };
       pc.onicecandidate = (e) => { if (e.candidate) this.signal({ candidate: e.candidate.toJSON() }); };
+      // 🛟 The far end's relayed voice (and a far end that fell back first: this end follows).
+      this.onAu = (m) => { if (this.closed || m.callId !== this.callId || (m.g != null && m.g !== this.gen) || !m.d) return; if (this.mode !== 'relay') { this.goRelay(false); return; } try { this.audio.push(unb64(m.d)); this.lastIn = Date.now(); } catch (e) {} };
+      o.board.on('au', this.onAu);
       pc.onconnectionstatechange = () => {
+        if (this.mode !== 'direct') return;
         const st = pc.connectionState;
+        if (st === 'connected' && !forceRelay()) clearTimeout(this.relayTimer);
         o.onState && o.onState(st);
         if (st === 'failed') this.recover();
         if (st === 'disconnected') { clearTimeout(this.dt); this.dt = setTimeout(() => { if (pc.connectionState === 'disconnected') this.recover(); }, 4000); }
@@ -207,8 +340,36 @@
     }
     get held() { return !!this.outbox; }
     release() { const q = this.outbox || []; this.outbox = null; q.forEach((m) => this.o.board.send(m)); }
+    // The direct call didn't connect in time: fall back to the relay (the offerer first, the answerer if the offerer can't).
+    armRelay(ms) {
+      clearTimeout(this.relayTimer);
+      const force = forceRelay();   // 🧪 tests (and a trainer checking the fallback): relay even when the direct route works
+      this.relayTimer = setTimeout(() => { if (!this.closed && this.mode === 'direct' && (force || this.pc.connectionState !== 'connected')) this.goRelay(true); }, force ? 300 : ms);
+    }
+    async goRelay(tell) {
+      if (this.closed || this.mode !== 'direct') return;
+      this.mode = 'relay'; clearTimeout(this.relayTimer); clearTimeout(this.dt); clearInterval(this.statsTimer); this.statsTimer = null;
+      if (tell) this.signal({ relay: true });
+      try { this.pc.close(); } catch (e) {}
+      try {
+        const heard = await this.audio.relay((u8) => { if (!this.closed) this.o.board.sendLive({ t: 'au', callId: this.callId, g: this.gen, d: b64(u8) }); });
+        if (this.closed) return;
+        if (!this.outRaw) this.outRaw = this.o.stream.getAudioTracks()[0];
+        await this.setOutgoing(this.outRaw);   // the relay sends what the call sends (the microphone, hold music, a merge's mix)
+        this.remote = heard;
+        this.o.onRemote && this.o.onRemote(heard);
+        this.o.onState && this.o.onState('connected');
+        // The relay's signal bars: how recently the far end's voice arrived (frames come every 60 ms).
+        const q = () => { const gap = this.lastIn ? Date.now() - this.lastIn : 9999; this.o.onQuality && this.o.onQuality({ bars: gap < 400 ? 3 : gap < 1500 ? 2 : 1, rtt: null, loss: 0, jitter: null, relay: true, fallback: true }); };
+        q(); this.statsTimer = setInterval(() => { if (!this.closed) q(); }, 2000);
+      } catch (e) {
+        console.warn('relay', e);
+        this.o.onState && this.o.onState('failed');
+      }
+    }
     async start() {
       if (!this.o.offerer) return;
+      this.armRelay(RELAY_AFTER);
       const offer = await this.pc.createOffer();
       await this.pc.setLocalDescription(clear(offer));
       this.signal({ sdp: this.pc.localDescription.toJSON() });
@@ -217,6 +378,8 @@
       if (this.closed || !data) return;
       const pc = this.pc;
       try {
+        if (data.relay) { this.goRelay(false); return; }
+        if (this.mode !== 'direct') return;
         if (data.restart) { if (this.o.offerer) this.recover(true); return; }
         if (data.sdp) {
           if (data.sdp.type === 'offer' && pc.signalingState !== 'stable') await pc.setLocalDescription({ type: 'rollback' }).catch(() => {});
@@ -224,6 +387,7 @@
           const p = this.pending; this.pending = [];
           for (const c of p) await pc.addIceCandidate(c).catch(() => {});
           if (data.sdp.type === 'offer') {
+            if (!this.o.offerer && !this.relayTimer) this.armRelay(RELAY_AFTER + 4000);
             const ans = await pc.createAnswer();
             await pc.setLocalDescription(clear(ans));
             this.signal({ sdp: pc.localDescription.toJSON() });
@@ -246,14 +410,22 @@
         this.signal({ sdp: this.pc.localDescription.toJSON() });
       } catch (e) { console.warn('ice restart', e); }
     }
-    setOutgoing(track) { return this.sender.replaceTrack(track).catch(() => {}); }
+    // What the call sends, made louder (CallAudio.boost); the relay sends the same.
+    async setOutgoing(track) {
+      this.outRaw = track;
+      const seq = (this.outSeq = (this.outSeq || 0) + 1);
+      const loud = await this.audio.boost(track);
+      if (this.closed || seq !== this.outSeq) return;
+      if (this.mode === 'direct') await this.sender.replaceTrack(loud).catch(() => {});
+    }
     startStats() {
-      if (this.statsTimer) return;
+      if (this.statsTimer || this.mode !== 'direct') return;
       let lastLost = 0, lastRecv = 0;
       this.statsTimer = setInterval(async () => {
-        if (this.closed) return;
+        if (this.closed || this.mode !== 'direct') return;
         try {
           const rep = await this.pc.getStats();
+          if (this.mode !== 'direct') return;
           let rtt = null, jitter = null, lost = 0, recv = 0, relay = false;
           rep.forEach((s) => {
             if (s.type === 'candidate-pair' && s.nominated && s.state === 'succeeded') {
@@ -273,7 +445,7 @@
         } catch (e) { /* closed */ }
       }, 2000);
     }
-    close() { this.closed = true; if (this.offMic) this.offMic(); clearInterval(this.statsTimer); clearTimeout(this.dt); try { this.pc.close(); } catch (e) {} }
+    close() { this.closed = true; if (this.offMic) this.offMic(); this.o.board.off('au', this.onAu); clearInterval(this.statsTimer); clearTimeout(this.dt); clearTimeout(this.relayTimer); try { this.pc.close(); } catch (e) {} this.audio.close(); }
   }
 
   /* 👥 Merge calls (a conference): the trainer's browser is the bridge.
@@ -541,5 +713,5 @@
   function volume() { try { const v = parseFloat(localStorage.getItem(VOL_KEY)); return isFinite(v) ? Math.max(0, Math.min(1, v)) : 1; } catch (e) { return 1; } }
   function setVolume(v) { try { localStorage.setItem(VOL_KEY, String(v)); } catch (e) {} }
 
-  window.VoIP = { Board, Mic, RtcCall, Recorder, Mixer, ice, toWav8k, uploadForGrading, meter, Speaker, playAudio, volume, setVolume, iceInfo: () => iceCache };
+  window.VoIP = { Board, Mic, RtcCall, CallAudio, Recorder, Mixer, ice, toWav8k, uploadForGrading, meter, Speaker, playAudio, volume, setVolume, iceInfo: () => iceCache };
 })();
