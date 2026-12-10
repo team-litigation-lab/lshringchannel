@@ -1250,22 +1250,42 @@
      which plays in whatever tab plays it, so Meet's "share tab audio" carries it. A conference is already such a
      copy (the mixer's voices). The console's own <audio> keeps the call's stream (muted while the class listens),
      which Chrome needs to feed Web Audio. */
-  let classCopy = null;
+  /* 🎙 The class also hears the caller (the trainer) from the Class view tab, mixed with the trainee, rather than through
+     the trainer's Meet microphone: Meet turns a presenter's microphone down while the shared tab plays, so the caller
+     cut in and out. Off (classMe false): the trainer's voice goes through their Meet mic as before. Kept on this computer. */
+  C.classMe = true;
+  try { if (localStorage.getItem('mcv_class_me') === '0') C.classMe = false; } catch (e) {}
+  C.setClassMe = (on) => { C.classMe = !!on; try { localStorage.setItem('mcv_class_me', on ? '1' : '0'); } catch (e) {} };
+  /* One mix, one stream for the Class view, the same for the whole session (it never has to reconnect): the call's
+     voices (the trainee, hold music included; or every voice of a conference) and, while a call is on, the trainer's
+     microphone. Its AudioContext keeps time on the same output as the Class view's (the Speaker key) with a playback-
+     sized buffer: two clocks on two different sound devices drift, and the copy between them kept running dry (the
+     sound cut in and out in Meet). */
+  let classMix = null;
+  const mixIn = (slot, stream) => {
+    const m = classMix, cur = m[slot];
+    if (cur && cur.stream === stream) return;
+    if (cur) { try { cur.node.disconnect(); } catch (e) {} m[slot] = null; }
+    if (!stream || !stream.getAudioTracks().length) return;
+    try { const node = m.ctx.createMediaStreamSource(stream); node.connect(m.dest); m[slot] = { stream, node }; } catch (e) { console.warn('class mix', e && e.message); }
+  };
   C.remoteStream = function () {
     const t = App.t;
-    if (t && t.mix) return t.mix.voices();
-    const src = (t && t.rtc && t.rtc.remote) || null;
-    if (!src) return null;
-    if (classCopy && classCopy.src === src && classCopy.ctx.state !== 'closed') { if (classCopy.ctx.state === 'suspended') classCopy.ctx.resume().catch(() => {}); return classCopy.out; }
-    if (classCopy) { try { classCopy.ctx.close(); } catch (e) {} classCopy = null; }
-    try {
-      const ctx = new (window.AudioContext || window.webkitAudioContext)();
-      const node = ctx.createMediaStreamSource(src), dest = ctx.createMediaStreamDestination();
-      node.connect(dest);
-      ctx.resume().catch(() => {});
-      classCopy = { src, ctx, out: dest.stream };
-      return dest.stream;
-    } catch (e) { return src; }
+    const call = (t && t.mix ? t.mix.voices() : t && t.rtc && t.rtc.remote) || null;
+    const onCall = !!(t && ['connecting', 'live'].includes(t.status));
+    const me = C.classMe && onCall && VoIP.Mic.stream && VoIP.Mic.stream.getAudioTracks().some((x) => x.readyState === 'live') ? VoIP.Mic.stream : null;
+    if (!classMix || classMix.ctx.state === 'closed') {
+      if (!call && !me) return null;
+      try {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        const ctx = new Ctx({ latencyHint: 'playback' });
+        classMix = { ctx, dest: ctx.createMediaStreamDestination(), call: null, me: null };
+        VoIP.Speaker.register(ctx);
+      } catch (e) { return call; }
+    }
+    if (classMix.ctx.state === 'suspended') classMix.ctx.resume().catch(() => {});
+    mixIn('call', call); mixIn('me', me);
+    return classMix.dest.stream;
   };
 
   /* ---------- 🤖 AI calls: its own page ----------
