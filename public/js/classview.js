@@ -49,7 +49,7 @@
           <ol>
             <li>Click <b>Start class audio</b>. This tab now plays the call; your console goes quiet so you don't hear it twice.</li>
             <li>In Google Meet: <b>Present now → A tab</b>, pick this tab, and turn on <b>Also share tab audio</b>.</li>
-            <li>Keep your Meet mic <b>on</b> (your caller voice goes through Meet) and wear a headset.</li>
+            <li><label class="cv-me"><input type="checkbox" id="cvMe"> 🎙 <b>My voice (the caller) through this tab</b></label> — on: <b>mute your Meet mic while a call is on</b> (the class hears you and the trainee steadily from this tab; Meet turns a presenter's mic down while a shared tab plays). Off: keep your Meet mic on. Wear a headset either way.</li>
             <li>The trainee on the call mutes their Meet mic and the Meet tab; their phone reminds them. <b>Record</b> in Meet captures both voices.</li>
           </ol>
           <button class="btn btn-sm btn-ghost" id="cvHide">Hide these steps</button>
@@ -59,8 +59,10 @@
       </div>`;
       VoIP.Speaker.follow(opener().VoIP.Speaker);   // 🔊 this tab's sound goes where the console's Speaker key says
       U.$('#cvStart').onclick = start;
+      const me = U.$('#cvMe'); me.checked = !!opener().Console.classMe;
+      me.onchange = () => { const op = opener(); if (op) op.Console.setClassMe(me.checked); last = ''; tick(); };
       U.$('#cvHide').onclick = () => U.$('#cvSetup').classList.add('hidden');
-      U.$('#cvBody').addEventListener('click', (e) => { if (e.target.closest('[data-cvstart]')) start(); });
+      U.$('#cvBody').addEventListener('click', (e) => { if (e.target.closest('[data-cvstart]')) start(); if (e.target.closest('[data-cvsteps]')) U.$('#cvSetup').classList.remove('hidden'); });
       autoStart();
       clearInterval(timer);
       timer = setInterval(tick, 300);
@@ -104,7 +106,8 @@
   function outCtx() {
     if (!cvOut.ctx) {
       const Ctx = window.AudioContext || window.webkitAudioContext;
-      const c = cvOut.ctx = new Ctx();
+      // A playback-sized buffer: steadier than the default low-latency one for sound that's shared on to Meet.
+      const c = cvOut.ctx = new Ctx({ latencyHint: 'playback' });
       cvOut.out = c.createGain();
       cvOut.an = c.createAnalyser(); cvOut.an.fftSize = 512;
       cvOut.out.connect(cvOut.an); cvOut.out.connect(c.destination);
@@ -157,7 +160,7 @@
     // 🔊 Follow the console's Speaker key, again after the console reloads (a new page, a new Speaker).
     try { const sp = op.VoIP && op.VoIP.Speaker; if (sp && VoIP.Speaker.lead !== sp) VoIP.Speaker.follow(sp); } catch (e) {}
     let s;
-    try { s = op.Console.classState(); } catch (e) { return; }
+    try { s = op.Console.classState(); s.me = !!op.Console.classMe; } catch (e) { return; }
     // The call's audio: this tab plays it (the class hears what Meet shares from this tab).
     const stream = audioOn ? op.Console.remoteStream() : null;
     playStream(stream);
@@ -175,7 +178,7 @@
   function draw(s) {
     const b = U.$('#cvBody'); if (!b) return;
     if (s.status === 'idle') { b.innerHTML = `<div class="cv-idle"><div class="cv-big">☎</div><h1>Waiting for the next mock call…</h1><p>The trainer's next call shows here.</p></div>`; return; }
-    const warn = audioOn ? '' : `<button type="button" class="cv-quiet" data-cvstart="1">🔇 The class can't hear this call. Click here to start the class audio (then share this tab in Meet with <b>Also share tab audio</b> on).</button>`;
+    const warn = audioOn ? (s.me && ['connecting', 'live'].includes(s.status) ? '<div class="cv-me-on">🎙 Your voice as the caller plays from this tab: <b>keep your Meet mic muted</b> until the call ends. <button type="button" class="btn btn-sm" data-cvsteps="1">Change this</button></div>' : '') : `<button type="button" class="cv-quiet" data-cvstart="1">🔇 The class can't hear this call. Click here to start the class audio (then share this tab in Meet with <b>Also share tab audio</b> on).</button>`;
     const first = String(s.trainee.name || '').split(/\s+/)[0];
     const chips = [];
     if (s.status === 'ringing') chips.push(`<span class="cv-chip ring">📞 Ringing <span data-rings="${s.ringAt}">${U.ringText(s.ringAt)}</span></span>`);
