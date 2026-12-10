@@ -230,7 +230,8 @@ async function handle(request, env, s) {
         const ticket = await mintTicket(env, admin ? { admin: true, name: me.name }
           : { first: parts[0] || me.name, last: parts.slice(1).join(' ') || parts[0] || me.name, batch: me.batch || '' }, 5);
         const u = new URL(CMS_URL);
-        u.searchParams.set('program', 'reception');
+        // 📋 An intake call opens LSH CaseWorX on its Intake program (the trainee finds the intake sheet there).
+        u.searchParams.set('program', body.program === 'intake' && !admin ? 'intake' : 'reception');
         if (caseId) u.searchParams.set('mock', caseId);
         // 👁 A trainer watching a trainee's CMS screen: the CMS opens Watch live on them (its live-view.js, ?watch=).
         const watch = admin ? String(body.watch || '').trim().slice(0, 120) : '';
