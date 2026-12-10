@@ -638,6 +638,7 @@ const playCall = async (pg, sid) => {
   if (reflow > 2) throw new Error('The board should follow the dialer when it reflows, not stay at the height it was first measured at: ' + reflow);
   ok('🎛 The Console is one desk: the switchboard and the dialer as one piece ending on the same line with nothing scrolling inside and how the next call is placed at the board\'s foot — and nothing beside them, the calls to play being a screen of their own');
   // An open call: no script picked. The line key picks the line (Intake), and the trainer improvises the caller.
+  await te.route(/lshcasemanagementtraining/, (r) => r.fulfill({ contentType: 'text/html', body: '<!doctype html><title>CMS</title><h1 id="cms">CMS stand-in</h1>' }));
   await tr.click('#dialer [data-line="intake"]');
   await tr.waitForFunction(() => /Open call: no script/.test(document.querySelector('#dialer .lcd-cid').textContent) && /Intake Line/.test(document.querySelector('#dialer .lcd-cid').textContent));
   for (const d of '7001') await tr.click(`#dialer [data-dk="${d}"]`);
@@ -647,16 +648,22 @@ const playCall = async (pg, sid) => {
   if (!/WIRELESS CALLER/.test(oc) || !/Intake Line/.test(oc)) throw new Error('Open call on the trainee phone: ' + oc);
   await te.click('[data-act="answer"]');
   await tr.waitForSelector('#dialer .lcd-timer', { timeout: 20000 });
+  // 📋 An intake call opens LSH CaseWorX by itself, on its Intake program (the trainee finds the intake sheet there),
+  // and the trainer's console watches it: 🎭 Script brings the call's card back.
+  await te.waitForSelector('#cmsSplit:not(.hidden) iframe.cms-frame[src*="program=intake"]', { timeout: 10000 });
+  await tr.waitForSelector('#cmsWatch:not(.hidden) [data-cmsw="script"]:not(.hidden)', { timeout: 10000 });
+  await tr.click('#cmsWatch [data-cmsw="script"]');
   const ocStage = await tr.textContent('#dialSide');
   if (!/Open call: no script/.test(ocStage) || !/No checklist on an open call/.test(ocStage)) throw new Error('Open call stage: ' + ocStage.slice(0, 200));
   await tr.selectOption('#ocCase', 'MC-02');
   await tr.waitForFunction(() => !document.querySelector('#ocCaseText').classList.contains('hidden'));
   if (!/Potential client: full name/.test(await te.textContent('#work [data-pane="note"]'))) throw new Error('The trainee should get the Intake note on an Intake open call');
+
   await tr.screenshot({ path: OUT + '/15-open-call.png', fullPage: true });
   await tr.click('[data-act="hangup"]');
   await tr.waitForSelector('#dialer [data-act="newcall"]');
   await tr.click('#dialer [data-act="newcall"]');
-  ok('Open call with no script: the Intake line key rings WIRELESS CALLER on the Intake Line; the trainer gets an open-call card (case files to play from) and the trainee the Intake note');
+  ok('Open call with no script: the Intake line key rings WIRELESS CALLER on the Intake Line; the trainer gets an open-call card (case files to play from) and the trainee the Intake note, with LSH CaseWorX open right away on Intake');
   await te.goto(B + '/#/phone');
   await te.waitForSelector('#device .lcd');
   // A fresh call to hand on: the trainer rings Jamie with a scripted call.

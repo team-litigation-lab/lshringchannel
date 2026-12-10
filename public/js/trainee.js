@@ -1007,6 +1007,12 @@
       onPick: (id) => { p.caseId = id; if (p.mode === 'live' || p.assigned) App.board.send({ t: 'case', callId: p.callId, caseId: id }); },
       onOpen: (id) => openCmsSplit(id) });
     const box = U.$('#trLines', el); if (box) box.scrollTop = box.scrollHeight;
+    // 📋 An intake call: LSH CaseWorX opens by itself as soon as the call is answered (once per call; ✕ Close keeps it closed),
+    // on its Intake program, where the trainee finds the right intake sheet.
+    if (track === 'intake' && !p.cmsAuto && ['connecting', 'live'].includes(p.status)) {
+      p.cmsAuto = true;
+      if (!p.cmsOpen) { setTimeout(() => { if (shown() === p && !p.cmsOpen && p.status !== 'ended') openCmsSplit('', 'lookup'); }, 0); return; }
+    }
     syncCms();
   }
 
@@ -1043,17 +1049,19 @@
     // 💻 A laptop: the switchboard folds away the first time LSH CaseWorX opens, so LSH CaseWorX has the room (« brings it back).
     if (window.innerWidth < 1500 && !T.autoFolded && !App.folded('tside')) { T.autoFolded = true; App.folded('tside', true); renderSide(); }
     if (caseId) p.cmsCase = caseId;   // the file asked for, not the one picked for the note
-    const reload = box.dataset.loaded && caseId && box.dataset.case !== caseId;
+    const reload = box.dataset.loaded && ((caseId && box.dataset.case !== caseId) || box.dataset.program !== cmsProgram());
     renderWork();   // syncCms loads the frame the first time (on p.cmsCase), and tells the trainer
     if (reload) loadCms(caseId);
     // The workspace tabs stay in sight above LSH CaseWorX (the lookup's button can sit far down the page).
     if (w.getBoundingClientRect().top < 70) window.scrollBy({ top: w.getBoundingClientRect().top - 84 });
   }
+  // 📋 Intake calls work in LSH CaseWorX's Intake program; every other call, the front desk's.
+  const cmsProgram = () => { const p = shown(); return p && p.track === 'intake' ? 'intake' : 'reception'; };
   let cmsSeq = 0;
   async function loadCms(caseId, quiet) {
     const box = U.$('#cmsSplit'); if (!box) return;
     const seq = String(++cmsSeq);   // a later open wins over an earlier one still on its way
-    box.dataset.loaded = '1'; box.dataset.case = caseId || ''; box.dataset.seq = seq;
+    box.dataset.loaded = '1'; box.dataset.case = caseId || ''; box.dataset.seq = seq; box.dataset.program = cmsProgram();
     box.innerHTML = `<div class="cms-split-head"><b>🗂 LSH CaseWorX</b>${caseId ? ` <span class="badge">${esc(caseId)}</span>` : ''}<span class="small muted cms-msg" style="flex:1">Opening, signed in as you…</span>${App.zoomHTML()}
         <button class="btn btn-sm" data-cms="tab" title="Open LSH CaseWorX in its own browser tab instead">↗ New tab</button><button class="btn btn-sm" data-cms="close" title="Close LSH CaseWorX beside the call">✕ Close</button></div>
       ${App.cmsFrameHTML('LSH CaseWorX')}`;
@@ -1064,13 +1072,13 @@
       else { box.innerHTML = ''; delete box.dataset.loaded; delete box.dataset.case; box.classList.add('hidden'); const q = shown(); if (q) { if (q.tab !== 'note') q.tab = 'lookup'; q.cmsOpen = false; q.cmsCase = ''; } renderWork(); App.cmsReport(); }
     };
     try {
-      const r = await API.post('/api/cms-link', { caseId: caseId || '' });
+      const r = await API.post('/api/cms-link', { caseId: caseId || '', program: box.dataset.program });
       if (box.dataset.seq !== seq) return;
       const f = U.$('.cms-frame', box), msg = U.$('.cms-msg', box);
       if (!f) return;
       f.src = r.url;
       tellCms(); App.cmsReport();   // 👁 the trainers' consoles open Watch live on this trainee
-      if (msg) msg.textContent = r.authed ? 'Signed in as you. Search the client the way you would at the front desk.' : 'LSH CaseWorX will ask you to come in from the LSH Training Portal (no Portal secret is set on this site).';
+      if (msg) msg.textContent = r.authed ? (box.dataset.program === 'intake' ? 'Signed in as you, on Intake. Find the right intake sheet for this caller and fill it in as you talk.' : 'Signed in as you. Search the client the way you would at the front desk.') : 'LSH CaseWorX will ask you to come in from the LSH Training Portal (no Portal secret is set on this site).';
     } catch (e) {
       if (box.dataset.seq !== seq) return;
       const msg = U.$('.cms-msg', box); if (msg) msg.textContent = 'Couldn\'t open LSH CaseWorX: ' + e.message;
