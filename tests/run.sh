@@ -38,6 +38,7 @@ node e2e-live.js
 node e2e-portal.js
 node e2e-trainee.js
 node e2e-staff.js
+node e2e-relay.js
 if [ -z "${LIVE_ONLY:-}" ]; then
   node e2e-ai.js
   node e2e-msg.js

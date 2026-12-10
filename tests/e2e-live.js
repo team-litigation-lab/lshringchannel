@@ -368,7 +368,7 @@ const playCall = async (pg, sid) => {
   await te.waitForFunction(() => /Conference call/.test(document.querySelector('#device').textContent));
   await sleep(3500);
   const mix = await tr.evaluate(() => ({ legs: App.t.mix ? App.t.mix.legs.size : 0, mic: VoIP.Mic.track().id,
-    out: [App.t.rtc.sender.track.id, ...App.t.legs.map((l) => l.rtc.sender.track.id)] }));
+    out: [App.t.rtc.outRaw.id, ...App.t.legs.map((l) => l.rtc.outRaw.id)] }));
   if (mix.legs !== 2) throw new Error('Both people on the call should be in the mix: ' + JSON.stringify(mix));
   if (mix.out.some((id) => id === mix.mic) || new Set(mix.out).size !== 2) throw new Error('Each person should get their own mix, not the bare microphone: ' + JSON.stringify(mix));
   const m1 = await inb(te2, 'p'), m2 = await inb(te, 'p');
@@ -378,7 +378,7 @@ const playCall = async (pg, sid) => {
   await tr.click('#confBox [data-drop]');
   await te2.waitForFunction(() => !document.querySelector('.lcd.live'), null, { timeout: 20000 });
   await tr.waitForFunction(() => !/CONFERENCE/.test(document.querySelector('#dialer .lcd-badges').textContent));
-  const back = await tr.evaluate(() => ({ mix: !!App.t.mix, out: App.t.rtc.sender.track.id, mic: VoIP.Mic.track().id, legs: App.t.legs.length }));
+  const back = await tr.evaluate(() => ({ mix: !!App.t.mix, out: App.t.rtc.outRaw.id, mic: VoIP.Mic.track().id, legs: App.t.legs.length }));
   if (back.mix || back.legs || back.out !== back.mic) throw new Error('Dropping the last merged trainee should put the call back on the microphone: ' + JSON.stringify(back));
   await sleep(2500);
   const m3 = await inb(te, 'p');

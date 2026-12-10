@@ -196,6 +196,23 @@ export class Switchboard extends DurableObject {
   }
 
   // The other party's phone on a call.
+  relayAudio(ws, m) {
+    if (typeof m.d !== 'string' || m.d.length > 4000 || !m.callId) return;
+    const id = String(m.callId), t = now();
+    this.auRoutes = this.auRoutes || new Map();
+    let rt = this.auRoutes.get(id);
+    if (!rt || rt.until < t) {
+      const r = this.row(id);
+      rt = r && r.status === 'live' ? { a: r.data.trainerCid, t: r.data.traineeCid, tid: r.trainee_id, peer: r.mode === 'peer', until: t + 3000 } : { none: true, until: t + 3000 };
+      this.auRoutes.set(id, rt);
+      if (this.auRoutes.size > 200) for (const [k, v] of this.auRoutes) if (v.until < t) this.auRoutes.delete(k);
+    }
+    if (rt.none) return;
+    const me = this.att(ws);
+    const side = rt.a && me.cid === rt.a && (me.role === 'a' || rt.peer) ? 'a' : me.role === 't' && me.cid === rt.t && me.id === rt.tid ? 't' : null;
+    if (!side) return;
+    this.send(this.byCid(side === 'a' ? rt.t : rt.a), { t: 'au', callId: id, g: m.g, d: m.d });
+  }
   peerOf(r, role) { return this.byCid(role === 'a' ? r.data.traineeCid : r.data.trainerCid); }
   clearCallOn(id) {
     for (const w of this.ctx.getWebSockets()) { const a = this.att(w); if (a.call === id) this.setAtt(w, { call: null }); }
@@ -335,6 +352,9 @@ export class Switchboard extends DurableObject {
     const me = this.att(ws);
     const t = now();
     const err = (msg) => this.send(ws, { t: 'error', msg });
+    // 🛟 The fallback relay's audio (public/js/phone.js CallAudio): ~17 frames a second each way, so it's passed on
+    // from a small cache of who is on which call (refreshed every 3 s) instead of reading the call each time.
+    if (m.t === 'au') { this.relayAudio(ws, m); return; }
     const r = m.callId ? this.row(String(m.callId)) : null;
     // Which end of the call this phone is: 'a' the caller's end (the trainer — or, on a 🤝 practice call between two
     // trainees, the trainee who dialed it), 't' the trainee who took the call. Everything below goes by the end, not the role.
