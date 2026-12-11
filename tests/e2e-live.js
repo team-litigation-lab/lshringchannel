@@ -637,6 +637,27 @@ const playCall = async (pg, sid) => {
   });
   if (reflow > 2) throw new Error('The board should follow the dialer when it reflows, not stay at the height it was first measured at: ' + reflow);
   ok('🎛 The Console is one desk: the switchboard and the dialer as one piece ending on the same line with nothing scrolling inside and how the next call is placed at the board\'s foot — and nothing beside them, the calls to play being a screen of their own');
+  // 👥 A long batch online goes in a dropdown: the board stays the dialer's length, and the list pops out over it.
+  const crowd = await tr.evaluate(async () => {
+    const real = App.presence.trainees, was = Console.pick.traineeId, dial = Console.pick.dial;
+    App.presence = Object.assign({}, App.presence, { trainees: real.concat(Array.from({ length: 12 }, (_, i) => ({ id: 'fake' + i, name: 'Trainee ' + String.fromCharCode(65 + i), batch: 'B999999', status: 'available', ext: String(7100 + i), hand: false, handAt: 0 }))) });
+    Console.onPresence();
+    await new Promise((r) => setTimeout(r, 300));
+    const gap = () => Math.round(Math.abs(document.querySelector('#roster').getBoundingClientRect().bottom - document.querySelector('#dialer').getBoundingClientRect().bottom));
+    const pop = document.querySelector('#roster #onPop');
+    const out = { n: App.presence.trainees.length, pop: !!pop, inline: document.querySelectorAll('#roster > .tr[data-tid]').length, gap: gap(), sum: pop ? pop.querySelector('summary').textContent : '' };
+    pop.querySelector('summary').click(); await new Promise((r) => setTimeout(r, 200));
+    out.listed = document.querySelectorAll('#onPop .off-list .tr[data-tid]').length; out.openGap = gap();
+    document.querySelector('#onPop .off-list .tr[data-tid="fake3"] .nm').click(); await new Promise((r) => setTimeout(r, 200));
+    out.closed = !document.querySelector('#onPop').open; out.picked = (document.querySelector('#roster > .tr.sel') || {}).dataset ? document.querySelector('#roster > .tr.sel').dataset.tid : null;
+    App.presence = Object.assign({}, App.presence, { trainees: real }); Console.onPresence();
+    await new Promise((r) => setTimeout(r, 200));
+    out.back = !document.querySelector('#roster #onPop');
+    Console.pick.traineeId = was; Console.pick.dial = dial; Console.onPresence();
+    return out;
+  });
+  if (!(crowd.pop && crowd.gap <= 2 && crowd.openGap <= 2 && crowd.sum.includes(crowd.n + ' online') && crowd.listed === crowd.n && crowd.closed && crowd.picked === 'fake3' && crowd.back)) throw new Error('A long batch online should go in a dropdown beside an even board: ' + JSON.stringify(crowd));
+  ok(`👥 ${crowd.listed} trainees online go in a dropdown: the board stays the dialer's length, open or closed, and the one picked from it stays in sight`);
   // An open call: no script picked. The line key picks the line (Intake), and the trainer improvises the caller.
   await te.route(/lshcasemanagementtraining/, (r) => r.fulfill({ contentType: 'text/html', body: '<!doctype html><title>CMS</title><h1 id="cms">CMS stand-in</h1>' }));
   await tr.click('#dialer [data-line="intake"]');
