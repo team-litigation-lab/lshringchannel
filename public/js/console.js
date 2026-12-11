@@ -651,6 +651,7 @@
 
   /* ☎ The switchboard, beside the dialer and part of it: the trainer's own line, the other trainers
      who are on, and every phone that's open by batch — with how the next call is placed at its foot. */
+  const ONLINE_INLINE = 4;   // more trainees online than this: they go in the 👥 dropdown
   function renderRoster() {
     const side = U.$('#sideL'); if (!side) return;
     if (!U.$('#roster', side)) {
@@ -665,6 +666,14 @@
     const offline = (C.roster || []).filter((x) => !online.has(x.id) && !x.archived && (!pick.batch || x.batch === pick.batch));
     const hands = all.filter((x) => x.hand).length;
     const desks = (App.desks || []).filter((d) => d.name !== App.me.name);
+    // 👥 A long batch: the trainees online go in a dropdown (the one picked stays in sight), so the board never grows past the dialer.
+    const row = (x) => `<div class="tr ${x.id === pick.traineeId ? 'sel' : ''}" data-tid="${esc(x.id)}">
+          <span class="led ${x.call ? 'ringing' : x.status}"></span>
+          <div style="flex:1;min-width:0"><div class="nm">${esc(x.name)} ${x.hand ? '<span class="hand-wave" title="Asked for a mock call">✋</span>' : ''}</div><div class="bt">${esc(x.batch)}${x.ext ? ` · ext <span class="mono">${esc(x.ext)}</span>` : ''} · ${x.call ? 'on a call' : x.status === 'available' ? 'available' : 'away'}${x.tabs > 1 ? ` · ${x.tabs} tabs` : ''}</div></div>
+          ${x.cms ? `<button class="btn btn-sm ${C.watching && C.watching.id === x.id ? 'btn-orange' : ''}" data-cmswatch="${esc(x.id)}" title="${esc(x.name)} has LSH CaseWorX open: watch their screen under the dialer">👁</button>` : ''}
+          <button class="btn btn-sm ${x.call ? '' : 'btn-green'}" data-ring="${esc(x.id)}" ${x.call || active(App.t) ? 'disabled' : ''}>📞</button></div>`;
+    const sel = shown.find((x) => x.id === pick.traineeId) || null;
+    const avail = shown.filter((x) => !x.call && x.status === 'available').length;
     el.innerHTML = `<div class="card-head"><h3>☎ Switchboard</h3><span class="spacer"></span><span class="badge green">${all.length} online</span>${hands ? `<span class="badge orange">✋ ${hands}</span>` : ''}</div>
       <div class="my-line"><div class="small muted">My trainer line</div><div class="nm">🎓 ${esc(App.me.name)}</div>
         <div class="bt">${App.myExt ? `ext <span class="mono">${esc(App.myExt)}</span> · ` : ''}${active(App.t) ? 'on a call' : 'free'}</div></div>
@@ -672,15 +681,15 @@
         <div style="flex:1;min-width:0"><div class="nm">🎓 ${esc(d.name)}</div><div class="bt">${d.ext ? `ext <span class="mono">${esc(d.ext)}</span> · ` : ''}${d.call ? 'on a call' : 'free'}</div></div></div>`).join('')}` : ''}
       <div class="side-h small muted">Trainees</div>
       <select class="input" id="batchSel" style="margin-bottom:10px"><option value="">All batches</option>${batches.map((b) => `<option ${b === pick.batch ? 'selected' : ''}>${esc(b)}</option>`).join('')}</select>
-      ${shown.map((x) => `<div class="tr ${x.id === pick.traineeId ? 'sel' : ''}" data-tid="${esc(x.id)}">
-          <span class="led ${x.call ? 'ringing' : x.status}"></span>
-          <div style="flex:1;min-width:0"><div class="nm">${esc(x.name)} ${x.hand ? '<span class="hand-wave" title="Asked for a mock call">✋</span>' : ''}</div><div class="bt">${esc(x.batch)}${x.ext ? ` · ext <span class="mono">${esc(x.ext)}</span>` : ''} · ${x.call ? 'on a call' : x.status === 'available' ? 'available' : 'away'}${x.tabs > 1 ? ` · ${x.tabs} tabs` : ''}</div></div>
-          ${x.cms ? `<button class="btn btn-sm ${C.watching && C.watching.id === x.id ? 'btn-orange' : ''}" data-cmswatch="${esc(x.id)}" title="${esc(x.name)} has LSH CaseWorX open: watch their screen under the dialer">👁</button>` : ''}
-          <button class="btn btn-sm ${x.call ? '' : 'btn-green'}" data-ring="${esc(x.id)}" ${x.call || active(App.t) ? 'disabled' : ''}>📞</button></div>`).join('') || '<div class="empty small">Nobody is online. Trainees open <b>📞 My phone</b> to take calls.</div>'}
+      ${!shown.length ? '<div class="empty small">Nobody is online. Trainees open <b>📞 My phone</b> to take calls.</div>'
+        : shown.length <= ONLINE_INLINE ? shown.map(row).join('')
+        : `${sel ? row(sel) : ''}<details class="off-pop on-pop" id="onPop" ${C.onOpen ? 'open' : ''}><summary class="on-sum" title="Everyone online: pick a trainee, or 📞 ring them">👥 <b>${shown.length} online</b> · ${avail} available${hands ? ` · ✋ ${hands}` : ''}<span class="spacer"></span><span class="caret">▾</span></summary><div class="off-list">${shown.map(row).join('')}</div></details>`}
       ${offline.length ? `<details class="off-pop" id="offPop" ${C.offOpen ? 'open' : ''}><summary class="small muted" style="cursor:pointer">${offline.length} offline</summary><div class="off-list">${offline.map((x) => `<div class="tr" style="cursor:default"><span class="led"></span><div><div class="nm" style="font-weight:500">${esc(x.name)}</div><div class="bt">${esc(x.batch)}${x.ext ? ` · ext <span class="mono">${esc(x.ext)}</span>` : ''}${x.last_seen ? ' · seen ' + U.when(x.last_seen) : ''}</div></div></div>`).join('')}</div></details>` : ''}
       ${optionsHTML()}`;
     const off = U.$('#offPop', el);
     if (off) off.addEventListener('toggle', () => { C.offOpen = off.open; });
+    const onp = U.$('#onPop', el);
+    if (onp) onp.addEventListener('toggle', () => { C.onOpen = onp.open; });
     matchHeights();
   }
 
@@ -734,8 +743,13 @@
   }
   window.addEventListener('resize', () => { if (App.route.name === 'console') fitBoard(); });
   // the offline pop-out closes like a menu: a click anywhere else, or Esc
-  document.addEventListener('click', (e) => { const o = document.getElementById('offPop'); if (o && o.open && !o.contains(e.target)) { o.open = false; C.offOpen = false; } });
-  document.addEventListener('keydown', (e) => { const o = document.getElementById('offPop'); if (e.key === 'Escape' && o && o.open) { o.open = false; C.offOpen = false; } });
+  // (and so does 👥 the online dropdown: also once a trainee in it is picked or rung)
+  const pops = [['offPop', 'offOpen'], ['onPop', 'onOpen']];
+  document.addEventListener('click', (e) => pops.forEach(([id, k]) => {
+    const o = document.getElementById(id); if (!o || !o.open) return;
+    if (!o.contains(e.target) || (id === 'onPop' && e.target.closest('.off-list [data-tid]'))) { o.open = false; C[k] = false; }
+  }));
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') pops.forEach(([id, k]) => { const o = document.getElementById(id); if (o && o.open) { o.open = false; C[k] = false; } }); });
   try { if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (App.route.name === 'console') fitBoard(); }); } catch (e) {}
 
   /* The stage. Before a call the main screen is ☎ the dialer and nothing else: the call to play is on the

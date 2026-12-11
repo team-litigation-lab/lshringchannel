@@ -446,6 +446,14 @@ table.list tr.click:hover td { background: #f8fafc; }
 .roster details.off-pop > .off-list { position: absolute; left: -6px; right: -6px; top: calc(100% + 6px); z-index: 40;
   max-height: min(360px, 60vh); overflow-y: auto; padding: 6px; border-radius: 12px;
   background: #0a1530; border: 1px solid #22386a; box-shadow: 0 18px 40px -10px rgba(0, 0, 0, .6); }
+/* 👥 A long batch online: the same pop-out, under a summary row that looks like a trainee row */
+.roster details.on-pop { margin-top: 4px; }
+.roster .on-sum { display: flex; align-items: center; gap: 6px; list-style: none; cursor: pointer; padding: 10px 12px; border-radius: 12px; border: 1px solid #22386a; background: rgba(255, 255, 255, .04); color: #e2e8f0; font-size: 14px; }
+.roster .on-sum::-webkit-details-marker { display: none; }
+.roster .on-sum:hover { border-color: var(--orange); }
+.roster .on-sum .caret { transition: transform .15s; }
+.roster details.on-pop[open] .on-sum .caret { transform: rotate(180deg); }
+.roster details.on-pop > .off-list { max-height: min(460px, 65vh); }
 .dial-stage > .dialer { background: var(--deck); box-shadow: 10px 22px 44px -16px rgba(8, 18, 38, .5); }
 /* nothing scrolls inside the board: it runs as long as the batch does, and the keys follow it */
 .console-side .roster h3, .console-side .roster .nm, .tside .roster h3, .tside .roster .nm { color: #e2e8f0; }
