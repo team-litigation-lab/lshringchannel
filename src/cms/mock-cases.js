@@ -120,7 +120,9 @@ const MOCK_PROGRAMS = [
     { id: 'cm', label: 'Case Management' },
     { id: 'md', label: 'Medical Summary & Demand' },
     { id: 'ea', label: 'EA / PA' },
-    { id: 'pd', label: 'Property Damage' }
+    { id: 'pd', label: 'Property Damage' },
+    { id: 'cs', label: 'Closing Specialist' },
+    { id: 'ln', label: 'Lien Negotiator' }
 ];
 
 const MOCK_CASES = [
@@ -2995,6 +2997,3470 @@ const MOCK_CASES = [
     reception: {
         verify: 'Lily Wells (minor) · DOB 11/12/2019 · verify the caller as her mother Tanya Wells (DOB 12/08/1989) · 27 Sycamore Lane.',
         calls: [{ from: 'Lorraine Pike, Southern Mutual Auto', ask: '"I\'d like to talk to the parents about the little girl\'s claim directly."', handle: 'The family is represented: the adjuster speaks with the firm, not the client. Take her claim number (SMA-26-55104) and number for Tom Alvarez.' }]
+    }
+},
+
+/* ---------------------------------------------------------
+   🧾 Closing Specialist files (MC-61 … MC-76): settled cases in Disbursement, one per Closing Specialist
+   trainee (the CS course assigns each trainee one, and its Lien Desk plays the same case with its documents).
+   The facts here are the CS course's (closingspecialisttraining js/ln-desk-cases.js): change both together.
+   The Liens tab and the Doc Hub show what is ON FILE (out-of-date bills and payoffs included), so the trainee
+   has something to verify and correct. `key` is what should be fixed: trainers only (🔒 Trainer key).
+   --------------------------------------------------------- */
+{
+    "id": "MC-61",
+    "caseNumber": "LSH-2026-MVA-902661",
+    "level": "Advanced",
+    "programs": [
+        "cs",
+        "ln"
+    ],
+    "summary": "Settled $ 10,000.00: closing and disbursement. Motor vehicle accident in Fort Myers, FL.",
+    "client": {
+        "name": "John Doe",
+        "phone": "(239) 555-0144",
+        "email": "john.doe@mail.example",
+        "dob": "08/13/1990",
+        "ssn": "XXX-XX-0144",
+        "address": "4419 Palm Tree Blvd, Cape Coral, FL 33904",
+        "emergency": {
+            "name": "Mary Doe",
+            "phone": "(239) 555-0144",
+            "relationship": "Spouse (joins the release)"
+        }
+    },
+    "caseType": "MVA",
+    "phase": "Disbursement",
+    "attorney": "Atty. Marcus Reyes",
+    "caseManager": "Priya Natarajan",
+    "dateOfLoss": "07/01/2025",
+    "sol": "07/01/2027",
+    "target": "$ 10,000.00",
+    "narrative": "Motor vehicle accident in Fort Myers, FL. His wife, Mary Doe, joins the release (loss of consortium). Settled for $ 10,000.00 (BI $ 10,000.00, Gulfline Casualty Company). The file is with the Closing Specialist: verify every balance and lien, request reductions, then the closing statement and the disbursement.",
+    "injury": {
+        "primary": "Neck and back sprain/strain",
+        "details": "Neck and back sprain/strain; chiropractic and therapy, MRI."
+    },
+    "health": {
+        "carrier": "Sunshine Health Plan",
+        "memberId": "MBR-26902661",
+        "group": ""
+    },
+    "bi": [
+        {
+            "holder": "Renee Starling",
+            "carrier": "Gulfline Casualty Company",
+            "policy": "",
+            "claim": "8678440420-2",
+            "adjuster": "Harold Hines",
+            "contact": "",
+            "liability": "Yes",
+            "limits": ""
+        }
+    ],
+    "pipum": [
+        {
+            "type": "PIP",
+            "holder": "John Doe",
+            "carrier": "Gulfline Casualty Company",
+            "policy": "",
+            "claim": "",
+            "adjuster": "",
+            "contact": "",
+            "limits": "$ 10,000.00"
+        }
+    ],
+    "liens": [
+        {
+            "type": "HI Subro",
+            "entity": "Sunshine Health Plan — Recovery",
+            "file": "SUNSHINE-902661",
+            "amount": "$ 312.00",
+            "status": "Confirmed (lien letter received)",
+            "notes": "Sunshine Health Plan paid $312.00 to Palmetto Urgent Care for care related to the 07/01/2025 accident and asserts its right of reimbursement."
+        },
+        {
+            "type": "Funding",
+            "entity": "Harbor Pre-Settlement Funding",
+            "file": "HARBOR-902661",
+            "amount": "$ 1,240.00",
+            "status": "Confirmed (lien letter received)",
+            "notes": "Harbor Pre-Settlement Funding advanced $900.00 to John Doe on 11/10/2025. The payoff grows monthly and is good only through the date stated on it."
+        }
+    ],
+    "facilities": [
+        {
+            "name": "Colonnade Post Rehab Center",
+            "specialty": "Chiro",
+            "phone": "",
+            "email": "billing@colonnaderehab.example",
+            "dates": "07/11/2025 – 11/22/2025",
+            "status": "Discharged",
+            "charges": "$ 14,130.79"
+        },
+        {
+            "name": "Shreeve MRI (S. Viroja, P.A.)",
+            "specialty": "MRI / Imaging",
+            "phone": "",
+            "email": "billing@shreevemri.example",
+            "dates": "09/08/2025",
+            "status": "Discharged",
+            "charges": "$ 5,400.00"
+        },
+        {
+            "name": "MediVista, Inc.",
+            "specialty": "EMC",
+            "phone": "",
+            "email": "billing@medivista.example",
+            "dates": "08/04/2025",
+            "status": "Discharged",
+            "charges": "$ 625.00"
+        },
+        {
+            "name": "Palmetto Urgent Care",
+            "specialty": "Emergency Hospital",
+            "phone": "",
+            "email": "billing@palmettourgentcare.example",
+            "dates": "07/02/2025",
+            "status": "Discharged",
+            "charges": "$ 480.00"
+        }
+    ],
+    "chrono": [],
+    "treatmentNotes": "Treatment complete. Bills, ledgers and lien letters are in the Doc Hub.",
+    "lit": null,
+    "finance": [
+        {
+            "date": "04/13/2026",
+            "staff": "Case Manager",
+            "desc": "Filing fees & Summons",
+            "amount": "$ 414.00"
+        },
+        {
+            "date": "04/13/2026",
+            "staff": "Case Manager",
+            "desc": "Postage",
+            "amount": "$ 28.48"
+        },
+        {
+            "date": "04/13/2026",
+            "staff": "Case Manager",
+            "desc": "File Storage fee",
+            "amount": "$ 250.00"
+        }
+    ],
+    "docs": [
+        {
+            "cat": "Case Files",
+            "summary": "Settlement release (BI), Gulfline Casualty Company, claim 8678440420-2: $ 10,000.00, dated 04/13/2026. Executed copy in the file."
+        },
+        {
+            "cat": "Case Files",
+            "summary": "Retainer agreement: attorney fee 33⅓%. Settled before suit: one-third (the demo's net sheet: I3/3)."
+        },
+        {
+            "cat": "Invoices",
+            "summary": "PIP payment log, Gulfline Casualty Company (PIP): 9 payments, $ 9,703.73 of the $ 10,000.00 limit."
+        },
+        {
+            "cat": "Bills",
+            "summary": "Colonnade Post Rehab Center: itemized statement as of 05/08/2026, DOS 07/11/2025 – 11/22/2025. Balance shown: $ 7,844.59."
+        },
+        {
+            "cat": "Bills",
+            "summary": "Shreeve MRI (S. Viroja, P.A.): itemized statement, DOS 09/08/2025. Balance shown: $ 743.65."
+        },
+        {
+            "cat": "Bills",
+            "summary": "MediVista, Inc.: itemized statement, DOS 08/04/2025. Balance shown: $ 168.55."
+        },
+        {
+            "cat": "Bills",
+            "summary": "Palmetto Urgent Care: itemized statement, DOS 07/02/2025. Balance shown: $ 0.00."
+        },
+        {
+            "cat": "Invoices",
+            "summary": "Sunshine Health Plan — Recovery: lien letter: $ 312.00."
+        },
+        {
+            "cat": "Invoices",
+            "summary": "Harbor Pre-Settlement Funding: payoff letter, good through 03/31/2026: $ 1,240.00."
+        },
+        {
+            "cat": "Case Files",
+            "summary": "Case cost ledger: Filing fees & Summons $ 414.00 · Postage $ 28.48 · File Storage fee $ 250.00. Total $ 692.48."
+        }
+    ],
+    "notes": [
+        {
+            "date": "04/13/2026",
+            "staff": "Lead Attorney",
+            "text": "Settled for $ 10,000.00. Sent to the Closing Specialist: verify every balance and lien against the documents on file, request updated bills and payoffs, request reductions, then prepare the closing statement for the client."
+        }
+    ],
+    "tasks": [
+        {
+            "date": "04/13/2026",
+            "staff": "Lien Negotiator",
+            "text": "Verify every balance and lien; update the Liens tab with each confirmed or final amount; log each request and answer as a Note."
+        }
+    ],
+    "key": [
+        "Colonnade's ledger posts $6,286.20 in payments, but the PIP log shows $6,272.66 paid to it: square the bill with the PIP log (balance $7,858.13), as the demo does. Its updated bill confirms it.",
+        "Shreeve MRI: $5,400.00 – PIP $2,974.62 – adjustment $1,681.73 = $743.65 (reduced to $250.00). MediVista: $168.55, waived to $0.00.",
+        "Mary Doe joins the release: the closing statement is paid to JOHN DOE & MARY DOE (as husband and wife), and both sign it.",
+        "Sunshine Health paid Palmetto's visit ($312.00): Palmetto has nothing owed; the plan's lien reduces by one-third to $208.00.",
+        "Harbor's payoff on file expired 03/31/2026: updated payoff $1,315.00."
+    ],
+    "reception": {
+        "verify": "John Doe · DOB 08/13/1990 · 4419 Palm Tree Blvd or SSN last 4 (0144). Mary Doe joins the release.",
+        "calls": [
+            {
+                "from": "John Doe (client)",
+                "ask": "\"When is my check ready?\"",
+                "handle": "Verify. The case is in disbursement: the Closing Specialist is confirming the liens and balances, then the closing statement goes to the client to review and sign. No date promised. Message the Lien Negotiator (Rosa Delgado, ext 341)."
+            },
+            {
+                "from": "Harbor Pre-Settlement Funding",
+                "ask": "\"We need our payoff on this file. When are you paying?\"",
+                "handle": "Route to Rosa Delgado, Lien Negotiator (ext 341). Payoffs and lien letters go in writing; nothing about the settlement amount is shared by the front desk."
+            }
+        ]
+    }
+},
+{
+    "id": "MC-62",
+    "caseNumber": "LSH-2026-MVA-902672",
+    "level": "Advanced",
+    "programs": [
+        "cs",
+        "ln"
+    ],
+    "summary": "Settled $ 10,000.00: closing and disbursement. Motor vehicle accident; UM bodily injury claim under the family's auto policy (named insured Marie Doe).",
+    "client": {
+        "name": "Jane Doe",
+        "phone": "(407) 555-0162",
+        "email": "jane.doe@mail.example",
+        "dob": "04/19/1990",
+        "ssn": "XXX-XX-0162",
+        "address": "1180 Lake Underhill Rd, Orlando, FL 32803"
+    },
+    "caseType": "MVA",
+    "phase": "Disbursement",
+    "attorney": "Atty. Marcus Reyes",
+    "caseManager": "Priya Natarajan",
+    "dateOfLoss": "01/23/2026",
+    "sol": "01/23/2028",
+    "target": "$ 10,000.00",
+    "narrative": "Motor vehicle accident; UM bodily injury claim under the family's auto policy (named insured Marie Doe). A suit was filed before it settled. Settled for $ 10,000.00 (UM $ 10,000.00, Marquis Indemnity Company of America). The file is with the Closing Specialist: verify every balance and lien, request reductions, then the closing statement and the disbursement.",
+    "injury": {
+        "primary": "Neck and back injuries",
+        "details": "Neck and back injuries; chiropractic and rehab, MRI."
+    },
+    "health": {
+        "carrier": "Floridian Health Plans",
+        "memberId": "MBR-26902672",
+        "group": ""
+    },
+    "bi": [],
+    "pipum": [
+        {
+            "type": "UM/UIM",
+            "holder": "Marie Doe (named insured)",
+            "carrier": "Marquis Indemnity Company of America",
+            "policy": "",
+            "claim": "FLPA-00096397",
+            "adjuster": "Cynthia Rowe",
+            "contact": "",
+            "limits": ""
+        },
+        {
+            "type": "PIP",
+            "holder": "Jane Doe",
+            "carrier": "Marquis Indemnity Company of America",
+            "policy": "",
+            "claim": "",
+            "adjuster": "",
+            "contact": "",
+            "limits": "$ 10,000.00"
+        }
+    ],
+    "liens": [
+        {
+            "type": "HI Subro",
+            "entity": "Floridian Health Plans — Subrogation",
+            "file": "FLORIDIAN-902672",
+            "amount": "$ 245.00",
+            "status": "Confirmed (lien letter received)",
+            "notes": "Floridian Health Plans paid $245.00 to Conway Walk-In Clinic for care related to the 01/23/2026 accident and asserts its right of reimbursement."
+        },
+        {
+            "type": "Funding",
+            "entity": "Keel Pre-Settlement Funding",
+            "file": "KEEL-902672",
+            "amount": "$ 860.00",
+            "status": "Confirmed (lien letter received)",
+            "notes": "Keel Pre-Settlement Funding advanced $600.00 to Jane Doe on 03/15/2026. The payoff grows monthly and is good only through the date stated on it."
+        }
+    ],
+    "facilities": [
+        {
+            "name": "Brightcare Rehab & Wellness, Inc.",
+            "specialty": "Chiro",
+            "phone": "",
+            "email": "billing@brightcarerehab.example",
+            "dates": "01/23/2026 – 08/09/2026",
+            "status": "Discharged",
+            "charges": "$ 15,821.57"
+        },
+        {
+            "name": "HighView Mobile MRI",
+            "specialty": "MRI / Imaging",
+            "phone": "",
+            "email": "billing@highviewmri.example",
+            "dates": "02/12/2026",
+            "status": "Discharged",
+            "charges": "$ 3,850.00"
+        },
+        {
+            "name": "Good Hope Health, Inc.",
+            "specialty": "EMC",
+            "phone": "",
+            "email": "billing@goodhopehealth.example",
+            "dates": "03/22/2026",
+            "status": "Discharged",
+            "charges": "$ 450.00"
+        },
+        {
+            "name": "Conway Walk-In Clinic",
+            "specialty": "Emergency Hospital",
+            "phone": "",
+            "email": "billing@conwaywalkin.example",
+            "dates": "01/24/2026",
+            "status": "Discharged",
+            "charges": "$ 390.00"
+        }
+    ],
+    "chrono": [],
+    "treatmentNotes": "Treatment complete. Bills, ledgers and lien letters are in the Doc Hub.",
+    "lit": null,
+    "finance": [
+        {
+            "date": "07/25/2026",
+            "staff": "Case Manager",
+            "desc": "Process Server",
+            "amount": "$ 135.55"
+        },
+        {
+            "date": "07/25/2026",
+            "staff": "Case Manager",
+            "desc": "Medical records/bills req.",
+            "amount": "$ 69.64"
+        },
+        {
+            "date": "07/25/2026",
+            "staff": "Case Manager",
+            "desc": "File Storage fee",
+            "amount": "$ 250.00"
+        }
+    ],
+    "docs": [
+        {
+            "cat": "Case Files",
+            "summary": "Settlement release (UM), Marquis Indemnity Company of America, claim FLPA-00096397: $ 10,000.00, dated 07/25/2026. Executed copy in the file."
+        },
+        {
+            "cat": "Case Files",
+            "summary": "Retainer agreement: attorney fee 40%. A lawsuit was filed (the process server is on the ledger): the retainer's 40% tier (the activity's net sheet: 0.4)."
+        },
+        {
+            "cat": "Invoices",
+            "summary": "PIP payment log, Marquis Indemnity Company of America (PIP): 12 payments, $ 9,266.08 of the $ 10,000.00 limit."
+        },
+        {
+            "cat": "Bills",
+            "summary": "Brightcare Rehab & Wellness, Inc.: itemized statement as of 08/23/2026, DOS 01/23/2026 – 08/09/2026. Balance shown: $ 8,962.91."
+        },
+        {
+            "cat": "Bills",
+            "summary": "HighView Mobile MRI: itemized statement as of 05/10/2026, DOS 02/12/2026. Balance shown: $ 2,192.16."
+        },
+        {
+            "cat": "Bills",
+            "summary": "Good Hope Health, Inc.: itemized statement, DOS 03/22/2026. Balance shown: $ 66.65."
+        },
+        {
+            "cat": "Bills",
+            "summary": "Conway Walk-In Clinic: itemized statement, DOS 01/24/2026. Balance shown: $ 0.00."
+        },
+        {
+            "cat": "Invoices",
+            "summary": "Floridian Health Plans — Subrogation: lien letter: $ 245.00."
+        },
+        {
+            "cat": "Invoices",
+            "summary": "Keel Pre-Settlement Funding: payoff letter, good through 06/30/2026: $ 860.00."
+        },
+        {
+            "cat": "Case Files",
+            "summary": "Case cost ledger: Process Server $ 135.55 · Medical records/bills req. $ 69.64 · File Storage fee $ 250.00. Total $ 455.19."
+        }
+    ],
+    "notes": [
+        {
+            "date": "07/25/2026",
+            "staff": "Lead Attorney",
+            "text": "Settled for $ 10,000.00. Sent to the Closing Specialist: verify every balance and lien against the documents on file, request updated bills and payoffs, request reductions, then prepare the closing statement for the client."
+        }
+    ],
+    "tasks": [
+        {
+            "date": "07/25/2026",
+            "staff": "Lien Negotiator",
+            "text": "Verify every balance and lien; update the Liens tab with each confirmed or final amount; log each request and answer as a Note."
+        }
+    ],
+    "key": [
+        "Brightcare's ledger posts $6,858.66 of PIP payments; the PIP log shows $7,167.73 paid to it (ten payments). Total charges $15,821.57 – $7,167.73 = $8,653.84 owed (reduced to $500.00).",
+        "HighView MRI's statement shows a $1,657.84 insurance payment; the PIP log shows $1,831.74. Balance $2,018.26, not $2,192.16 (reduced to $900.00).",
+        "Good Hope: $450.00 – PIP $266.61 – provider discount $116.74 = $66.65, waived to $0.00.",
+        "The fee is 40% (suit filed). PIP paid $9,266.08 in all against the $10,000.00 limit, after the $500.00 deductible.",
+        "Floridian's lien reduces at the 40% fee charged: $147.00. Keel's payoff on file expired 06/30/2026: updated payoff $925.00."
+    ],
+    "reception": {
+        "verify": "Jane Doe · DOB 04/19/1990 · 1180 Lake Underhill Rd or SSN last 4 (0162).",
+        "calls": [
+            {
+                "from": "Jane Doe (client)",
+                "ask": "\"When is my check ready?\"",
+                "handle": "Verify. The case is in disbursement: the Closing Specialist is confirming the liens and balances, then the closing statement goes to the client to review and sign. No date promised. Message the Lien Negotiator (Rosa Delgado, ext 341)."
+            },
+            {
+                "from": "Keel Pre-Settlement Funding",
+                "ask": "\"We need our payoff on this file. When are you paying?\"",
+                "handle": "Route to Rosa Delgado, Lien Negotiator (ext 341). Payoffs and lien letters go in writing; nothing about the settlement amount is shared by the front desk."
+            }
+        ]
+    }
+},
+{
+    "id": "MC-63",
+    "caseNumber": "LSH-2026-MVA-902683",
+    "level": "Advanced",
+    "programs": [
+        "cs",
+        "ln"
+    ],
+    "summary": "Settled $ 35,000.00: closing and disbursement. Motor vehicle accident.",
+    "client": {
+        "name": "James Doe",
+        "phone": "(239) 555-0117",
+        "email": "james.doe@mail.example",
+        "dob": "02/11/1979",
+        "ssn": "XXX-XX-0117",
+        "address": "516 Williams Ave, Lehigh Acres, FL 33972"
+    },
+    "caseType": "MVA",
+    "phase": "Disbursement",
+    "attorney": "Atty. Marcus Reyes",
+    "caseManager": "Priya Natarajan",
+    "dateOfLoss": "05/10/2025",
+    "sol": "05/10/2027",
+    "target": "$ 35,000.00",
+    "narrative": "Motor vehicle accident. BI settled at the at-fault driver's limits; the UM/UIM claim settled after suit was filed, with a dismissal with prejudice. Settled for $ 35,000.00 (BI $ 10,000.00, Paramount American Insurance Company; UM $ 25,000.00, Paramount American Insurance Company). The file is with the Closing Specialist: verify every balance and lien, request reductions, then the closing statement and the disbursement.",
+    "injury": {
+        "primary": "Cervical and lumbar disc displacement",
+        "details": "Cervical and lumbar disc displacement, facet syndrome; therapy, orthopedics, MRI, chiropractic."
+    },
+    "health": {
+        "carrier": "Seminole Health Partners",
+        "memberId": "MBR-26902683",
+        "group": ""
+    },
+    "bi": [
+        {
+            "holder": "Derek Hale",
+            "carrier": "Paramount American Insurance Company",
+            "policy": "",
+            "claim": "226286023",
+            "adjuster": "Paula Grant",
+            "contact": "",
+            "liability": "Yes",
+            "limits": ""
+        }
+    ],
+    "pipum": [
+        {
+            "type": "UM/UIM",
+            "holder": "James Doe (own UM/UIM policy)",
+            "carrier": "Paramount American Insurance Company",
+            "policy": "",
+            "claim": "22-2993042",
+            "adjuster": "Natalie Price",
+            "contact": "",
+            "limits": ""
+        },
+        {
+            "type": "PIP",
+            "holder": "James Doe",
+            "carrier": "Paramount American Insurance Company",
+            "policy": "",
+            "claim": "",
+            "adjuster": "",
+            "contact": "",
+            "limits": "$ 10,000.00"
+        }
+    ],
+    "liens": [
+        {
+            "type": "HI Subro",
+            "entity": "Seminole Health Partners",
+            "file": "SEMINOLE-902683",
+            "amount": "$ 338.00",
+            "status": "Confirmed (lien letter received)",
+            "notes": "Seminole Health Partners paid $338.00 to Lehigh Walk-In Clinic for care related to the 05/10/2025 accident and asserts its right of reimbursement."
+        },
+        {
+            "type": "Funding",
+            "entity": "Sable Point Legal Funding",
+            "file": "SABLE-902683",
+            "amount": "$ 2,410.00",
+            "status": "Confirmed (lien letter received)",
+            "notes": "Sable Point Legal Funding advanced $1,800.00 to James Doe on 12/01/2025. The payoff grows monthly and is good only through the date stated on it."
+        }
+    ],
+    "facilities": [
+        {
+            "name": "Triad Lakes Medical Center",
+            "specialty": "Physical Therapy (PT)",
+            "phone": "",
+            "email": "billing@triadlakesmed.example",
+            "dates": "05/24/2025 – 10/19/2025",
+            "status": "Discharged",
+            "charges": "$ 15,414.94"
+        },
+        {
+            "name": "Spinewell Orthopedic Specialists",
+            "specialty": "Ortho",
+            "phone": "",
+            "email": "billing@spinewellortho.example",
+            "dates": "08/15/2025",
+            "status": "Discharged",
+            "charges": "$ 750.00"
+        },
+        {
+            "name": "Allied Portable Diagnostic Imaging",
+            "specialty": "MRI / Imaging",
+            "phone": "",
+            "email": "billing@alliedportable.example",
+            "dates": "08/03/2025",
+            "status": "Discharged",
+            "charges": "$ 3,550.00"
+        },
+        {
+            "name": "Pagewood Chiropractic, P.A.",
+            "specialty": "Chiro",
+            "phone": "",
+            "email": "billing@pagewoodchiro.example",
+            "dates": "05/23/2025",
+            "status": "Discharged",
+            "charges": "$ 536.42"
+        },
+        {
+            "name": "Lehigh Walk-In Clinic",
+            "specialty": "Other",
+            "phone": "",
+            "email": "billing@lehighwalkin.example",
+            "dates": "05/11/2025",
+            "status": "Discharged",
+            "charges": "$ 520.00"
+        }
+    ],
+    "chrono": [],
+    "treatmentNotes": "Treatment complete. Bills, ledgers and lien letters are in the Doc Hub.",
+    "lit": null,
+    "finance": [
+        {
+            "date": "03/21/2026",
+            "staff": "Case Manager",
+            "desc": "Filing fees & Summons",
+            "amount": "$ 402.00"
+        },
+        {
+            "date": "03/21/2026",
+            "staff": "Case Manager",
+            "desc": "Process Server",
+            "amount": "$ 85.00"
+        },
+        {
+            "date": "03/21/2026",
+            "staff": "Case Manager",
+            "desc": "Postage",
+            "amount": "$ 31.62"
+        },
+        {
+            "date": "03/21/2026",
+            "staff": "Case Manager",
+            "desc": "File Storage fee",
+            "amount": "$ 250.00"
+        }
+    ],
+    "docs": [
+        {
+            "cat": "Case Files",
+            "summary": "Settlement release (BI), Paramount American Insurance Company, claim 226286023: $ 10,000.00, dated 03/21/2026. Executed copy in the file."
+        },
+        {
+            "cat": "Case Files",
+            "summary": "Settlement release (UM), Paramount American Insurance Company, claim 22-2993042: $ 25,000.00, dated 07/18/2026. Executed copy in the file."
+        },
+        {
+            "cat": "Case Files",
+            "summary": "Retainer agreement: attorney fee 33⅓%. This retainer is a flat one-third, suit or no suit (the activity's net sheet: 0.3333)."
+        },
+        {
+            "cat": "Invoices",
+            "summary": "PIP payment log, Paramount American Insurance Company (PIP): 8 payments, $ 10,024.77 of the $ 10,000.00 limit."
+        },
+        {
+            "cat": "Bills",
+            "summary": "Triad Lakes Medical Center: itemized statement as of 10/20/2025, DOS 05/24/2025 – 10/19/2025. Balance shown: $ 9,061.00."
+        },
+        {
+            "cat": "Bills",
+            "summary": "Spinewell Orthopedic Specialists: itemized statement as of 09/22/2025, DOS 08/15/2025. Balance shown: $ 750.00."
+        },
+        {
+            "cat": "Bills",
+            "summary": "Allied Portable Diagnostic Imaging: itemized statement as of 08/03/2025, DOS 08/03/2025. Balance shown: $ 3,550.00."
+        },
+        {
+            "cat": "Bills",
+            "summary": "Pagewood Chiropractic, P.A.: itemized statement, DOS 05/23/2025. Balance shown: $ 536.42."
+        },
+        {
+            "cat": "Bills",
+            "summary": "Lehigh Walk-In Clinic: itemized statement, DOS 05/11/2025. Balance shown: $ 0.00."
+        },
+        {
+            "cat": "Invoices",
+            "summary": "Seminole Health Partners: lien letter: $ 338.00."
+        },
+        {
+            "cat": "Invoices",
+            "summary": "Sable Point Legal Funding: payoff letter, good through 06/30/2026: $ 2,410.00."
+        },
+        {
+            "cat": "Case Files",
+            "summary": "Case cost ledger: Filing fees & Summons $ 402.00 · Process Server $ 85.00 · Postage $ 31.62 · File Storage fee $ 250.00. Total $ 768.62."
+        }
+    ],
+    "notes": [
+        {
+            "date": "07/18/2026",
+            "staff": "Lead Attorney",
+            "text": "Settled for $ 35,000.00. Sent to the Closing Specialist: verify every balance and lien against the documents on file, request updated bills and payoffs, request reductions, then prepare the closing statement for the client."
+        }
+    ],
+    "tasks": [
+        {
+            "date": "07/18/2026",
+            "staff": "Lien Negotiator",
+            "text": "Verify every balance and lien; update the Liens tab with each confirmed or final amount; log each request and answer as a Note."
+        }
+    ],
+    "key": [
+        "Two settlements from one carrier, two releases: BI $10,000.00 and UM/UIM $25,000.00 = $35,000.00 gross.",
+        "PIP is exhausted ($10,000.00, $1,000.00 deductible): Pagewood's whole $536.42 went to the deductible, so it's owed in full.",
+        "Spinewell's statement shows $750.00 due with no payment; the PIP log shows $190.35 paid: $559.65. Allied's ledger shows $3,550.00 with no payment; PIP paid $1,937.06: $1,612.94.",
+        "Triad Lakes' ledger posts $6,353.94; the PIP log shows $7,897.36 paid (with interest): $7,517.58 owed, not $9,061.00.",
+        "Sable Point's payoff on file expired 06/30/2026: updated payoff $2,560.00."
+    ],
+    "reception": {
+        "verify": "James Doe · DOB 02/11/1979 · 516 Williams Ave or SSN last 4 (0117).",
+        "calls": [
+            {
+                "from": "James Doe (client)",
+                "ask": "\"When is my check ready?\"",
+                "handle": "Verify. The case is in disbursement: the Closing Specialist is confirming the liens and balances, then the closing statement goes to the client to review and sign. No date promised. Message the Lien Negotiator (Rosa Delgado, ext 341)."
+            },
+            {
+                "from": "Sable Point Legal Funding",
+                "ask": "\"We need our payoff on this file. When are you paying?\"",
+                "handle": "Route to Rosa Delgado, Lien Negotiator (ext 341). Payoffs and lien letters go in writing; nothing about the settlement amount is shared by the front desk."
+            }
+        ]
+    }
+},
+{
+    "id": "MC-64",
+    "caseNumber": "LSH-2026-MVA-902694",
+    "level": "Advanced",
+    "programs": [
+        "cs",
+        "ln"
+    ],
+    "summary": "Settled $ 25,000.00: closing and disbursement. Rear-end collision at a red light.",
+    "client": {
+        "name": "Sarah Miller",
+        "phone": "(214) 555-0187",
+        "email": "sarah.miller@mail.example",
+        "dob": "06/14/1996",
+        "ssn": "XXX-XX-0187",
+        "address": "2218 Juniper Lane, Dallas, TX 75204"
+    },
+    "caseType": "MVA",
+    "phase": "Disbursement",
+    "attorney": "Atty. Marcus Reyes",
+    "caseManager": "Priya Natarajan",
+    "dateOfLoss": "03/10/2026",
+    "sol": "03/10/2028",
+    "target": "$ 25,000.00",
+    "narrative": "Rear-end collision at a red light. Low property damage ($1,200). Settled for $ 25,000.00 (BI $ 25,000.00, Aggressive Casualty Insurance Co.). The file is with the Closing Specialist: verify every balance and lien, request reductions, then the closing statement and the disbursement.",
+    "injury": {
+        "primary": "Whiplash (Grade II)",
+        "details": "Whiplash (Grade II), persistent headaches, cervical strain."
+    },
+    "health": {
+        "carrier": "Blue Horizon Health Plan",
+        "memberId": "MBR-26902694",
+        "group": ""
+    },
+    "bi": [
+        {
+            "holder": "Brent Holloway",
+            "carrier": "Aggressive Casualty Insurance Co.",
+            "policy": "",
+            "claim": "AC-26-0457719",
+            "adjuster": "Monica Reyes",
+            "contact": "",
+            "liability": "Yes",
+            "limits": ""
+        }
+    ],
+    "pipum": [
+        {
+            "type": "PIP",
+            "holder": "Sarah Miller",
+            "carrier": "State Shield Insurance (first party)",
+            "policy": "",
+            "claim": "",
+            "adjuster": "",
+            "contact": "",
+            "limits": "$ 2,500.00"
+        }
+    ],
+    "liens": [
+        {
+            "type": "HI Subro",
+            "entity": "Blue Horizon Health Plan — Subrogation & Recovery",
+            "file": "BLUEHORIZON-902694",
+            "amount": "$ 960.00",
+            "status": "Confirmed (lien letter received)",
+            "notes": "Blue Horizon Health Plan paid $960.00 toward medical care related to the 03/10/2026 accident (Northside Physical Therapy, 07/06/2026 – 08/14/2026) and asserts its right of reimbursement from any recovery under the member's plan."
+        },
+        {
+            "type": "Funding",
+            "entity": "Summit Legal Funding, LLC",
+            "file": "SUMMIT-902694",
+            "amount": "$ 2,145.00",
+            "status": "Confirmed (lien letter received)",
+            "notes": "Summit Legal Funding advanced $1,500.00 to Sarah Miller on 05/20/2026 against the recovery in this matter. The payoff grows monthly under the funding agreement; a payoff figure is good only through the date stated on it."
+        },
+        {
+            "type": "Medical Lien",
+            "entity": "Align Chiropractic & Wellness (LOP)",
+            "file": "ALIGN-LOP",
+            "amount": "$ 4,320.00",
+            "status": "Confirmed (lien letter received)",
+            "notes": "Treated under a Letter of Protection: paid from the settlement."
+        },
+        {
+            "type": "Medical Lien",
+            "entity": "Clearview Imaging Center (LOP)",
+            "file": "CLEARVIEW-LOP",
+            "amount": "$ 1,850.00",
+            "status": "Confirmed (lien letter received)",
+            "notes": "Treated under a Letter of Protection: paid from the settlement."
+        }
+    ],
+    "facilities": [
+        {
+            "name": "Mercy General Hospital — Emergency Dept.",
+            "specialty": "Emergency Hospital",
+            "phone": "",
+            "email": "billing@mercygeneral.example",
+            "dates": "03/10/2026",
+            "status": "Discharged",
+            "charges": "$ 4,850.00"
+        },
+        {
+            "name": "Align Chiropractic & Wellness",
+            "specialty": "Chiro",
+            "phone": "",
+            "email": "accounts@alignchiro.example",
+            "dates": "03/14/2026 – 06/26/2026",
+            "status": "Discharged",
+            "charges": "$ 4,320.00"
+        },
+        {
+            "name": "Clearview Imaging Center",
+            "specialty": "MRI / Imaging",
+            "phone": "",
+            "email": "billing@clearviewimaging.example",
+            "dates": "04/22/2026",
+            "status": "Discharged",
+            "charges": "$ 1,850.00"
+        },
+        {
+            "name": "Northside Physical Therapy",
+            "specialty": "Physical Therapy (PT)",
+            "phone": "",
+            "email": "billing@northsidept.example",
+            "dates": "07/06/2026 – 08/14/2026",
+            "status": "Discharged",
+            "charges": "$ 1,600.00"
+        }
+    ],
+    "chrono": [],
+    "treatmentNotes": "Treatment complete. Bills, ledgers and lien letters are in the Doc Hub.",
+    "lit": null,
+    "finance": [
+        {
+            "date": "09/18/2026",
+            "staff": "Case Manager",
+            "desc": "Police report",
+            "amount": "$ 25.00"
+        },
+        {
+            "date": "09/18/2026",
+            "staff": "Case Manager",
+            "desc": "Medical records & billing requests",
+            "amount": "$ 145.50"
+        },
+        {
+            "date": "09/18/2026",
+            "staff": "Case Manager",
+            "desc": "Postage & certified mail",
+            "amount": "$ 38.20"
+        }
+    ],
+    "docs": [
+        {
+            "cat": "Case Files",
+            "summary": "Settlement release (BI), Aggressive Casualty Insurance Co., claim AC-26-0457719: $ 25,000.00, dated 09/18/2026. Executed copy in the file."
+        },
+        {
+            "cat": "Case Files",
+            "summary": "Retainer agreement: attorney fee 33⅓%. Settled before suit: the retainer's pre-suit tier."
+        },
+        {
+            "cat": "Invoices",
+            "summary": "PIP payment log, State Shield Insurance (first party): 1 payments, $ 2,500.00 of the $ 2,500.00 limit."
+        },
+        {
+            "cat": "Bills",
+            "summary": "Mercy General Hospital — Emergency Dept.: itemized statement as of 04/12/2026, DOS 03/10/2026. Balance shown: $ 4,850.00."
+        },
+        {
+            "cat": "Bills",
+            "summary": "Align Chiropractic & Wellness: itemized statement, DOS 03/14/2026 – 06/26/2026. Balance shown: $ 4,320.00."
+        },
+        {
+            "cat": "Bills",
+            "summary": "Clearview Imaging Center: itemized statement, DOS 04/22/2026. Balance shown: $ 1,850.00."
+        },
+        {
+            "cat": "Bills",
+            "summary": "Northside Physical Therapy: itemized statement, DOS 07/06/2026 – 08/14/2026. Balance shown: $ 0.00."
+        },
+        {
+            "cat": "Invoices",
+            "summary": "Blue Horizon Health Plan — Subrogation & Recovery: lien letter: $ 960.00."
+        },
+        {
+            "cat": "Invoices",
+            "summary": "Summit Legal Funding, LLC: payoff letter, good through 09/30/2026: $ 2,145.00."
+        },
+        {
+            "cat": "Case Files",
+            "summary": "Case cost ledger: Police report $ 25.00 · Medical records & billing requests $ 145.50 · Postage & certified mail $ 38.20. Total $ 208.70."
+        }
+    ],
+    "notes": [
+        {
+            "date": "09/18/2026",
+            "staff": "Lead Attorney",
+            "text": "Settled for $ 25,000.00. Sent to the Closing Specialist: verify every balance and lien against the documents on file, request updated bills and payoffs, request reductions, then prepare the closing statement for the client."
+        }
+    ],
+    "tasks": [
+        {
+            "date": "09/18/2026",
+            "staff": "Lien Negotiator",
+            "text": "Verify every balance and lien; update the Liens tab with each confirmed or final amount; log each request and answer as a Note."
+        }
+    ],
+    "key": [
+        "Mercy General's statement on file (as of 04/12/2026) predates State Shield's $2,500.00 PIP payment (05/02/2026, on the PIP log). Request an updated bill: the corrected statement shows a $2,350.00 balance.",
+        "PIP is not a lien and not recovery: it appears only as a payment on the ER's ledger row.",
+        "Northside PT was paid by Blue Horizon ($960.00) with a $640.00 contractual write-off: its balance is $0.00 and it is not a payee. The $960.00 comes back as Blue Horizon's health subrogation lien.",
+        "Blue Horizon is a fully insured plan (not ERISA self-funded), so the procurement-cost reduction applies: $960.00 less one-third = $640.00.",
+        "Summit Legal Funding's payoff on file is good only through 09/30/2026 ($2,145.00). Request an updated payoff: $2,235.00 through the disbursement date. Funding companies don't reduce.",
+        "The LOP providers reduce: Mercy General accepts $1,762.50 (25% off its corrected balance), Align $2,880.00, Clearview $1,295.00."
+    ],
+    "reception": {
+        "verify": "Sarah Miller · DOB 06/14/1996 · 2218 Juniper Lane or SSN last 4 (0187).",
+        "calls": [
+            {
+                "from": "Sarah Miller (client)",
+                "ask": "\"When is my check ready?\"",
+                "handle": "Verify. The case is in disbursement: the Closing Specialist is confirming the liens and balances, then the closing statement goes to the client to review and sign. No date promised. Message the Lien Negotiator (Rosa Delgado, ext 341)."
+            },
+            {
+                "from": "Summit Legal Funding, LLC",
+                "ask": "\"We need our payoff on this file. When are you paying?\"",
+                "handle": "Route to Rosa Delgado, Lien Negotiator (ext 341). Payoffs and lien letters go in writing; nothing about the settlement amount is shared by the front desk."
+            }
+        ]
+    }
+},
+{
+    "id": "MC-65",
+    "caseNumber": "LSH-2026-MVA-902705",
+    "level": "Advanced",
+    "programs": [
+        "cs",
+        "ln"
+    ],
+    "summary": "Settled $ 80,000.00: closing and disbursement. Struck in a crosswalk by a rideshare driver logged into the app without a passenger (period 1)..",
+    "client": {
+        "name": "David Chen",
+        "phone": "(469) 555-0132",
+        "email": "david.chen@mail.example",
+        "dob": "08/02/1973",
+        "ssn": "XXX-XX-0132",
+        "address": "915 Willow Creek Drive, Richardson, TX 75080"
+    },
+    "caseType": "MVA",
+    "phase": "Disbursement",
+    "attorney": "Atty. Marcus Reyes",
+    "caseManager": "Priya Natarajan",
+    "dateOfLoss": "01/05/2026",
+    "sol": "01/05/2028",
+    "target": "$ 80,000.00",
+    "narrative": "Struck in a crosswalk by a rideshare driver logged into the app without a passenger (period 1). Settled for $ 80,000.00 (BI $ 50,000.00, Northstar Mutual (rideshare period-1 policy); UM $ 30,000.00, Pacific Crest Insurance). The file is with the Closing Specialist: verify every balance and lien, request reductions, then the closing statement and the disbursement.",
+    "injury": {
+        "primary": "Tibial plateau fracture",
+        "details": "Tibial plateau fracture; ORIF surgery (plates and screws)."
+    },
+    "health": {
+        "carrier": "Harborline Logistics Employee Health Plan",
+        "memberId": "MBR-26902705",
+        "group": ""
+    },
+    "bi": [
+        {
+            "holder": "Marcus Bell",
+            "carrier": "Northstar Mutual (rideshare period-1 policy)",
+            "policy": "",
+            "claim": "NM-26-118340",
+            "adjuster": "Hannah Ostrowski",
+            "contact": "",
+            "liability": "Yes",
+            "limits": ""
+        }
+    ],
+    "pipum": [
+        {
+            "type": "UM/UIM",
+            "holder": "David Chen (own UIM policy)",
+            "carrier": "Pacific Crest Insurance",
+            "policy": "",
+            "claim": "PC-UIM-26-04471",
+            "adjuster": "Luis Navarro",
+            "contact": "",
+            "limits": ""
+        }
+    ],
+    "liens": [
+        {
+            "type": "ERISA Plan",
+            "entity": "Harborline Logistics Employee Health Plan",
+            "file": "HARBORLINE-902705",
+            "amount": "$ 20,560.00",
+            "status": "Confirmed (lien letter received)",
+            "notes": "The Harborline Logistics Employee Health Plan paid $20,560.00 for injuries related to the 01/05/2026 accident (Parkview Regional $18,400.00; Riverbend Physical Therapy $2,160.00) and asserts its first-priority right of reimbursement under the plan document."
+        },
+        {
+            "type": "Funding",
+            "entity": "Liberty Bridge Funding",
+            "file": "LIBERTY-902705",
+            "amount": "$ 6,120.00",
+            "status": "Confirmed (lien letter received)",
+            "notes": "Liberty Bridge Funding advanced $4,000.00 to David Chen on 03/02/2026 against the recovery in this matter. Charges accrue monthly under the funding agreement; a payoff is good only through the date stated on it."
+        },
+        {
+            "type": "Medical Lien",
+            "entity": "Trinity Orthopedic Associates (LOP)",
+            "file": "TRINITY-LOP",
+            "amount": "$ 1,600.00",
+            "status": "Confirmed (lien letter received)",
+            "notes": "Treated under a Letter of Protection: paid from the settlement."
+        }
+    ],
+    "facilities": [
+        {
+            "name": "Parkview Regional Medical Center",
+            "specialty": "Emergency Hospital",
+            "phone": "",
+            "email": "patientaccounts@parkviewregional.example",
+            "dates": "01/05/2026 – 01/08/2026",
+            "status": "Discharged",
+            "charges": "$ 51,300.00"
+        },
+        {
+            "name": "Trinity Orthopedic Associates",
+            "specialty": "Ortho",
+            "phone": "",
+            "email": "billing@trinityortho.example",
+            "dates": "01/19/2026 – 06/15/2026",
+            "status": "Discharged",
+            "charges": "$ 1,600.00"
+        },
+        {
+            "name": "Riverbend Physical Therapy",
+            "specialty": "Physical Therapy (PT)",
+            "phone": "",
+            "email": "billing@riverbendpt.example",
+            "dates": "02/02/2026 – 05/29/2026",
+            "status": "Discharged",
+            "charges": "$ 4,800.00"
+        }
+    ],
+    "chrono": [],
+    "treatmentNotes": "Treatment complete. Bills, ledgers and lien letters are in the Doc Hub.",
+    "lit": null,
+    "finance": [
+        {
+            "date": "08/28/2026",
+            "staff": "Case Manager",
+            "desc": "Police report",
+            "amount": "$ 25.00"
+        },
+        {
+            "date": "08/28/2026",
+            "staff": "Case Manager",
+            "desc": "Medical records & billing requests",
+            "amount": "$ 312.40"
+        },
+        {
+            "date": "08/28/2026",
+            "staff": "Case Manager",
+            "desc": "Orthopedic expert report",
+            "amount": "$ 750.00"
+        },
+        {
+            "date": "08/28/2026",
+            "staff": "Case Manager",
+            "desc": "Postage & certified mail",
+            "amount": "$ 41.80"
+        }
+    ],
+    "docs": [
+        {
+            "cat": "Case Files",
+            "summary": "Settlement release (BI), Northstar Mutual (rideshare period-1 policy), claim NM-26-118340: $ 50,000.00, dated 08/28/2026. Executed copy in the file."
+        },
+        {
+            "cat": "Case Files",
+            "summary": "Settlement release (UM), Pacific Crest Insurance, claim PC-UIM-26-04471: $ 30,000.00, dated 09/24/2026. Executed copy in the file."
+        },
+        {
+            "cat": "Case Files",
+            "summary": "Retainer agreement: attorney fee 33⅓%. Both claims settled before suit: the pre-suit tier on the gross of both."
+        },
+        {
+            "cat": "Bills",
+            "summary": "Parkview Regional Medical Center: itemized statement, DOS 01/05/2026 – 01/08/2026. Balance shown: $ 3,800.00."
+        },
+        {
+            "cat": "Bills",
+            "summary": "Trinity Orthopedic Associates: itemized statement as of 07/02/2026, DOS 01/19/2026 – 06/15/2026. Balance shown: $ 1,600.00."
+        },
+        {
+            "cat": "Bills",
+            "summary": "Riverbend Physical Therapy: itemized statement, DOS 02/02/2026 – 05/29/2026. Balance shown: $ 0.00."
+        },
+        {
+            "cat": "Invoices",
+            "summary": "Harborline Logistics Employee Health Plan: lien letter: $ 20,560.00."
+        },
+        {
+            "cat": "Invoices",
+            "summary": "Liberty Bridge Funding: payoff letter, good through 08/31/2026: $ 6,120.00."
+        },
+        {
+            "cat": "Case Files",
+            "summary": "Case cost ledger: Police report $ 25.00 · Medical records & billing requests $ 312.40 · Orthopedic expert report $ 750.00 · Postage & certified mail $ 41.80. Total $ 1,129.20."
+        }
+    ],
+    "notes": [
+        {
+            "date": "09/24/2026",
+            "staff": "Lead Attorney",
+            "text": "Settled for $ 80,000.00. Sent to the Closing Specialist: verify every balance and lien against the documents on file, request updated bills and payoffs, request reductions, then prepare the closing statement for the client."
+        }
+    ],
+    "tasks": [
+        {
+            "date": "09/24/2026",
+            "staff": "Lien Negotiator",
+            "text": "Verify every balance and lien; update the Liens tab with each confirmed or final amount; log each request and answer as a Note."
+        }
+    ],
+    "key": [
+        "Two settlements, two releases: Northstar BI $50,000.00 and Pacific Crest UIM $30,000.00. The gross is $80,000.00 and the fee one-third of it.",
+        "Trinity's statement on file bills the 02/16/2026 post-op visit twice: the itemization shows five 99213 lines for four visits. Request a corrected bill ($1,350.00).",
+        "Harborline is a self-funded ERISA plan: no common-fund reduction. It still approves $18,500.00 on a hardship request.",
+        "Riverbend PT has a $0.00 balance (paid by the plan, written off): its $2,160.00 is inside Harborline's lien. Don't count it twice.",
+        "Liberty Bridge's payoff on file expired 08/31/2026: the updated payoff is $6,480.00. Funding companies don't reduce."
+    ],
+    "reception": {
+        "verify": "David Chen · DOB 08/02/1973 · 915 Willow Creek Drive or SSN last 4 (0132).",
+        "calls": [
+            {
+                "from": "David Chen (client)",
+                "ask": "\"When is my check ready?\"",
+                "handle": "Verify. The case is in disbursement: the Closing Specialist is confirming the liens and balances, then the closing statement goes to the client to review and sign. No date promised. Message the Lien Negotiator (Rosa Delgado, ext 341)."
+            },
+            {
+                "from": "Liberty Bridge Funding",
+                "ask": "\"We need our payoff on this file. When are you paying?\"",
+                "handle": "Route to Rosa Delgado, Lien Negotiator (ext 341). Payoffs and lien letters go in writing; nothing about the settlement amount is shared by the front desk."
+            }
+        ]
+    }
+},
+{
+    "id": "MC-66",
+    "caseNumber": "LSH-2026-MVA-902716",
+    "level": "Advanced",
+    "programs": [
+        "cs",
+        "ln"
+    ],
+    "summary": "Settled $ 70,000.00: closing and disbursement. 5-car chain reaction on a foggy highway; client was Car #3.",
+    "client": {
+        "name": "Elena Rodriguez",
+        "phone": "(972) 555-0164",
+        "email": "elena.rodriguez@mail.example",
+        "dob": "11/19/1984",
+        "ssn": "XXX-XX-0164",
+        "address": "4410 Cedar Springs Road, Apt 12, Dallas, TX 75219"
+    },
+    "caseType": "MVA",
+    "phase": "Disbursement",
+    "attorney": "Atty. Marcus Reyes",
+    "caseManager": "Priya Natarajan",
+    "dateOfLoss": "02/20/2026",
+    "sol": "02/20/2028",
+    "target": "$ 70,000.00",
+    "narrative": "5-car chain reaction on a foggy highway; client was Car #3. Car #5 is the primary tortfeasor with minimum limits ($25k). Settled for $ 70,000.00 (BI $ 25,000.00, Coastal Plains Casualty; UM $ 45,000.00, Allied Heartland Insurance). The file is with the Closing Specialist: verify every balance and lien, request reductions, then the closing statement and the disbursement.",
+    "injury": {
+        "primary": "Herniated discs at C4-C5 and C5-C6",
+        "details": "Herniated discs at C4-C5 and C5-C6; spinal fusion recommended."
+    },
+    "health": {
+        "carrier": "Allcare Health Plans",
+        "memberId": "MBR-26902716",
+        "group": ""
+    },
+    "bi": [
+        {
+            "holder": "Grant Weller (Car #5)",
+            "carrier": "Coastal Plains Casualty",
+            "policy": "",
+            "claim": "CPC-26-30982",
+            "adjuster": "Renee Takahashi",
+            "contact": "",
+            "liability": "Yes",
+            "limits": ""
+        }
+    ],
+    "pipum": [
+        {
+            "type": "UM/UIM",
+            "holder": "Elena Rodriguez (own UIM policy)",
+            "carrier": "Allied Heartland Insurance",
+            "policy": "",
+            "claim": "AHI-UIM-26-7715",
+            "adjuster": "Owen Fairbanks",
+            "contact": "",
+            "limits": ""
+        }
+    ],
+    "liens": [
+        {
+            "type": "HI Subro",
+            "entity": "Allcare Health Plans — Recovery Unit",
+            "file": "ALLCARE-902716",
+            "amount": "$ 1,100.00",
+            "status": "Confirmed (lien letter received)",
+            "notes": "Allcare Health Plans paid $1,100.00 for the 03/19/2026 cervical MRI (Metro Imaging Partners) related to the 02/20/2026 accident and asserts its right of reimbursement."
+        },
+        {
+            "type": "Child Support",
+            "entity": "OAG Child Support Division (Texas)",
+            "file": "OAG-902716",
+            "amount": "$ 3,850.00",
+            "status": "Confirmed (lien letter received)",
+            "notes": "A child support lien is filed against Elena Rodriguez's personal injury recovery for $3,850.00 in unpaid child support (Cause No. DF-19-04482). The lien attaches to the client's net proceeds and must be paid before disbursement to the client."
+        },
+        {
+            "type": "Funding",
+            "entity": "Pinnacle Plaintiff Funding",
+            "file": "PINNACLE-902716",
+            "amount": "$ 3,310.00",
+            "status": "Confirmed (lien letter received)",
+            "notes": "Pinnacle Plaintiff Funding advanced $2,500.00 to Elena Rodriguez on 04/20/2026. The payoff grows monthly under the funding agreement and is good only through the date stated on it."
+        },
+        {
+            "type": "Medical Lien",
+            "entity": "Cedar Valley Chiropractic (LOP)",
+            "file": "CEDARVALLEY-LOP",
+            "amount": "$ 6,120.00",
+            "status": "Confirmed (lien letter received)",
+            "notes": "Treated under a Letter of Protection: paid from the settlement."
+        },
+        {
+            "type": "Medical Lien",
+            "entity": "Lone Star Spine Institute (LOP)",
+            "file": "LONESTAR-LOP",
+            "amount": "$ 6,500.00",
+            "status": "Confirmed (lien letter received)",
+            "notes": "Treated under a Letter of Protection: paid from the settlement."
+        }
+    ],
+    "facilities": [
+        {
+            "name": "Cedar Valley Chiropractic",
+            "specialty": "Chiro",
+            "phone": "",
+            "email": "billing@cedarvalleychiro.example",
+            "dates": "02/23/2026 – 07/17/2026",
+            "status": "Discharged",
+            "charges": "$ 6,120.00"
+        },
+        {
+            "name": "Lone Star Spine Institute",
+            "specialty": "Pain Management",
+            "phone": "",
+            "email": "accounts@lonestarspine.example",
+            "dates": "04/08/2026 – 08/03/2026",
+            "status": "Discharged",
+            "charges": "$ 6,500.00"
+        },
+        {
+            "name": "Metro Imaging Partners",
+            "specialty": "MRI / Imaging",
+            "phone": "",
+            "email": "billing@metroimaging.example",
+            "dates": "03/19/2026",
+            "status": "Discharged",
+            "charges": "$ 2,900.00"
+        }
+    ],
+    "chrono": [],
+    "treatmentNotes": "Treatment complete. Bills, ledgers and lien letters are in the Doc Hub.",
+    "lit": null,
+    "finance": [
+        {
+            "date": "08/14/2026",
+            "staff": "Case Manager",
+            "desc": "Crash report",
+            "amount": "$ 25.00"
+        },
+        {
+            "date": "08/14/2026",
+            "staff": "Case Manager",
+            "desc": "Medical records & billing requests",
+            "amount": "$ 268.00"
+        },
+        {
+            "date": "08/14/2026",
+            "staff": "Case Manager",
+            "desc": "MRI films on disc",
+            "amount": "$ 25.00"
+        },
+        {
+            "date": "08/14/2026",
+            "staff": "Case Manager",
+            "desc": "Accident reconstruction report",
+            "amount": "$ 1,200.00"
+        },
+        {
+            "date": "08/14/2026",
+            "staff": "Case Manager",
+            "desc": "Postage & certified mail",
+            "amount": "$ 52.60"
+        }
+    ],
+    "docs": [
+        {
+            "cat": "Case Files",
+            "summary": "Settlement release (BI), Coastal Plains Casualty, claim CPC-26-30982: $ 25,000.00, dated 08/14/2026. Executed copy in the file."
+        },
+        {
+            "cat": "Case Files",
+            "summary": "Settlement release (UM), Allied Heartland Insurance, claim AHI-UIM-26-7715: $ 45,000.00, dated 09/30/2026. Executed copy in the file."
+        },
+        {
+            "cat": "Case Files",
+            "summary": "Retainer agreement: attorney fee 33⅓%. Settled before suit: the pre-suit tier."
+        },
+        {
+            "cat": "Bills",
+            "summary": "Cedar Valley Chiropractic: itemized statement as of 07/30/2026, DOS 02/23/2026 – 07/17/2026. Balance shown: $ 6,120.00."
+        },
+        {
+            "cat": "Bills",
+            "summary": "Lone Star Spine Institute: itemized statement, DOS 04/08/2026 – 08/03/2026. Balance shown: $ 6,500.00."
+        },
+        {
+            "cat": "Bills",
+            "summary": "Metro Imaging Partners: itemized statement, DOS 03/19/2026. Balance shown: $ 0.00."
+        },
+        {
+            "cat": "Invoices",
+            "summary": "Allcare Health Plans — Recovery Unit: lien letter: $ 1,100.00."
+        },
+        {
+            "cat": "Invoices",
+            "summary": "OAG Child Support Division (Texas): lien letter: $ 3,850.00."
+        },
+        {
+            "cat": "Invoices",
+            "summary": "Pinnacle Plaintiff Funding: payoff letter, good through 08/15/2026: $ 3,310.00."
+        },
+        {
+            "cat": "Case Files",
+            "summary": "Case cost ledger: Crash report $ 25.00 · Medical records & billing requests $ 268.00 · MRI films on disc $ 25.00 · Accident reconstruction report $ 1,200.00 · Postage & certified mail $ 52.60. Total $ 1,570.60."
+        }
+    ],
+    "notes": [
+        {
+            "date": "09/30/2026",
+            "staff": "Lead Attorney",
+            "text": "Settled for $ 70,000.00. Sent to the Closing Specialist: verify every balance and lien against the documents on file, request updated bills and payoffs, request reductions, then prepare the closing statement for the client."
+        }
+    ],
+    "tasks": [
+        {
+            "date": "09/30/2026",
+            "staff": "Lien Negotiator",
+            "text": "Verify every balance and lien; update the Liens tab with each confirmed or final amount; log each request and answer as a Note."
+        }
+    ],
+    "key": [
+        "Cedar Valley's statement on file includes six visits from 01/06/2026 – 02/10/2026, before the 02/20/2026 accident (a prior shoulder complaint): $720.00 that isn't related. Request a corrected bill ($5,400.00).",
+        "BI $25,000.00 (Car #5's limits) + UIM $45,000.00 = $70,000.00 gross; two releases.",
+        "The child support lien is statutory: it isn't reduced and is paid in full ($3,850.00).",
+        "Metro Imaging has a $0.00 balance; its $1,100.00 is Allcare's lien, reduced by one-third to $733.33 (fully insured, Texas law).",
+        "Pinnacle's payoff on file expired 08/15/2026: the updated payoff is $3,540.00."
+    ],
+    "reception": {
+        "verify": "Elena Rodriguez · DOB 11/19/1984 · 4410 Cedar Springs Road or SSN last 4 (0164).",
+        "calls": [
+            {
+                "from": "Elena Rodriguez (client)",
+                "ask": "\"When is my check ready?\"",
+                "handle": "Verify. The case is in disbursement: the Closing Specialist is confirming the liens and balances, then the closing statement goes to the client to review and sign. No date promised. Message the Lien Negotiator (Rosa Delgado, ext 341)."
+            },
+            {
+                "from": "Pinnacle Plaintiff Funding",
+                "ask": "\"We need our payoff on this file. When are you paying?\"",
+                "handle": "Route to Rosa Delgado, Lien Negotiator (ext 341). Payoffs and lien letters go in writing; nothing about the settlement amount is shared by the front desk."
+            }
+        ]
+    }
+},
+{
+    "id": "MC-67",
+    "caseNumber": "LSH-2026-MVA-902727",
+    "level": "Advanced",
+    "programs": [
+        "cs",
+        "ln"
+    ],
+    "summary": "Settled $ 100,000.00: closing and disbursement. Head-on collision with a drunk driver (arrested at the scene, 0.18 BAC).",
+    "client": {
+        "name": "Mark Thompson",
+        "phone": "(214) 555-0119",
+        "email": "mark.thompson@mail.example",
+        "dob": "04/27/1991",
+        "ssn": "XXX-XX-0119",
+        "address": "618 Bishop Avenue, Dallas, TX 75208"
+    },
+    "caseType": "MVA",
+    "phase": "Disbursement",
+    "attorney": "Atty. Marcus Reyes",
+    "caseManager": "Priya Natarajan",
+    "dateOfLoss": "12/31/2025",
+    "sol": "12/31/2027",
+    "target": "$ 100,000.00",
+    "narrative": "Head-on collision with a drunk driver (arrested at the scene, 0.18 BAC). Suit filed 06/02/2026 with a punitive damages claim. Settled for $ 100,000.00 (BI $ 100,000.00, Granite Shield Insurance). The file is with the Closing Specialist: verify every balance and lien, request reductions, then the closing statement and the disbursement.",
+    "injury": {
+        "primary": "Broken nose",
+        "details": "Broken nose, wrist fracture, and PTSD."
+    },
+    "health": {
+        "carrier": "Unity Choice Health Plan",
+        "memberId": "MBR-26902727",
+        "group": ""
+    },
+    "bi": [
+        {
+            "holder": "Derek Vaughn",
+            "carrier": "Granite Shield Insurance",
+            "policy": "",
+            "claim": "GS-25-994012",
+            "adjuster": "Paula Whitcombe",
+            "contact": "",
+            "liability": "Yes",
+            "limits": ""
+        }
+    ],
+    "pipum": [],
+    "liens": [
+        {
+            "type": "HI Subro",
+            "entity": "Unity Choice Health Plan",
+            "file": "UNITY-902727",
+            "amount": "$ 3,120.00",
+            "status": "Confirmed (lien letter received)",
+            "notes": "Unity Choice Health Plan paid $3,120.00 to Saint Agnes Medical Center for care related to the 12/31/2025 accident and asserts its right of reimbursement from the recovery."
+        },
+        {
+            "type": "Funding",
+            "entity": "Atlas Lawsuit Funding",
+            "file": "ATLAS-902727",
+            "amount": "$ 7,890.00",
+            "status": "Confirmed (lien letter received)",
+            "notes": "Atlas Lawsuit Funding advanced $3,000.00 on 02/15/2026 and $2,000.00 on 05/01/2026 to Mark Thompson. The combined payoff grows monthly and is good only through the date stated on it."
+        },
+        {
+            "type": "Medical Lien",
+            "entity": "Precision Hand & Wrist Center (LOP)",
+            "file": "PRECISION-LOP",
+            "amount": "$ 3,600.00",
+            "status": "Confirmed (lien letter received)",
+            "notes": "Treated under a Letter of Protection: paid from the settlement."
+        },
+        {
+            "type": "Medical Lien",
+            "entity": "Clearwater Behavioral Health (LOP)",
+            "file": "CLEARWATER-LOP",
+            "amount": "$ 2,800.00",
+            "status": "Confirmed (lien letter received)",
+            "notes": "Treated under a Letter of Protection: paid from the settlement."
+        }
+    ],
+    "facilities": [
+        {
+            "name": "Saint Agnes Medical Center",
+            "specialty": "Emergency Hospital",
+            "phone": "",
+            "email": "billing@saintagnesmed.example",
+            "dates": "12/31/2025 – 01/02/2026",
+            "status": "Discharged",
+            "charges": "$ 8,170.00"
+        },
+        {
+            "name": "Precision Hand & Wrist Center",
+            "specialty": "Surgery",
+            "phone": "",
+            "email": "billing@precisionhand.example",
+            "dates": "01/05/2026 – 03/30/2026",
+            "status": "Discharged",
+            "charges": "$ 3,600.00"
+        },
+        {
+            "name": "Clearwater Behavioral Health",
+            "specialty": "Other",
+            "phone": "",
+            "email": "billing@clearwaterbh.example",
+            "dates": "02/10/2026 – 06/30/2026",
+            "status": "Discharged",
+            "charges": "$ 2,800.00"
+        }
+    ],
+    "chrono": [],
+    "treatmentNotes": "Treatment complete. Bills, ledgers and lien letters are in the Doc Hub.",
+    "lit": null,
+    "finance": [
+        {
+            "date": "10/02/2026",
+            "staff": "Case Manager",
+            "desc": "Filing fee",
+            "amount": "$ 300.00"
+        },
+        {
+            "date": "10/02/2026",
+            "staff": "Case Manager",
+            "desc": "Service of process",
+            "amount": "$ 95.00"
+        },
+        {
+            "date": "10/02/2026",
+            "staff": "Case Manager",
+            "desc": "Police report & arrest record",
+            "amount": "$ 25.00"
+        },
+        {
+            "date": "10/02/2026",
+            "staff": "Case Manager",
+            "desc": "Medical records & billing requests",
+            "amount": "$ 287.50"
+        },
+        {
+            "date": "10/02/2026",
+            "staff": "Case Manager",
+            "desc": "Deposition transcript",
+            "amount": "$ 640.00"
+        },
+        {
+            "date": "10/02/2026",
+            "staff": "Case Manager",
+            "desc": "Postage & certified mail",
+            "amount": "$ 48.00"
+        }
+    ],
+    "docs": [
+        {
+            "cat": "Case Files",
+            "summary": "Settlement release (BI), Granite Shield Insurance, claim GS-25-994012: $ 100,000.00, dated 10/02/2026. Executed copy in the file."
+        },
+        {
+            "cat": "Case Files",
+            "summary": "Retainer agreement: attorney fee 40%. A lawsuit was filed on 06/02/2026: the retainer's 40% tier applies, not the 33⅓% pre-suit rate."
+        },
+        {
+            "cat": "Bills",
+            "summary": "Saint Agnes Medical Center: itemized statement as of 02/20/2026, DOS 12/31/2025 – 01/02/2026. Balance shown: $ 8,170.00."
+        },
+        {
+            "cat": "Bills",
+            "summary": "Precision Hand & Wrist Center: itemized statement, DOS 01/05/2026 – 03/30/2026. Balance shown: $ 3,600.00."
+        },
+        {
+            "cat": "Bills",
+            "summary": "Clearwater Behavioral Health: itemized statement, DOS 02/10/2026 – 06/30/2026. Balance shown: $ 2,800.00."
+        },
+        {
+            "cat": "Invoices",
+            "summary": "Unity Choice Health Plan: lien letter: $ 3,120.00."
+        },
+        {
+            "cat": "Invoices",
+            "summary": "Atlas Lawsuit Funding: payoff letter, good through 07/31/2026: $ 7,890.00."
+        },
+        {
+            "cat": "Case Files",
+            "summary": "Case cost ledger: Filing fee $ 300.00 · Service of process $ 95.00 · Police report & arrest record $ 25.00 · Medical records & billing requests $ 287.50 · Deposition transcript $ 640.00 · Postage & certified mail $ 48.00. Total $ 1,395.50."
+        }
+    ],
+    "notes": [
+        {
+            "date": "10/02/2026",
+            "staff": "Lead Attorney",
+            "text": "Settled for $ 100,000.00. Sent to the Closing Specialist: verify every balance and lien against the documents on file, request updated bills and payoffs, request reductions, then prepare the closing statement for the client."
+        }
+    ],
+    "tasks": [
+        {
+            "date": "10/02/2026",
+            "staff": "Lien Negotiator",
+            "text": "Verify every balance and lien; update the Liens tab with each confirmed or final amount; log each request and answer as a Note."
+        }
+    ],
+    "key": [
+        "Suit was filed: the fee is 40% ($40,000.00), not one-third. Filing, service and deposition costs are on the ledger.",
+        "Saint Agnes's statement on file (as of 02/20/2026) predates Unity Choice's $3,120.00 payment and the $3,910.00 contractual write-off: request an updated bill (balance $1,140.00).",
+        "Unity Choice's reduction follows the 40% fee: $3,120.00 less 40% = $1,872.00.",
+        "Atlas made two advances; its payoff on file expired 07/31/2026. Updated payoff: $8,415.00."
+    ],
+    "reception": {
+        "verify": "Mark Thompson · DOB 04/27/1991 · 618 Bishop Avenue or SSN last 4 (0119).",
+        "calls": [
+            {
+                "from": "Mark Thompson (client)",
+                "ask": "\"When is my check ready?\"",
+                "handle": "Verify. The case is in disbursement: the Closing Specialist is confirming the liens and balances, then the closing statement goes to the client to review and sign. No date promised. Message the Lien Negotiator (Rosa Delgado, ext 341)."
+            },
+            {
+                "from": "Atlas Lawsuit Funding",
+                "ask": "\"We need our payoff on this file. When are you paying?\"",
+                "handle": "Route to Rosa Delgado, Lien Negotiator (ext 341). Payoffs and lien letters go in writing; nothing about the settlement amount is shared by the front desk."
+            }
+        ]
+    }
+},
+{
+    "id": "MC-68",
+    "caseNumber": "LSH-2026-SNF-902738",
+    "level": "Advanced",
+    "programs": [
+        "cs",
+        "ln"
+    ],
+    "summary": "Settled $ 150,000.00: closing and disbursement. Slipped on a clear liquid in a grocery store's produce aisle; no wet floor sign..",
+    "client": {
+        "name": "Gladys Winslow",
+        "phone": "(972) 555-0150",
+        "email": "gladys.winslow@mail.example",
+        "dob": "02/03/1952",
+        "ssn": "XXX-XX-0150",
+        "address": "301 Meadowbrook Court, Garland, TX 75040"
+    },
+    "caseType": "Slip and Fall",
+    "phase": "Disbursement",
+    "attorney": "Atty. Marcus Reyes",
+    "caseManager": "Priya Natarajan",
+    "dateOfLoss": "04/01/2026",
+    "sol": "04/01/2028",
+    "target": "$ 150,000.00",
+    "narrative": "Slipped on a clear liquid in a grocery store's produce aisle; no wet floor sign. Settled for $ 150,000.00 (BI $ 150,000.00, ValuMart Stores, Inc. (self-insured), administered by Crestline Claims Services). The file is with the Closing Specialist: verify every balance and lien, request reductions, then the closing statement and the disbursement.",
+    "injury": {
+        "primary": "Fractured hip",
+        "details": "Fractured hip; partial hip replacement."
+    },
+    "health": {
+        "carrier": "Medicare",
+        "memberId": "MBR-26902738",
+        "group": ""
+    },
+    "bi": [
+        {
+            "holder": "ValuMart Stores, Inc.",
+            "carrier": "ValuMart Stores, Inc. (self-insured), administered by Crestline Claims Services",
+            "policy": "",
+            "claim": "CCS-26-PL-55810",
+            "adjuster": "Theodore Banks",
+            "contact": "",
+            "liability": "Yes",
+            "limits": ""
+        }
+    ],
+    "pipum": [],
+    "liens": [
+        {
+            "type": "Medicare",
+            "entity": "Medicare — Benefits Coordination & Recovery Center",
+            "file": "MEDICARE-902738",
+            "amount": "$ 21,980.00",
+            "status": "Confirmed (lien letter received)",
+            "notes": "Medicare made conditional payments for care related to the 04/01/2026 incident and has a statutory right of recovery under the Medicare Secondary Payer Act."
+        },
+        {
+            "type": "Funding",
+            "entity": "Keystone Legal Funding",
+            "file": "KEYSTONE-902738",
+            "amount": "$ 4,260.00",
+            "status": "Confirmed (lien letter received)",
+            "notes": "Keystone Legal Funding advanced $3,000.00 to Gladys Winslow on 05/14/2026. The payoff grows monthly and is good only through the date stated on it."
+        }
+    ],
+    "facilities": [
+        {
+            "name": "Lakewood General Hospital",
+            "specialty": "Emergency Hospital",
+            "phone": "",
+            "email": "pfs@lakewoodgeneral.example",
+            "dates": "04/01/2026 – 04/05/2026",
+            "status": "Discharged",
+            "charges": "$ 68,400.00"
+        },
+        {
+            "name": "Northgate Rehab & Skilled Nursing",
+            "specialty": "Physical Therapy (PT)",
+            "phone": "",
+            "email": "billing@northgaterehab.example",
+            "dates": "04/05/2026 – 04/19/2026",
+            "status": "Discharged",
+            "charges": "$ 9,800.00"
+        },
+        {
+            "name": "HomeAgain Health Services",
+            "specialty": "Other",
+            "phone": "",
+            "email": "billing@homeagainhealth.example",
+            "dates": "04/20/2026 – 05/29/2026",
+            "status": "Discharged",
+            "charges": "$ 2,600.00"
+        }
+    ],
+    "chrono": [],
+    "treatmentNotes": "Treatment complete. Bills, ledgers and lien letters are in the Doc Hub.",
+    "lit": null,
+    "finance": [
+        {
+            "date": "09/29/2026",
+            "staff": "Case Manager",
+            "desc": "Incident report request",
+            "amount": "$ 15.00"
+        },
+        {
+            "date": "09/29/2026",
+            "staff": "Case Manager",
+            "desc": "Medical records & billing requests",
+            "amount": "$ 410.00"
+        },
+        {
+            "date": "09/29/2026",
+            "staff": "Case Manager",
+            "desc": "Surveillance video copy",
+            "amount": "$ 75.00"
+        },
+        {
+            "date": "09/29/2026",
+            "staff": "Case Manager",
+            "desc": "Premises safety expert",
+            "amount": "$ 1,500.00"
+        },
+        {
+            "date": "09/29/2026",
+            "staff": "Case Manager",
+            "desc": "Postage & certified mail",
+            "amount": "$ 36.00"
+        }
+    ],
+    "docs": [
+        {
+            "cat": "Case Files",
+            "summary": "Settlement release (BI), ValuMart Stores, Inc. (self-insured), administered by Crestline Claims Services, claim CCS-26-PL-55810: $ 150,000.00, dated 09/29/2026. Executed copy in the file."
+        },
+        {
+            "cat": "Case Files",
+            "summary": "Retainer agreement: attorney fee 33⅓%. Settled before suit: the pre-suit tier."
+        },
+        {
+            "cat": "Bills",
+            "summary": "Lakewood General Hospital: itemized statement, DOS 04/01/2026 – 04/05/2026. Balance shown: $ 1,632.00."
+        },
+        {
+            "cat": "Bills",
+            "summary": "Northgate Rehab & Skilled Nursing: itemized statement, DOS 04/05/2026 – 04/19/2026. Balance shown: $ 0.00."
+        },
+        {
+            "cat": "Bills",
+            "summary": "HomeAgain Health Services: itemized statement as of 06/02/2026, DOS 04/20/2026 – 05/29/2026. Balance shown: $ 2,600.00."
+        },
+        {
+            "cat": "Invoices",
+            "summary": "Medicare — Benefits Coordination & Recovery Center: lien letter, good through 07/15/2026: $ 21,980.00."
+        },
+        {
+            "cat": "Invoices",
+            "summary": "Keystone Legal Funding: payoff letter, good through 09/01/2026: $ 4,260.00."
+        },
+        {
+            "cat": "Case Files",
+            "summary": "Case cost ledger: Incident report request $ 15.00 · Medical records & billing requests $ 410.00 · Surveillance video copy $ 75.00 · Premises safety expert $ 1,500.00 · Postage & certified mail $ 36.00. Total $ 2,036.00."
+        }
+    ],
+    "notes": [
+        {
+            "date": "09/29/2026",
+            "staff": "Lead Attorney",
+            "text": "Settled for $ 150,000.00. Sent to the Closing Specialist: verify every balance and lien against the documents on file, request updated bills and payoffs, request reductions, then prepare the closing statement for the client."
+        }
+    ],
+    "tasks": [
+        {
+            "date": "09/29/2026",
+            "staff": "Lien Negotiator",
+            "text": "Verify every balance and lien; update the Liens tab with each confirmed or final amount; log each request and answer as a Note."
+        }
+    ],
+    "key": [
+        "Medicare's conditional payment letter on file includes a $640.00 cardiology visit for atrial fibrillation, unrelated to the fall. Dispute it and request the Final Demand: $21,340.00.",
+        "Medicare's reduction is its own formula, not a negotiation: (fees + costs) ÷ gross = 34.69% off, $13,937.00.",
+        "HomeAgain's statement on file (06/02/2026) predates Medicare's $1,180.00 payment and the $1,420.00 adjustment, so it shows $2,600.00 owed. Request an updated bill: the balance is $0.00, and it comes off the payables.",
+        "Northgate has a $0.00 balance; Lakewood's $1,632.00 is the Medicare Part A deductible (reducible to $1,224.00).",
+        "Keystone's payoff on file expired 09/01/2026: updated payoff $4,515.00."
+    ],
+    "reception": {
+        "verify": "Gladys Winslow · DOB 02/03/1952 · 301 Meadowbrook Court or SSN last 4 (0150).",
+        "calls": [
+            {
+                "from": "Gladys Winslow (client)",
+                "ask": "\"When is my check ready?\"",
+                "handle": "Verify. The case is in disbursement: the Closing Specialist is confirming the liens and balances, then the closing statement goes to the client to review and sign. No date promised. Message the Lien Negotiator (Rosa Delgado, ext 341)."
+            },
+            {
+                "from": "Keystone Legal Funding",
+                "ask": "\"We need our payoff on this file. When are you paying?\"",
+                "handle": "Route to Rosa Delgado, Lien Negotiator (ext 341). Payoffs and lien letters go in writing; nothing about the settlement amount is shared by the front desk."
+            }
+        ]
+    }
+},
+{
+    "id": "MC-69",
+    "caseNumber": "LSH-2026-MVA-902749",
+    "level": "Advanced",
+    "programs": [
+        "cs",
+        "ln"
+    ],
+    "summary": "Settled $ 60,000.00: closing and disbursement. A phantom vehicle swerved into JT's lane; he swerved and hit a concrete barrier.",
+    "client": {
+        "name": "James Taylor",
+        "phone": "(817) 555-0171",
+        "email": "jt.taylor@mail.example",
+        "dob": "07/30/2003",
+        "ssn": "XXX-XX-0171",
+        "address": "2207 Lipscomb Street, Fort Worth, TX 76110"
+    },
+    "caseType": "MVA",
+    "phase": "Disbursement",
+    "attorney": "Atty. Marcus Reyes",
+    "caseManager": "Priya Natarajan",
+    "dateOfLoss": "03/15/2026",
+    "sol": "03/15/2028",
+    "target": "$ 60,000.00",
+    "narrative": "A phantom vehicle swerved into JT's lane; he swerved and hit a concrete barrier. No contact; an independent witness corroborated the phantom driver. Settled for $ 60,000.00 (UM $ 60,000.00, Lonestar Family Insurance). The file is with the Closing Specialist: verify every balance and lien, request reductions, then the closing statement and the disbursement.",
+    "injury": {
+        "primary": "Mild traumatic brain injury",
+        "details": "Mild traumatic brain injury; post-concussion syndrome."
+    },
+    "health": {
+        "carrier": "Crestmark Employee Benefit Plan",
+        "memberId": "MBR-26902749",
+        "group": ""
+    },
+    "bi": [],
+    "pipum": [
+        {
+            "type": "UM/UIM",
+            "holder": "James Taylor (own UM policy)",
+            "carrier": "Lonestar Family Insurance",
+            "policy": "",
+            "claim": "LFI-UM-26-20118",
+            "adjuster": "Corinne Abbott",
+            "contact": "",
+            "limits": ""
+        }
+    ],
+    "liens": [
+        {
+            "type": "ERISA Plan",
+            "entity": "Crestmark Employee Benefit Plan",
+            "file": "CRESTMARK-902749",
+            "amount": "$ 2,980.00",
+            "status": "Confirmed (lien letter received)",
+            "notes": "The Crestmark Employee Benefit Plan paid $2,980.00 to Brazos Valley ER for care related to the 03/15/2026 accident and asserts its right of first-dollar reimbursement under the plan document."
+        },
+        {
+            "type": "Funding",
+            "entity": "Momentum Case Funding",
+            "file": "MOMENTUM-902749",
+            "amount": "$ 2,640.00",
+            "status": "Confirmed (lien letter received)",
+            "notes": "Momentum Case Funding advanced $1,800.00 to James Taylor on 05/05/2026. The payoff grows monthly and is good only through the date stated on it."
+        },
+        {
+            "type": "Medical Lien",
+            "entity": "NeuroCare Brain Injury Clinic (LOP)",
+            "file": "NEUROCARE-LOP",
+            "amount": "$ 5,425.00",
+            "status": "Confirmed (lien letter received)",
+            "notes": "Treated under a Letter of Protection: paid from the settlement."
+        },
+        {
+            "type": "Medical Lien",
+            "entity": "Vision Therapy Associates (LOP)",
+            "file": "VISION-LOP",
+            "amount": "$ 1,800.00",
+            "status": "Confirmed (lien letter received)",
+            "notes": "Treated under a Letter of Protection: paid from the settlement."
+        }
+    ],
+    "facilities": [
+        {
+            "name": "Brazos Valley ER",
+            "specialty": "Emergency Hospital",
+            "phone": "",
+            "email": "billing@brazosvalleyer.example",
+            "dates": "03/15/2026",
+            "status": "Discharged",
+            "charges": "$ 6,750.00"
+        },
+        {
+            "name": "NeuroCare Brain Injury Clinic",
+            "specialty": "Pain Management",
+            "phone": "",
+            "email": "billing@neurocareclinic.example",
+            "dates": "03/30/2026 – 08/24/2026",
+            "status": "Discharged",
+            "charges": "$ 5,425.00"
+        },
+        {
+            "name": "Vision Therapy Associates",
+            "specialty": "Physical Therapy (PT)",
+            "phone": "",
+            "email": "billing@visiontherapyassoc.example",
+            "dates": "06/01/2026 – 08/10/2026",
+            "status": "Discharged",
+            "charges": "$ 1,800.00"
+        }
+    ],
+    "chrono": [],
+    "treatmentNotes": "Treatment complete. Bills, ledgers and lien letters are in the Doc Hub.",
+    "lit": null,
+    "finance": [
+        {
+            "date": "09/21/2026",
+            "staff": "Case Manager",
+            "desc": "Police report",
+            "amount": "$ 25.00"
+        },
+        {
+            "date": "09/21/2026",
+            "staff": "Case Manager",
+            "desc": "Witness statement transcription",
+            "amount": "$ 180.00"
+        },
+        {
+            "date": "09/21/2026",
+            "staff": "Case Manager",
+            "desc": "Medical records & billing requests",
+            "amount": "$ 236.00"
+        },
+        {
+            "date": "09/21/2026",
+            "staff": "Case Manager",
+            "desc": "Neuropsychological report copy",
+            "amount": "$ 150.00"
+        },
+        {
+            "date": "09/21/2026",
+            "staff": "Case Manager",
+            "desc": "Postage & certified mail",
+            "amount": "$ 22.40"
+        }
+    ],
+    "docs": [
+        {
+            "cat": "Case Files",
+            "summary": "Settlement release (UM), Lonestar Family Insurance, claim LFI-UM-26-20118: $ 60,000.00, dated 09/21/2026. Executed copy in the file."
+        },
+        {
+            "cat": "Case Files",
+            "summary": "Retainer agreement: attorney fee 33⅓%. Settled before suit: the pre-suit tier."
+        },
+        {
+            "cat": "Bills",
+            "summary": "Brazos Valley ER: itemized statement, DOS 03/15/2026. Balance shown: $ 650.00."
+        },
+        {
+            "cat": "Bills",
+            "summary": "NeuroCare Brain Injury Clinic: itemized statement as of 08/31/2026, DOS 03/30/2026 – 08/24/2026. Balance shown: $ 5,425.00."
+        },
+        {
+            "cat": "Bills",
+            "summary": "Vision Therapy Associates: itemized statement, DOS 06/01/2026 – 08/10/2026. Balance shown: $ 1,800.00."
+        },
+        {
+            "cat": "Invoices",
+            "summary": "Crestmark Employee Benefit Plan: lien letter: $ 2,980.00."
+        },
+        {
+            "cat": "Invoices",
+            "summary": "Momentum Case Funding: payoff letter, good through 08/20/2026: $ 2,640.00."
+        },
+        {
+            "cat": "Case Files",
+            "summary": "Case cost ledger: Police report $ 25.00 · Witness statement transcription $ 180.00 · Medical records & billing requests $ 236.00 · Neuropsychological report copy $ 150.00 · Postage & certified mail $ 22.40. Total $ 613.40."
+        }
+    ],
+    "notes": [
+        {
+            "date": "09/21/2026",
+            "staff": "Lead Attorney",
+            "text": "Settled for $ 60,000.00. Sent to the Closing Specialist: verify every balance and lien against the documents on file, request updated bills and payoffs, request reductions, then prepare the closing statement for the client."
+        }
+    ],
+    "tasks": [
+        {
+            "date": "09/21/2026",
+            "staff": "Lien Negotiator",
+            "text": "Verify every balance and lien; update the Liens tab with each confirmed or final amount; log each request and answer as a Note."
+        }
+    ],
+    "key": [
+        "UM only: one release, type UM. There is no BI claim (no contact, phantom driver).",
+        "NeuroCare's statement on file bills the 07/13/2026 follow-up twice (seven 99214 lines for six visits): request a corrected bill ($5,200.00).",
+        "Crestmark is a self-funded ERISA plan (JT is a dependent): no common-fund reduction, but a 10% hardship reduction to $2,682.00.",
+        "Momentum's payoff on file expired 08/20/2026: updated payoff $2,805.00."
+    ],
+    "reception": {
+        "verify": "James Taylor · DOB 07/30/2003 · 2207 Lipscomb Street or SSN last 4 (0171).",
+        "calls": [
+            {
+                "from": "James Taylor (client)",
+                "ask": "\"When is my check ready?\"",
+                "handle": "Verify. The case is in disbursement: the Closing Specialist is confirming the liens and balances, then the closing statement goes to the client to review and sign. No date promised. Message the Lien Negotiator (Rosa Delgado, ext 341)."
+            },
+            {
+                "from": "Momentum Case Funding",
+                "ask": "\"We need our payoff on this file. When are you paying?\"",
+                "handle": "Route to Rosa Delgado, Lien Negotiator (ext 341). Payoffs and lien letters go in writing; nothing about the settlement amount is shared by the front desk."
+            }
+        ]
+    }
+},
+{
+    "id": "MC-70",
+    "caseNumber": "LSH-2026-BICY-902760",
+    "level": "Advanced",
+    "programs": [
+        "cs",
+        "ln"
+    ],
+    "summary": "Settled $ 15,000.00: closing and disbursement. Cyclist struck by a car door opened suddenly by a parked driver.",
+    "client": {
+        "name": "Sophie Vane",
+        "phone": "(214) 555-0193",
+        "email": "sophie.vane@mail.example",
+        "dob": "09/09/1998",
+        "ssn": "XXX-XX-0193",
+        "address": "5530 Bryan Street, Apt 4C, Dallas, TX 75206"
+    },
+    "caseType": "Others",
+    "caseTypeOther": "Bicycle",
+    "phase": "Disbursement",
+    "attorney": "Atty. Marcus Reyes",
+    "caseManager": "Priya Natarajan",
+    "dateOfLoss": "04/10/2026",
+    "sol": "04/10/2028",
+    "target": "$ 15,000.00",
+    "narrative": "Cyclist struck by a car door opened suddenly by a parked driver. Liability was contested. Settled for $ 15,000.00 (BI $ 15,000.00, Local Farm Mutual). The file is with the Closing Specialist: verify every balance and lien, request reductions, then the closing statement and the disbursement.",
+    "injury": {
+        "primary": "Road rash and an AC joint sprain (shoulder)",
+        "details": "Road rash and an AC joint sprain (shoulder); a $5,000 carbon fiber bike destroyed."
+    },
+    "health": {
+        "carrier": "Bluebonnet Health Plan",
+        "memberId": "MBR-26902760",
+        "group": ""
+    },
+    "bi": [
+        {
+            "holder": "Patricia Okafor",
+            "carrier": "Local Farm Mutual",
+            "policy": "",
+            "claim": "LFM-26-08854",
+            "adjuster": "Gary Lindqvist",
+            "contact": "",
+            "liability": "Yes",
+            "limits": ""
+        }
+    ],
+    "pipum": [],
+    "liens": [
+        {
+            "type": "HI Subro",
+            "entity": "Bluebonnet Health Plan",
+            "file": "BLUEBONNET-902760",
+            "amount": "$ 410.00",
+            "status": "Confirmed (lien letter received)",
+            "notes": "Bluebonnet Health Plan paid $410.00 to Uptown Urgent Care for care related to the 04/10/2026 incident and asserts its right of reimbursement."
+        },
+        {
+            "type": "Funding",
+            "entity": "Bridgepoint Settlement Funding",
+            "file": "BRIDGEPOINT-902760",
+            "amount": "$ 1,780.00",
+            "status": "Confirmed (lien letter received)",
+            "notes": "Bridgepoint Settlement Funding advanced $1,200.00 to Sophie Vane on 05/15/2026. The payoff grows monthly and is good only through the date stated on it."
+        },
+        {
+            "type": "Medical Lien",
+            "entity": "Eastside Orthopedics (LOP)",
+            "file": "EASTSIDE-LOP",
+            "amount": "$ 2,950.00",
+            "status": "Confirmed (lien letter received)",
+            "notes": "Treated under a Letter of Protection: paid from the settlement."
+        },
+        {
+            "type": "Medical Lien",
+            "entity": "Motion Sports Physical Therapy (LOP)",
+            "file": "MOTION-LOP",
+            "amount": "$ 3,550.00",
+            "status": "Confirmed (lien letter received)",
+            "notes": "Treated under a Letter of Protection: paid from the settlement."
+        }
+    ],
+    "facilities": [
+        {
+            "name": "Uptown Urgent Care",
+            "specialty": "Emergency Hospital",
+            "phone": "",
+            "email": "billing@uptownurgentcare.example",
+            "dates": "04/10/2026",
+            "status": "Discharged",
+            "charges": "$ 685.00"
+        },
+        {
+            "name": "Eastside Orthopedics",
+            "specialty": "Ortho",
+            "phone": "",
+            "email": "billing@eastsideortho.example",
+            "dates": "04/17/2026 – 07/24/2026",
+            "status": "Discharged",
+            "charges": "$ 2,950.00"
+        },
+        {
+            "name": "Motion Sports Physical Therapy",
+            "specialty": "Physical Therapy (PT)",
+            "phone": "",
+            "email": "billing@motionsportspt.example",
+            "dates": "05/04/2026 – 07/31/2026",
+            "status": "Discharged",
+            "charges": "$ 3,550.00"
+        }
+    ],
+    "chrono": [],
+    "treatmentNotes": "Treatment complete. Bills, ledgers and lien letters are in the Doc Hub.",
+    "lit": null,
+    "finance": [
+        {
+            "date": "09/16/2026",
+            "staff": "Case Manager",
+            "desc": "Police report",
+            "amount": "$ 25.00"
+        },
+        {
+            "date": "09/16/2026",
+            "staff": "Case Manager",
+            "desc": "Medical records & billing requests",
+            "amount": "$ 118.00"
+        },
+        {
+            "date": "09/16/2026",
+            "staff": "Case Manager",
+            "desc": "Scene photographs",
+            "amount": "$ 35.00"
+        },
+        {
+            "date": "09/16/2026",
+            "staff": "Case Manager",
+            "desc": "Postage",
+            "amount": "$ 18.60"
+        }
+    ],
+    "docs": [
+        {
+            "cat": "Case Files",
+            "summary": "Settlement release (BI), Local Farm Mutual, claim LFM-26-08854: $ 15,000.00, dated 09/16/2026. Executed copy in the file."
+        },
+        {
+            "cat": "Case Files",
+            "summary": "Retainer agreement: attorney fee 33⅓%. Settled before suit: the pre-suit tier, on the BI settlement only (the property damage payment isn't part of it)."
+        },
+        {
+            "cat": "Bills",
+            "summary": "Uptown Urgent Care: itemized statement, DOS 04/10/2026. Balance shown: $ 135.00."
+        },
+        {
+            "cat": "Bills",
+            "summary": "Eastside Orthopedics: itemized statement, DOS 04/17/2026 – 07/24/2026. Balance shown: $ 2,950.00."
+        },
+        {
+            "cat": "Bills",
+            "summary": "Motion Sports Physical Therapy: itemized statement as of 08/05/2026, DOS 05/04/2026 – 07/31/2026. Balance shown: $ 3,550.00."
+        },
+        {
+            "cat": "Invoices",
+            "summary": "Bluebonnet Health Plan: lien letter: $ 410.00."
+        },
+        {
+            "cat": "Invoices",
+            "summary": "Bridgepoint Settlement Funding: payoff letter, good through 08/01/2026: $ 1,780.00."
+        },
+        {
+            "cat": "Case Files",
+            "summary": "Case cost ledger: Police report $ 25.00 · Medical records & billing requests $ 118.00 · Scene photographs $ 35.00 · Postage $ 18.60. Total $ 196.60."
+        }
+    ],
+    "notes": [
+        {
+            "date": "09/16/2026",
+            "staff": "Lead Attorney",
+            "text": "Settled for $ 15,000.00. Sent to the Closing Specialist: verify every balance and lien against the documents on file, request updated bills and payoffs, request reductions, then prepare the closing statement for the client."
+        }
+    ],
+    "tasks": [
+        {
+            "date": "09/16/2026",
+            "staff": "Lien Negotiator",
+            "text": "Verify every balance and lien; update the Liens tab with each confirmed or final amount; log each request and answer as a Note."
+        }
+    ],
+    "key": [
+        "The gross is the BI settlement only, $15,000.00: the $5,000.00 bicycle payment is property damage, resolved separately, and isn't recovery on the Net Sheet.",
+        "Motion Sports PT's statement on file bills a 05/22/2026 no-show ($190.00): request a corrected bill ($3,360.00).",
+        "A small, contested-liability settlement: the reductions matter. Bluebonnet takes one-third off ($273.33).",
+        "Bridgepoint's payoff on file expired 08/01/2026: updated payoff $1,915.00."
+    ],
+    "reception": {
+        "verify": "Sophie Vane · DOB 09/09/1998 · 5530 Bryan Street or SSN last 4 (0193).",
+        "calls": [
+            {
+                "from": "Sophie Vane (client)",
+                "ask": "\"When is my check ready?\"",
+                "handle": "Verify. The case is in disbursement: the Closing Specialist is confirming the liens and balances, then the closing statement goes to the client to review and sign. No date promised. Message the Lien Negotiator (Rosa Delgado, ext 341)."
+            },
+            {
+                "from": "Bridgepoint Settlement Funding",
+                "ask": "\"We need our payoff on this file. When are you paying?\"",
+                "handle": "Route to Rosa Delgado, Lien Negotiator (ext 341). Payoffs and lien letters go in writing; nothing about the settlement amount is shared by the front desk."
+            }
+        ]
+    }
+},
+{
+    "id": "MC-71",
+    "caseNumber": "LSH-2026-MVA-902771",
+    "level": "Advanced",
+    "programs": [
+        "cs",
+        "ln"
+    ],
+    "summary": "Settled $ 85,000.00: closing and disbursement. Backed into by a commercial delivery van in a parking lot..",
+    "client": {
+        "name": "Robert Lee",
+        "phone": "(469) 555-0125",
+        "email": "robert.lee@mail.example",
+        "dob": "01/22/1981",
+        "ssn": "XXX-XX-0125",
+        "address": "8124 Forest Ridge Drive, Plano, TX 75025"
+    },
+    "caseType": "MVA",
+    "phase": "Disbursement",
+    "attorney": "Atty. Marcus Reyes",
+    "caseManager": "Priya Natarajan",
+    "dateOfLoss": "11/20/2025",
+    "sol": "11/20/2027",
+    "target": "$ 85,000.00",
+    "narrative": "Backed into by a commercial delivery van in a parking lot. Settled for $ 85,000.00 (BI $ 85,000.00, Aggressive Casualty Insurance Co. (commercial auto, $1M policy)). The file is with the Closing Specialist: verify every balance and lien, request reductions, then the closing statement and the disbursement.",
+    "injury": {
+        "primary": "Lumbar disc bulge with radiating leg numbness.",
+        "details": "Lumbar disc bulge with radiating leg numbness."
+    },
+    "health": {
+        "carrier": "Meridian Choice Health",
+        "memberId": "MBR-26902771",
+        "group": ""
+    },
+    "bi": [
+        {
+            "holder": "Swift-Drop Logistics, LLC",
+            "carrier": "Aggressive Casualty Insurance Co. (commercial auto, $1M policy)",
+            "policy": "",
+            "claim": "AC-COM-25-77105",
+            "adjuster": "Nathaniel Pryor",
+            "contact": "",
+            "liability": "Yes",
+            "limits": ""
+        }
+    ],
+    "pipum": [],
+    "liens": [
+        {
+            "type": "HI Subro",
+            "entity": "Meridian Choice Health",
+            "file": "MERIDIAN-902771",
+            "amount": "$ 2,455.00",
+            "status": "Confirmed (lien letter received)",
+            "notes": "Meridian Choice Health paid benefits for care following the 11/20/2025 accident and asserts its right of reimbursement for the claims itemized below."
+        },
+        {
+            "type": "Funding",
+            "entity": "Crescent Capital Legal Funding",
+            "file": "CRESCENT-902771",
+            "amount": "$ 5,350.00",
+            "status": "Confirmed (lien letter received)",
+            "notes": "Crescent Capital Legal Funding advanced $3,500.00 to Robert Lee on 02/03/2026. The payoff grows monthly and is good only through the date stated on it."
+        },
+        {
+            "type": "Medical Lien",
+            "entity": "Frontier Spine & Pain (LOP)",
+            "file": "FRONTIER-LOP",
+            "amount": "$ 8,075.00",
+            "status": "Confirmed (lien letter received)",
+            "notes": "Treated under a Letter of Protection: paid from the settlement."
+        },
+        {
+            "type": "Medical Lien",
+            "entity": "Cornerstone Chiropractic (LOP)",
+            "file": "CORNERSTONE-LOP",
+            "amount": "$ 5,760.00",
+            "status": "Confirmed (lien letter received)",
+            "notes": "Treated under a Letter of Protection: paid from the settlement."
+        }
+    ],
+    "facilities": [
+        {
+            "name": "Frontier Spine & Pain",
+            "specialty": "Pain Management",
+            "phone": "",
+            "email": "billing@frontierspine.example",
+            "dates": "01/07/2026 – 06/22/2026",
+            "status": "Discharged",
+            "charges": "$ 8,075.00"
+        },
+        {
+            "name": "Cornerstone Chiropractic",
+            "specialty": "Chiro",
+            "phone": "",
+            "email": "billing@cornerstonechiro.example",
+            "dates": "11/24/2025 – 05/29/2026",
+            "status": "Discharged",
+            "charges": "$ 5,760.00"
+        },
+        {
+            "name": "Westpark MRI",
+            "specialty": "MRI / Imaging",
+            "phone": "",
+            "email": "billing@westparkmri.example",
+            "dates": "12/15/2025",
+            "status": "Discharged",
+            "charges": "$ 2,600.00"
+        },
+        {
+            "name": "Oakridge Primary Care",
+            "specialty": "Other",
+            "phone": "",
+            "email": "billing@oakridgeprimary.example",
+            "dates": "11/21/2025 – 12/12/2025",
+            "status": "Discharged",
+            "charges": "$ 1,180.00"
+        }
+    ],
+    "chrono": [],
+    "treatmentNotes": "Treatment complete. Bills, ledgers and lien letters are in the Doc Hub.",
+    "lit": null,
+    "finance": [
+        {
+            "date": "09/09/2026",
+            "staff": "Case Manager",
+            "desc": "Police report",
+            "amount": "$ 25.00"
+        },
+        {
+            "date": "09/09/2026",
+            "staff": "Case Manager",
+            "desc": "Medical records & billing requests",
+            "amount": "$ 342.75"
+        },
+        {
+            "date": "09/09/2026",
+            "staff": "Case Manager",
+            "desc": "Independent medical exam report copy",
+            "amount": "$ 400.00"
+        },
+        {
+            "date": "09/09/2026",
+            "staff": "Case Manager",
+            "desc": "Postage & certified mail",
+            "amount": "$ 31.25"
+        }
+    ],
+    "docs": [
+        {
+            "cat": "Case Files",
+            "summary": "Settlement release (BI), Aggressive Casualty Insurance Co. (commercial auto, $1M policy), claim AC-COM-25-77105: $ 85,000.00, dated 09/09/2026. Executed copy in the file."
+        },
+        {
+            "cat": "Case Files",
+            "summary": "Retainer agreement: attorney fee 33⅓%. Settled before suit: the pre-suit tier."
+        },
+        {
+            "cat": "Bills",
+            "summary": "Frontier Spine & Pain: itemized statement, DOS 01/07/2026 – 06/22/2026. Balance shown: $ 8,075.00."
+        },
+        {
+            "cat": "Bills",
+            "summary": "Cornerstone Chiropractic: itemized statement, DOS 11/24/2025 – 05/29/2026. Balance shown: $ 5,760.00."
+        },
+        {
+            "cat": "Bills",
+            "summary": "Westpark MRI: itemized statement, DOS 12/15/2025. Balance shown: $ 0.00."
+        },
+        {
+            "cat": "Bills",
+            "summary": "Oakridge Primary Care: itemized statement as of 12/20/2025, DOS 11/21/2025 – 12/12/2025. Balance shown: $ 1,180.00."
+        },
+        {
+            "cat": "Invoices",
+            "summary": "Meridian Choice Health: lien letter, good through 06/30/2026: $ 2,455.00."
+        },
+        {
+            "cat": "Invoices",
+            "summary": "Crescent Capital Legal Funding: payoff letter, good through 07/15/2026: $ 5,350.00."
+        },
+        {
+            "cat": "Case Files",
+            "summary": "Case cost ledger: Police report $ 25.00 · Medical records & billing requests $ 342.75 · Independent medical exam report copy $ 400.00 · Postage & certified mail $ 31.25. Total $ 799.00."
+        }
+    ],
+    "notes": [
+        {
+            "date": "09/09/2026",
+            "staff": "Lead Attorney",
+            "text": "Settled for $ 85,000.00. Sent to the Closing Specialist: verify every balance and lien against the documents on file, request updated bills and payoffs, request reductions, then prepare the closing statement for the client."
+        }
+    ],
+    "tasks": [
+        {
+            "date": "09/09/2026",
+            "staff": "Lien Negotiator",
+            "text": "Verify every balance and lien; update the Liens tab with each confirmed or final amount; log each request and answer as a Note."
+        }
+    ],
+    "key": [
+        "Meridian's lien itemization on file includes $865.00 of endocrinology and diabetes supplies, unrelated to the accident. Dispute it and request an updated itemization: $1,590.00.",
+        "Oakridge's statement on file (12/20/2025) predates Meridian's $610.00 payment and the $420.00 adjustment: request an updated bill. It still has $150.00 (the copays): a payee, reducible to $112.50.",
+        "Westpark MRI has a $0.00 balance: its $980.00 is inside Meridian's lien.",
+        "Crescent's payoff on file expired 07/15/2026: updated payoff $5,780.00."
+    ],
+    "reception": {
+        "verify": "Robert Lee · DOB 01/22/1981 · 8124 Forest Ridge Drive or SSN last 4 (0125).",
+        "calls": [
+            {
+                "from": "Robert Lee (client)",
+                "ask": "\"When is my check ready?\"",
+                "handle": "Verify. The case is in disbursement: the Closing Specialist is confirming the liens and balances, then the closing statement goes to the client to review and sign. No date promised. Message the Lien Negotiator (Rosa Delgado, ext 341)."
+            },
+            {
+                "from": "Crescent Capital Legal Funding",
+                "ask": "\"We need our payoff on this file. When are you paying?\"",
+                "handle": "Route to Rosa Delgado, Lien Negotiator (ext 341). Payoffs and lien letters go in writing; nothing about the settlement amount is shared by the front desk."
+            }
+        ]
+    }
+},
+{
+    "id": "MC-72",
+    "caseNumber": "LSH-2026-MVA-902782",
+    "level": "Advanced",
+    "programs": [
+        "cs",
+        "ln"
+    ],
+    "summary": "Settled $ 90,000.00: closing and disbursement. Motorcyclist (\"Brick\") laid the bike down to avoid a car pulling out of a side street.",
+    "client": {
+        "name": "Bradley Peterson",
+        "phone": "(281) 555-0108",
+        "email": "brick.peterson@mail.example",
+        "dob": "05/05/1988",
+        "ssn": "XXX-XX-0108",
+        "address": "1416 Heights Blvd, Houston, TX 77008"
+    },
+    "caseType": "MVA",
+    "phase": "Disbursement",
+    "attorney": "Atty. Marcus Reyes",
+    "caseManager": "Priya Natarajan",
+    "dateOfLoss": "04/18/2026",
+    "sol": "04/18/2028",
+    "target": "$ 90,000.00",
+    "narrative": "Motorcyclist (\"Brick\") laid the bike down to avoid a car pulling out of a side street. No contact; helmet worn. Settled for $ 90,000.00 (BI $ 50,000.00, Heartland Auto Insurance; UM $ 40,000.00, Ironhorse Motorcycle Insurance). The file is with the Closing Specialist: verify every balance and lien, request reductions, then the closing statement and the disbursement.",
+    "injury": {
+        "primary": "Severe road rash (degloving injury on the leg) and fractured ribs.",
+        "details": "Severe road rash (degloving injury on the leg) and fractured ribs."
+    },
+    "health": {
+        "carrier": "Gulfstream Health Partners",
+        "memberId": "MBR-26902782",
+        "group": ""
+    },
+    "bi": [
+        {
+            "holder": "Kevin Marsh",
+            "carrier": "Heartland Auto Insurance",
+            "policy": "",
+            "claim": "HAI-26-61207",
+            "adjuster": "Simone Delacroix",
+            "contact": "",
+            "liability": "Yes",
+            "limits": ""
+        }
+    ],
+    "pipum": [
+        {
+            "type": "UM/UIM",
+            "holder": "Bradley Peterson (own UIM policy)",
+            "carrier": "Ironhorse Motorcycle Insurance",
+            "policy": "",
+            "claim": "IMI-UIM-26-3390",
+            "adjuster": "Wade Hollister",
+            "contact": "",
+            "limits": ""
+        }
+    ],
+    "liens": [
+        {
+            "type": "HI Subro",
+            "entity": "Gulfstream Health Partners",
+            "file": "GULFSTREAM-902782",
+            "amount": "$ 16,260.00",
+            "status": "Confirmed (lien letter received)",
+            "notes": "Gulfstream Health Partners paid $16,260.00 for care related to the 04/18/2026 accident (Coastal Trauma Center $14,800.00; Bayou Wound Care Clinic $1,460.00) and asserts its right of reimbursement."
+        },
+        {
+            "type": "Funding",
+            "entity": "Velocity Pre-Settlement Funding",
+            "file": "VELOCITY-902782",
+            "amount": "$ 9,450.00",
+            "status": "Confirmed (lien letter received)",
+            "notes": "Velocity Pre-Settlement Funding advanced $4,000.00 on 05/10/2026 and $3,000.00 on 07/01/2026 to Bradley Peterson. The combined payoff grows monthly and is good only through the date stated on it."
+        },
+        {
+            "type": "Medical Lien",
+            "entity": "Reconstructive Plastic Surgery of Houston (LOP)",
+            "file": "RECONSTRUCTIVE-LOP",
+            "amount": "$ 21,840.00",
+            "status": "Confirmed (lien letter received)",
+            "notes": "Treated under a Letter of Protection: paid from the settlement."
+        }
+    ],
+    "facilities": [
+        {
+            "name": "Coastal Trauma Center",
+            "specialty": "Emergency Hospital",
+            "phone": "",
+            "email": "billing@coastaltrauma.example",
+            "dates": "04/18/2026 – 04/23/2026",
+            "status": "Discharged",
+            "charges": "$ 42,600.00"
+        },
+        {
+            "name": "Reconstructive Plastic Surgery of Houston",
+            "specialty": "Surgery",
+            "phone": "",
+            "email": "billing@reconplasticshouston.example",
+            "dates": "05/02/2026 – 08/21/2026",
+            "status": "Discharged",
+            "charges": "$ 21,840.00"
+        },
+        {
+            "name": "Bayou Wound Care Clinic",
+            "specialty": "Surgery",
+            "phone": "",
+            "email": "billing@bayouwoundcare.example",
+            "dates": "04/27/2026 – 05/29/2026",
+            "status": "Discharged",
+            "charges": "$ 3,240.00"
+        }
+    ],
+    "chrono": [],
+    "treatmentNotes": "Treatment complete. Bills, ledgers and lien letters are in the Doc Hub.",
+    "lit": null,
+    "finance": [
+        {
+            "date": "09/08/2026",
+            "staff": "Case Manager",
+            "desc": "Police report",
+            "amount": "$ 25.00"
+        },
+        {
+            "date": "09/08/2026",
+            "staff": "Case Manager",
+            "desc": "Medical records & billing requests",
+            "amount": "$ 486.00"
+        },
+        {
+            "date": "09/08/2026",
+            "staff": "Case Manager",
+            "desc": "Scene photographs",
+            "amount": "$ 60.00"
+        },
+        {
+            "date": "09/08/2026",
+            "staff": "Case Manager",
+            "desc": "Helmet compliance expert letter",
+            "amount": "$ 350.00"
+        },
+        {
+            "date": "09/08/2026",
+            "staff": "Case Manager",
+            "desc": "Postage & certified mail",
+            "amount": "$ 44.00"
+        }
+    ],
+    "docs": [
+        {
+            "cat": "Case Files",
+            "summary": "Settlement release (BI), Heartland Auto Insurance, claim HAI-26-61207: $ 50,000.00, dated 09/08/2026. Executed copy in the file."
+        },
+        {
+            "cat": "Case Files",
+            "summary": "Settlement release (UM), Ironhorse Motorcycle Insurance, claim IMI-UIM-26-3390: $ 40,000.00, dated 10/05/2026. Executed copy in the file."
+        },
+        {
+            "cat": "Case Files",
+            "summary": "Retainer agreement: attorney fee 33⅓%. Both claims settled before suit: the pre-suit tier on the gross of both."
+        },
+        {
+            "cat": "Bills",
+            "summary": "Coastal Trauma Center: itemized statement, DOS 04/18/2026 – 04/23/2026. Balance shown: $ 2,500.00."
+        },
+        {
+            "cat": "Bills",
+            "summary": "Reconstructive Plastic Surgery of Houston: itemized statement as of 09/01/2026, DOS 05/02/2026 – 08/21/2026. Balance shown: $ 21,840.00."
+        },
+        {
+            "cat": "Bills",
+            "summary": "Bayou Wound Care Clinic: itemized statement, DOS 04/27/2026 – 05/29/2026. Balance shown: $ 0.00."
+        },
+        {
+            "cat": "Invoices",
+            "summary": "Gulfstream Health Partners: lien letter: $ 16,260.00."
+        },
+        {
+            "cat": "Invoices",
+            "summary": "Velocity Pre-Settlement Funding: payoff letter, good through 08/30/2026: $ 9,450.00."
+        },
+        {
+            "cat": "Case Files",
+            "summary": "Case cost ledger: Police report $ 25.00 · Medical records & billing requests $ 486.00 · Scene photographs $ 60.00 · Helmet compliance expert letter $ 350.00 · Postage & certified mail $ 44.00. Total $ 965.00."
+        }
+    ],
+    "notes": [
+        {
+            "date": "10/05/2026",
+            "staff": "Lead Attorney",
+            "text": "Settled for $ 90,000.00. Sent to the Closing Specialist: verify every balance and lien against the documents on file, request updated bills and payoffs, request reductions, then prepare the closing statement for the client."
+        }
+    ],
+    "tasks": [
+        {
+            "date": "10/05/2026",
+            "staff": "Lien Negotiator",
+            "text": "Verify every balance and lien; update the Liens tab with each confirmed or final amount; log each request and answer as a Note."
+        }
+    ],
+    "key": [
+        "Reconstructive Plastic Surgery's statement on file bills a third skin graft on 05/09/2026: there were two surgeries (05/02 and 05/30). Request a corrected bill: $15,040.00, not $21,840.00.",
+        "Two settlements, two releases: Heartland BI $50,000.00 + Ironhorse UIM $40,000.00 = $90,000.00 gross.",
+        "Gulfstream's $16,260.00 is what it paid Coastal Trauma and Bayou Wound Care: Bayou's balance is $0.00 and Coastal's remaining $2,500.00 is the client's share.",
+        "Velocity made two advances; its payoff on file expired 08/30/2026: updated payoff $10,080.00."
+    ],
+    "reception": {
+        "verify": "Bradley Peterson · DOB 05/05/1988 · 1416 Heights Blvd or SSN last 4 (0108).",
+        "calls": [
+            {
+                "from": "Bradley Peterson (client)",
+                "ask": "\"When is my check ready?\"",
+                "handle": "Verify. The case is in disbursement: the Closing Specialist is confirming the liens and balances, then the closing statement goes to the client to review and sign. No date promised. Message the Lien Negotiator (Rosa Delgado, ext 341)."
+            },
+            {
+                "from": "Velocity Pre-Settlement Funding",
+                "ask": "\"We need our payoff on this file. When are you paying?\"",
+                "handle": "Route to Rosa Delgado, Lien Negotiator (ext 341). Payoffs and lien letters go in writing; nothing about the settlement amount is shared by the front desk."
+            }
+        ]
+    }
+},
+{
+    "id": "MC-73",
+    "caseNumber": "LSH-2026-MVA-902793",
+    "level": "Advanced",
+    "programs": [
+        "cs"
+    ],
+    "summary": "Settled $ 50,000.00: closing and disbursement. Mia (8) was hit by a car in a school crosswalk.",
+    "client": {
+        "name": "Mia Ortiz",
+        "phone": "(407) 555-0172",
+        "email": "carla.ortiz@mail.example",
+        "dob": "09/14/2017",
+        "ssn": "XXX-XX-0172",
+        "address": "1180 Lake Underhill Road, Apt 4B, Orlando, FL 32803",
+        "emergency": {
+            "name": "Carla Ortiz",
+            "phone": "(407) 555-0172",
+            "relationship": "Parent and natural guardian (the client is a minor)"
+        }
+    },
+    "caseType": "MVA",
+    "phase": "Disbursement",
+    "attorney": "Atty. Marcus Reyes",
+    "caseManager": "Priya Natarajan",
+    "dateOfLoss": "05/09/2026",
+    "sol": "05/09/2028",
+    "target": "$ 50,000.00",
+    "narrative": "Mia (8) was hit by a car in a school crosswalk. Her mother, Carla Ortiz, signs for her as parent and natural guardian. The household owns no car, so there is no PIP. Mia is on Medicaid. Settled for $ 50,000.00 (BI $ 50,000.00, Seminole Mutual Insurance). The file is with the Closing Specialist: verify every balance and lien, request reductions, then the closing statement and the disbursement.",
+    "injury": {
+        "primary": "Fractured left tibia (cast",
+        "details": "Fractured left tibia (cast, no surgery), concussion; physical therapy."
+    },
+    "health": {
+        "carrier": "Sunstate Medicaid",
+        "memberId": "MBR-26902793",
+        "group": ""
+    },
+    "bi": [
+        {
+            "holder": "Dale Pruitt",
+            "carrier": "Seminole Mutual Insurance",
+            "policy": "",
+            "claim": "SMI-26-BI-40918",
+            "adjuster": "Monica Reyes",
+            "contact": "",
+            "liability": "Yes",
+            "limits": ""
+        }
+    ],
+    "pipum": [],
+    "liens": [
+        {
+            "type": "Medicaid / State",
+            "entity": "Sunstate Medicaid — Third Party Liability Unit",
+            "file": "SUNSTATE-902793",
+            "amount": "$ 4,520.00",
+            "status": "Confirmed (lien letter received)",
+            "notes": "Florida Medicaid paid $4,520.00 for Mia Ortiz's care after the 05/09/2026 accident and has a statutory lien on her recovery for that amount."
+        },
+        {
+            "type": "Funding",
+            "entity": "Evergreen Legal Funding",
+            "file": "EVERGREEN-902793",
+            "amount": "$ 2,050.00",
+            "status": "Confirmed (lien letter received)",
+            "notes": "Evergreen Legal Funding advanced $1,500.00 to Carla Ortiz, as Mia's guardian, on 06/30/2026. The payoff grows monthly and is good only through the date stated on it."
+        },
+        {
+            "type": "Medical Lien",
+            "entity": "Lakeside Pediatric Therapy (LOP)",
+            "file": "LAKESIDE-LOP",
+            "amount": "$ 3,850.00",
+            "status": "Confirmed (lien letter received)",
+            "notes": "Treated under a Letter of Protection: paid from the settlement."
+        }
+    ],
+    "facilities": [
+        {
+            "name": "Orlando Children's Hospital",
+            "specialty": "Emergency Hospital",
+            "phone": "",
+            "email": "billing@orlandochildrens.example",
+            "dates": "05/09/2026 – 05/11/2026",
+            "status": "Discharged",
+            "charges": "$ 14,350.00"
+        },
+        {
+            "name": "Lakeside Pediatric Therapy",
+            "specialty": "Physical Therapy (PT)",
+            "phone": "",
+            "email": "accounts@lakesidepeds.example",
+            "dates": "06/02/2026 – 09/15/2026",
+            "status": "Discharged",
+            "charges": "$ 3,850.00"
+        },
+        {
+            "name": "Bayside Imaging",
+            "specialty": "MRI / Imaging",
+            "phone": "",
+            "email": "billing@baysideimaging.example",
+            "dates": "07/14/2026",
+            "status": "Discharged",
+            "charges": "$ 1,800.00"
+        }
+    ],
+    "chrono": [],
+    "treatmentNotes": "Treatment complete. Bills, ledgers and lien letters are in the Doc Hub.",
+    "lit": null,
+    "finance": [
+        {
+            "date": "10/02/2026",
+            "staff": "Case Manager",
+            "desc": "Crash report",
+            "amount": "$ 10.00"
+        },
+        {
+            "date": "10/02/2026",
+            "staff": "Case Manager",
+            "desc": "Medical records & billing requests",
+            "amount": "$ 340.00"
+        },
+        {
+            "date": "10/02/2026",
+            "staff": "Case Manager",
+            "desc": "Guardian ad litem fee (court-ordered)",
+            "amount": "$ 750.00"
+        },
+        {
+            "date": "10/02/2026",
+            "staff": "Case Manager",
+            "desc": "Petition to approve the minor's settlement: filing fee",
+            "amount": "$ 401.00"
+        }
+    ],
+    "docs": [
+        {
+            "cat": "Case Files",
+            "summary": "Settlement release (BI), Seminole Mutual Insurance, claim SMI-26-BI-40918: $ 50,000.00, dated 10/02/2026. Executed copy in the file."
+        },
+        {
+            "cat": "Case Files",
+            "summary": "Retainer agreement: attorney fee 33⅓%. Settled before suit: the pre-suit tier, as approved by the court."
+        },
+        {
+            "cat": "Bills",
+            "summary": "Orlando Children's Hospital: itemized statement as of 06/20/2026, DOS 05/09/2026 – 05/11/2026. Balance shown: $ 950.00."
+        },
+        {
+            "cat": "Bills",
+            "summary": "Lakeside Pediatric Therapy: itemized statement, DOS 06/02/2026 – 09/15/2026. Balance shown: $ 3,850.00."
+        },
+        {
+            "cat": "Bills",
+            "summary": "Bayside Imaging: itemized statement, DOS 07/14/2026. Balance shown: $ 0.00."
+        },
+        {
+            "cat": "Invoices",
+            "summary": "Sunstate Medicaid — Third Party Liability Unit: lien letter: $ 4,520.00."
+        },
+        {
+            "cat": "Invoices",
+            "summary": "Evergreen Legal Funding: payoff letter, good through 09/15/2026: $ 2,050.00."
+        },
+        {
+            "cat": "Case Files",
+            "summary": "Case cost ledger: Crash report $ 10.00 · Medical records & billing requests $ 340.00 · Guardian ad litem fee (court-ordered) $ 750.00 · Petition to approve the minor's settlement: filing fee $ 401.00. Total $ 1,501.00."
+        }
+    ],
+    "notes": [
+        {
+            "date": "10/02/2026",
+            "staff": "Lead Attorney",
+            "text": "Settled for $ 50,000.00. Sent to the Closing Specialist: verify every balance and lien against the documents on file, request updated bills and payoffs, request reductions, then prepare the closing statement for the client."
+        }
+    ],
+    "tasks": [
+        {
+            "date": "10/02/2026",
+            "staff": "Lien Negotiator",
+            "text": "Verify every balance and lien; update the Liens tab with each confirmed or final amount; log each request and answer as a Note."
+        }
+    ],
+    "key": [
+        "A minor's settlement: everything waits for the court's approval (10/28/2026). The closing statement is made out to CARLA ORTIZ, AS PARENT AND NATURAL GUARDIAN OF MIA ORTIZ, and Mia's net goes to the restricted depository account the order names, not to Carla.",
+        "Orlando Children's statement on file has a $950.00 ER visit for Mia's brother Lucas (another DOB) on her account: request a corrected bill. Medicaid paid the rest and the hospital took Medicaid as payment in full: its balance is $0.00 and it can't bill the family.",
+        "Medicaid's $4,520.00 lien is statutory. Florida's formula ($50,000.00 − 25% deemed fee − $1,501.00 costs, then half) caps it at $17,999.50, which is more than Medicaid paid: it's paid in full. Don't take a one-third reduction.",
+        "The guardian ad litem fee and the petition filing fee are case costs the court approved: they belong on the closing statement.",
+        "Evergreen's payoff on file expired 09/15/2026: updated payoff $2,190.00. Lakeside (LOP) reduces to $2,600.00."
+    ],
+    "reception": {
+        "verify": "Mia Ortiz · DOB 09/14/2017 · 1180 Lake Underhill Road or SSN last 4 (0172). The client is a minor: Carla Ortiz (mother and natural guardian) is authorized.",
+        "calls": [
+            {
+                "from": "Carla Ortiz (client)",
+                "ask": "\"When is my check ready?\"",
+                "handle": "Verify. The case is in disbursement: the Closing Specialist is confirming the liens and balances, then the closing statement goes to the client to review and sign. No date promised. Message the Lien Negotiator (Rosa Delgado, ext 341)."
+            },
+            {
+                "from": "Evergreen Legal Funding",
+                "ask": "\"We need our payoff on this file. When are you paying?\"",
+                "handle": "Route to Rosa Delgado, Lien Negotiator (ext 341). Payoffs and lien letters go in writing; nothing about the settlement amount is shared by the front desk."
+            }
+        ]
+    }
+},
+{
+    "id": "MC-74",
+    "caseNumber": "LSH-2026-MVA-902804",
+    "level": "Advanced",
+    "programs": [
+        "cs"
+    ],
+    "summary": "Settled $ 120,000.00: closing and disbursement. T-boned at an intersection by a driver who ran a red light.",
+    "client": {
+        "name": "Omar Hassan",
+        "phone": "(404) 555-0181",
+        "email": "omar.hassan@mail.example",
+        "dob": "06/14/1979",
+        "ssn": "XXX-XX-0181",
+        "address": "2275 Peachtree Road NE, Apt 1402, Atlanta, GA 30309"
+    },
+    "caseType": "MVA",
+    "phase": "Disbursement",
+    "attorney": "Atty. Marcus Reyes",
+    "caseManager": "Priya Natarajan",
+    "dateOfLoss": "01/18/2026",
+    "sol": "01/18/2028",
+    "target": "$ 120,000.00",
+    "narrative": "T-boned at an intersection by a driver who ran a red light. Omar's employer health plan paid most of the hospital stay; the hospital also filed a hospital lien in the county. Settled for $ 120,000.00 (BI $ 120,000.00, Peachtree Indemnity Company). The file is with the Closing Specialist: verify every balance and lien, request reductions, then the closing statement and the disbursement.",
+    "injury": {
+        "primary": "Fractured pelvis and two ribs",
+        "details": "Fractured pelvis and two ribs; four-day hospital stay, then physical therapy."
+    },
+    "health": {
+        "carrier": "Cobalt Freight Employee Benefit Plan",
+        "memberId": "MBR-26902804",
+        "group": ""
+    },
+    "bi": [
+        {
+            "holder": "Kyle Bannister",
+            "carrier": "Peachtree Indemnity Company",
+            "policy": "",
+            "claim": "PIC-26-0331875",
+            "adjuster": "Dana Whitlock",
+            "contact": "",
+            "liability": "Yes",
+            "limits": ""
+        }
+    ],
+    "pipum": [],
+    "liens": [
+        {
+            "type": "ERISA Plan",
+            "entity": "Cobalt Freight Employee Benefit Plan — Recovery",
+            "file": "COBALT-902804",
+            "amount": "$ 19,400.00",
+            "status": "Confirmed (lien letter received)",
+            "notes": "The Cobalt Freight Employee Benefit Plan paid $19,400.00 for care related to the 01/18/2026 accident and asserts first-dollar reimbursement under Section 11.2 of the plan document."
+        },
+        {
+            "type": "Funding",
+            "entity": "Gateway Lawsuit Funding",
+            "file": "GATEWAY-902804",
+            "amount": "$ 9,120.00",
+            "status": "Confirmed (lien letter received)",
+            "notes": "Gateway Lawsuit Funding advanced $6,000.00 to Omar Hassan in two advances (03/20/2026 and 05/15/2026). The payoff grows monthly and is good only through the date stated on it."
+        }
+    ],
+    "facilities": [
+        {
+            "name": "Fulton Regional Medical Center",
+            "specialty": "Emergency Hospital",
+            "phone": "",
+            "email": "liens@fultonregional.example",
+            "dates": "01/18/2026 – 01/22/2026",
+            "status": "Discharged",
+            "charges": "$ 52,400.00"
+        },
+        {
+            "name": "Midtown Physical Therapy",
+            "specialty": "Physical Therapy (PT)",
+            "phone": "",
+            "email": "billing@midtownpt.example",
+            "dates": "02/09/2026 – 07/30/2026",
+            "status": "Discharged",
+            "charges": "$ 5,530.00"
+        }
+    ],
+    "chrono": [],
+    "treatmentNotes": "Treatment complete. Bills, ledgers and lien letters are in the Doc Hub.",
+    "lit": null,
+    "finance": [
+        {
+            "date": "09/22/2026",
+            "staff": "Case Manager",
+            "desc": "Crash report",
+            "amount": "$ 15.00"
+        },
+        {
+            "date": "09/22/2026",
+            "staff": "Case Manager",
+            "desc": "Medical records & billing requests",
+            "amount": "$ 520.00"
+        },
+        {
+            "date": "09/22/2026",
+            "staff": "Case Manager",
+            "desc": "Accident reconstruction report",
+            "amount": "$ 1,650.00"
+        },
+        {
+            "date": "09/22/2026",
+            "staff": "Case Manager",
+            "desc": "Postage & certified mail",
+            "amount": "$ 115.00"
+        }
+    ],
+    "docs": [
+        {
+            "cat": "Case Files",
+            "summary": "Settlement release (BI), Peachtree Indemnity Company, claim PIC-26-0331875: $ 120,000.00, dated 09/22/2026. Executed copy in the file."
+        },
+        {
+            "cat": "Case Files",
+            "summary": "Retainer agreement: attorney fee 33⅓%. Settled before suit: the pre-suit tier."
+        },
+        {
+            "cat": "Bills",
+            "summary": "Fulton Regional Medical Center: itemized statement as of 03/10/2026, DOS 01/18/2026 – 01/22/2026. Balance shown: $ 52,400.00."
+        },
+        {
+            "cat": "Bills",
+            "summary": "Midtown Physical Therapy: itemized statement as of 09/01/2026, DOS 02/09/2026 – 07/30/2026. Balance shown: $ 2,030.00."
+        },
+        {
+            "cat": "Invoices",
+            "summary": "Cobalt Freight Employee Benefit Plan — Recovery: lien letter: $ 19,400.00."
+        },
+        {
+            "cat": "Invoices",
+            "summary": "Gateway Lawsuit Funding: payoff letter, good through 08/31/2026: $ 9,120.00."
+        },
+        {
+            "cat": "Case Files",
+            "summary": "Case cost ledger: Crash report $ 15.00 · Medical records & billing requests $ 520.00 · Accident reconstruction report $ 1,650.00 · Postage & certified mail $ 115.00. Total $ 2,300.00."
+        }
+    ],
+    "notes": [
+        {
+            "date": "09/22/2026",
+            "staff": "Lead Attorney",
+            "text": "Settled for $ 120,000.00. Sent to the Closing Specialist: verify every balance and lien against the documents on file, request updated bills and payoffs, request reductions, then prepare the closing statement for the client."
+        }
+    ],
+    "tasks": [
+        {
+            "date": "09/22/2026",
+            "staff": "Lien Negotiator",
+            "text": "Verify every balance and lien; update the Liens tab with each confirmed or final amount; log each request and answer as a Note."
+        }
+    ],
+    "key": [
+        "Fulton Regional's statement on file (03/10/2026) shows full charges of $52,400.00 with no plan payment. The plan paid $18,000.00 and the contract wrote off $30,000.00: the real balance is $4,400.00 (reduced to $3,300.00). The hospital lien is for what's owed, not the full charges.",
+        "Midtown PT's statement on file has three visits for an ankle sprain from a soccer game on 08/30/2026, a new injury after the accident: request a corrected bill without the $480.00.",
+        "Cobalt is a self-funded ERISA plan with first-dollar language that excludes the common fund: no one-third reduction, and Georgia's anti-subrogation law doesn't apply. It takes only a 10% hardship reduction ($17,460.00), through the attorney.",
+        "The plan's lien is what it paid on BOTH bills ($18,000.00 + $1,400.00 = $19,400.00): don't count the hospital's or Midtown's paid portions as balances owed.",
+        "Gateway made two advances; its payoff on file expired 08/31/2026: updated payoff $9,650.00."
+    ],
+    "reception": {
+        "verify": "Omar Hassan · DOB 06/14/1979 · 2275 Peachtree Road NE or SSN last 4 (0181).",
+        "calls": [
+            {
+                "from": "Omar Hassan (client)",
+                "ask": "\"When is my check ready?\"",
+                "handle": "Verify. The case is in disbursement: the Closing Specialist is confirming the liens and balances, then the closing statement goes to the client to review and sign. No date promised. Message the Lien Negotiator (Rosa Delgado, ext 341)."
+            },
+            {
+                "from": "Gateway Lawsuit Funding",
+                "ask": "\"We need our payoff on this file. When are you paying?\"",
+                "handle": "Route to Rosa Delgado, Lien Negotiator (ext 341). Payoffs and lien letters go in writing; nothing about the settlement amount is shared by the front desk."
+            }
+        ]
+    }
+},
+{
+    "id": "MC-75",
+    "caseNumber": "LSH-2026-MVA-902815",
+    "level": "Advanced",
+    "programs": [
+        "cs"
+    ],
+    "summary": "Settled $ 75,000.00: closing and disbursement. Rear-ended while making a delivery in his employer's van.",
+    "client": {
+        "name": "Andre Brooks",
+        "phone": "(702) 555-0193",
+        "email": "andre.brooks@mail.example",
+        "dob": "12/02/1990",
+        "ssn": "XXX-XX-0193",
+        "address": "6120 W. Tropicana Avenue, Unit 218, Las Vegas, NV 89103"
+    },
+    "caseType": "MVA",
+    "phase": "Disbursement",
+    "attorney": "Atty. Marcus Reyes",
+    "caseManager": "Priya Natarajan",
+    "dateOfLoss": "03/03/2026",
+    "sol": "03/03/2028",
+    "target": "$ 75,000.00",
+    "narrative": "Rear-ended while making a delivery in his employer's van. Workers' comp paid his medical care and lost wages; it denied chiropractic, which his own health plan then paid. Settled for $ 75,000.00 (BI $ 75,000.00, Silver State Casualty). The file is with the Closing Specialist: verify every balance and lien, request reductions, then the closing statement and the disbursement.",
+    "injury": {
+        "primary": "Lumbar strain with radiculopathy",
+        "details": "Lumbar strain with radiculopathy; nerve testing, chiropractic."
+    },
+    "health": {
+        "carrier": "NevadaCare Health",
+        "memberId": "MBR-26902815",
+        "group": ""
+    },
+    "bi": [
+        {
+            "holder": "Tamsin Rourke",
+            "carrier": "Silver State Casualty",
+            "policy": "",
+            "claim": "SSC-26-118204",
+            "adjuster": "Victor Lam",
+            "contact": "",
+            "liability": "Yes",
+            "limits": ""
+        }
+    ],
+    "pipum": [],
+    "liens": [
+        {
+            "type": "HI Subro",
+            "entity": "NevadaCare Health — Subrogation",
+            "file": "NEVADACARE-902815",
+            "amount": "$ 980.00",
+            "status": "Confirmed (lien letter received)",
+            "notes": "NevadaCare Health paid $980.00 to Desert Sky Chiropractic for care related to the 03/03/2026 accident and asserts its right of reimbursement."
+        },
+        {
+            "type": "Workers' Comp",
+            "entity": "Comstock Workers' Comp Insurance — Lien Unit",
+            "file": "COMSTOCK-902815",
+            "amount": "$ 14,600.00",
+            "status": "Confirmed (lien letter received)",
+            "notes": "Comstock Workers' Comp Insurance paid $9,800.00 in medical benefits and $4,800.00 in wage benefits on Andre Brooks's claim (WC-26-0918) and asserts its statutory lien on his third-party recovery. Under the statute, its lien is reduced by its share of the attorney fees and costs, and it takes a credit against future benefits."
+        },
+        {
+            "type": "Funding",
+            "entity": "Ridgeline Legal Funding",
+            "file": "RIDGELINE-902815",
+            "amount": "$ 3,980.00",
+            "status": "Confirmed (lien letter received)",
+            "notes": "Ridgeline Legal Funding advanced $3,000.00 to Andre Brooks on 04/15/2026. The payoff grows monthly and is good only through the date stated on it."
+        },
+        {
+            "type": "Medical Lien",
+            "entity": "Valley Neuro Associates (LOP)",
+            "file": "VALLEY-LOP",
+            "amount": "$ 2,550.00",
+            "status": "Confirmed (lien letter received)",
+            "notes": "Treated under a Letter of Protection: paid from the settlement."
+        }
+    ],
+    "facilities": [
+        {
+            "name": "Desert Sky Chiropractic",
+            "specialty": "Chiro",
+            "phone": "",
+            "email": "billing@desertskychiro.example",
+            "dates": "04/06/2026 – 07/24/2026",
+            "status": "Discharged",
+            "charges": "$ 3,000.00"
+        },
+        {
+            "name": "Valley Neuro Associates",
+            "specialty": "Pain Management",
+            "phone": "",
+            "email": "accounts@valleyneuro.example",
+            "dates": "05/12/2026 – 08/18/2026",
+            "status": "Discharged",
+            "charges": "$ 2,550.00"
+        }
+    ],
+    "chrono": [],
+    "treatmentNotes": "Treatment complete. Bills, ledgers and lien letters are in the Doc Hub.",
+    "lit": null,
+    "finance": [
+        {
+            "date": "09/18/2026",
+            "staff": "Case Manager",
+            "desc": "Crash report",
+            "amount": "$ 12.00"
+        },
+        {
+            "date": "09/18/2026",
+            "staff": "Case Manager",
+            "desc": "Medical records & billing requests",
+            "amount": "$ 388.00"
+        },
+        {
+            "date": "09/18/2026",
+            "staff": "Case Manager",
+            "desc": "Event data recorder download (the van)",
+            "amount": "$ 460.00"
+        },
+        {
+            "date": "09/18/2026",
+            "staff": "Case Manager",
+            "desc": "Postage & certified mail",
+            "amount": "$ 40.00"
+        }
+    ],
+    "docs": [
+        {
+            "cat": "Case Files",
+            "summary": "Settlement release (BI), Silver State Casualty, claim SSC-26-118204: $ 75,000.00, dated 09/18/2026. Executed copy in the file."
+        },
+        {
+            "cat": "Case Files",
+            "summary": "Retainer agreement: attorney fee 33⅓%. Settled before suit: the pre-suit tier."
+        },
+        {
+            "cat": "Bills",
+            "summary": "Desert Sky Chiropractic: itemized statement as of 07/01/2026, DOS 04/06/2026 – 07/24/2026. Balance shown: $ 3,000.00."
+        },
+        {
+            "cat": "Bills",
+            "summary": "Valley Neuro Associates: itemized statement, DOS 05/12/2026 – 08/18/2026. Balance shown: $ 2,550.00."
+        },
+        {
+            "cat": "Invoices",
+            "summary": "NevadaCare Health — Subrogation: lien letter: $ 980.00."
+        },
+        {
+            "cat": "Invoices",
+            "summary": "Comstock Workers' Comp Insurance — Lien Unit: lien letter: $ 14,600.00."
+        },
+        {
+            "cat": "Invoices",
+            "summary": "Ridgeline Legal Funding: payoff letter, good through 08/31/2026: $ 3,980.00."
+        },
+        {
+            "cat": "Case Files",
+            "summary": "Case cost ledger: Crash report $ 12.00 · Medical records & billing requests $ 388.00 · Event data recorder download (the van) $ 460.00 · Postage & certified mail $ 40.00. Total $ 900.00."
+        }
+    ],
+    "notes": [
+        {
+            "date": "09/18/2026",
+            "staff": "Lead Attorney",
+            "text": "Settled for $ 75,000.00. Sent to the Closing Specialist: verify every balance and lien against the documents on file, request updated bills and payoffs, request reductions, then prepare the closing statement for the client."
+        }
+    ],
+    "tasks": [
+        {
+            "date": "09/18/2026",
+            "staff": "Lien Negotiator",
+            "text": "Verify every balance and lien; update the Liens tab with each confirmed or final amount; log each request and answer as a Note."
+        }
+    ],
+    "key": [
+        "He was on the job: workers' comp paid $9,800.00 of medical care and $4,800.00 of wages, and its lien covers both. The WC-paid bills aren't on the provider ledger: don't look for them there, and don't add them twice.",
+        "The WC lien is reduced by statute, not negotiated: its share of the fees and costs, 34.53% off, $9,558.13. Tell the attorney that the carrier also takes a credit against Andre's future WC benefits, so he must hear that before he signs.",
+        "Desert Sky's statement on file (07/01/2026) predates NevadaCare's $980.00 payment and the $1,320.00 adjustment: request an updated bill ($700.00, reduced to $500.00).",
+        "Two different liens for two different payers: NevadaCare paid the chiropractic that WC denied. Its $980.00 is reduced by one-third to $653.33 (fully insured, Nevada law).",
+        "Ridgeline's payoff on file expired 08/31/2026: updated payoff $4,260.00."
+    ],
+    "reception": {
+        "verify": "Andre Brooks · DOB 12/02/1990 · 6120 W. Tropicana Avenue or SSN last 4 (0193).",
+        "calls": [
+            {
+                "from": "Andre Brooks (client)",
+                "ask": "\"When is my check ready?\"",
+                "handle": "Verify. The case is in disbursement: the Closing Specialist is confirming the liens and balances, then the closing statement goes to the client to review and sign. No date promised. Message the Lien Negotiator (Rosa Delgado, ext 341)."
+            },
+            {
+                "from": "Ridgeline Legal Funding",
+                "ask": "\"We need our payoff on this file. When are you paying?\"",
+                "handle": "Route to Rosa Delgado, Lien Negotiator (ext 341). Payoffs and lien letters go in writing; nothing about the settlement amount is shared by the front desk."
+            }
+        ]
+    }
+},
+{
+    "id": "MC-76",
+    "caseNumber": "LSH-2026-MVA-902826",
+    "level": "Advanced",
+    "programs": [
+        "cs"
+    ],
+    "summary": "Settled $ 25,000.00: closing and disbursement. Hit head-on by a driver who crossed the center line.",
+    "client": {
+        "name": "Tricia Nguyen",
+        "phone": "(253) 555-0127",
+        "email": "tricia.nguyen@mail.example",
+        "dob": "04/30/1995",
+        "ssn": "XXX-XX-0127",
+        "address": "3714 N. Proctor Street, Tacoma, WA 98407"
+    },
+    "caseType": "MVA",
+    "phase": "Disbursement",
+    "attorney": "Atty. Marcus Reyes",
+    "caseManager": "Priya Natarajan",
+    "dateOfLoss": "02/27/2026",
+    "sol": "02/27/2029",
+    "target": "$ 25,000.00",
+    "narrative": "Hit head-on by a driver who crossed the center line. The at-fault driver had only the $25,000 minimum limits, and Tricia has no UIM coverage. Her own PIP paid first, then her health plan. Settled for $ 25,000.00 (BI $ 25,000.00, Cascade Mutual Insurance). The file is with the Closing Specialist: verify every balance and lien, request reductions, then the closing statement and the disbursement.",
+    "injury": {
+        "primary": "Fractured right wrist (surgery recommended but not yet done)",
+        "details": "Fractured right wrist (surgery recommended but not yet done), cervical strain."
+    },
+    "health": {
+        "carrier": "Olympic Health Cooperative",
+        "memberId": "MBR-26902826",
+        "group": ""
+    },
+    "bi": [
+        {
+            "holder": "Brent Holloway",
+            "carrier": "Cascade Mutual Insurance",
+            "policy": "",
+            "claim": "CMI-26-77412",
+            "adjuster": "Lena Ostrowski",
+            "contact": "",
+            "liability": "Yes",
+            "limits": ""
+        }
+    ],
+    "pipum": [
+        {
+            "type": "PIP",
+            "holder": "Tricia Nguyen",
+            "carrier": "Puget Sound Auto Insurance",
+            "policy": "",
+            "claim": "",
+            "adjuster": "",
+            "contact": "",
+            "limits": "$ 10,000.00"
+        }
+    ],
+    "liens": [
+        {
+            "type": "HI Subro",
+            "entity": "Olympic Health Cooperative — Recovery",
+            "file": "OLYMPIC-902826",
+            "amount": "$ 1,020.00",
+            "status": "Confirmed (lien letter received)",
+            "notes": "Olympic Health Cooperative paid $1,020.00 for care related to the 02/27/2026 accident after PIP was exhausted, and asserts its right of reimbursement."
+        },
+        {
+            "type": "Funding",
+            "entity": "Sound Capital Plaintiff Funding",
+            "file": "SOUND-902826",
+            "amount": "$ 1,530.00",
+            "status": "Confirmed (lien letter received)",
+            "notes": "Sound Capital Plaintiff Funding advanced $1,200.00 to Tricia Nguyen on 05/05/2026. The payoff grows monthly and is good only through the date stated on it."
+        }
+    ],
+    "facilities": [
+        {
+            "name": "Rainier Valley Medical Center",
+            "specialty": "Emergency Hospital",
+            "phone": "",
+            "email": "billing@rainiervalleymed.example",
+            "dates": "02/27/2026",
+            "status": "Discharged",
+            "charges": "$ 5,550.00"
+        },
+        {
+            "name": "Narrows Physical Therapy",
+            "specialty": "Physical Therapy (PT)",
+            "phone": "",
+            "email": "billing@narrowspt.example",
+            "dates": "03/16/2026 – 07/24/2026",
+            "status": "Discharged",
+            "charges": "$ 4,550.00"
+        },
+        {
+            "name": "Puyallup Imaging Center",
+            "specialty": "MRI / Imaging",
+            "phone": "",
+            "email": "billing@puyallupimaging.example",
+            "dates": "03/30/2026",
+            "status": "Discharged",
+            "charges": "$ 3,600.00"
+        }
+    ],
+    "chrono": [],
+    "treatmentNotes": "Treatment complete. Bills, ledgers and lien letters are in the Doc Hub.",
+    "lit": null,
+    "finance": [
+        {
+            "date": "08/26/2026",
+            "staff": "Case Manager",
+            "desc": "Collision report",
+            "amount": "$ 10.50"
+        },
+        {
+            "date": "08/26/2026",
+            "staff": "Case Manager",
+            "desc": "Medical records & billing requests",
+            "amount": "$ 412.00"
+        },
+        {
+            "date": "08/26/2026",
+            "staff": "Case Manager",
+            "desc": "Postage & certified mail",
+            "amount": "$ 97.50"
+        }
+    ],
+    "docs": [
+        {
+            "cat": "Case Files",
+            "summary": "Settlement release (BI), Cascade Mutual Insurance, claim CMI-26-77412: $ 25,000.00, dated 08/26/2026. Executed copy in the file."
+        },
+        {
+            "cat": "Case Files",
+            "summary": "Retainer agreement: attorney fee 33⅓%. Settled before suit: the pre-suit tier."
+        },
+        {
+            "cat": "Invoices",
+            "summary": "PIP payment log, Puget Sound Auto Insurance (PIP): 4 payments, $ 10,000.00 of the $ 10,000.00 limit."
+        },
+        {
+            "cat": "Bills",
+            "summary": "Rainier Valley Medical Center: itemized statement as of 04/02/2026, DOS 02/27/2026. Balance shown: $ 5,550.00."
+        },
+        {
+            "cat": "Bills",
+            "summary": "Narrows Physical Therapy: itemized statement, DOS 03/16/2026 – 07/24/2026. Balance shown: $ 250.00."
+        },
+        {
+            "cat": "Bills",
+            "summary": "Puyallup Imaging Center: itemized statement, DOS 03/30/2026. Balance shown: $ 0.00."
+        },
+        {
+            "cat": "Invoices",
+            "summary": "Olympic Health Cooperative — Recovery: lien letter: $ 1,020.00."
+        },
+        {
+            "cat": "Invoices",
+            "summary": "Sound Capital Plaintiff Funding: payoff letter, good through 07/31/2026: $ 1,530.00."
+        },
+        {
+            "cat": "Case Files",
+            "summary": "Case cost ledger: Collision report $ 10.50 · Medical records & billing requests $ 412.00 · Postage & certified mail $ 97.50. Total $ 520.00."
+        }
+    ],
+    "notes": [
+        {
+            "date": "08/26/2026",
+            "staff": "Lead Attorney",
+            "text": "Settled for $ 25,000.00. Sent to the Closing Specialist: verify every balance and lien against the documents on file, request updated bills and payoffs, request reductions, then prepare the closing statement for the client."
+        }
+    ],
+    "tasks": [
+        {
+            "date": "08/26/2026",
+            "staff": "Lien Negotiator",
+            "text": "Verify every balance and lien; update the Liens tab with each confirmed or final amount; log each request and answer as a Note."
+        }
+    ],
+    "key": [
+        "PIP paid first and is exhausted at its $10,000.00 limit (Rainier $4,100.00, Puyallup $2,300.00, Narrows $3,600.00); the health plan paid only after. Rainier's statement on file (04/02/2026) predates the PIP payment: its balance is $1,450.00, not $5,550.00 (reduced to $1,000.00).",
+        "Washington's made-whole rule: Olympic is a fully insured Washington plan, and a $25,000.00 limits tender didn't make Tricia whole (the attorney's memo values the claim far higher, and her wrist surgery is still to come). The plan's lien is waived to $0.00, with the attorney's made-whole letter. A one-third reduction would leave money on the table.",
+        "Narrows' last $250.00 is waived ($0.00), and Puyallup's balance is $0.00 (PIP and the plan paid it, the rest written off).",
+        "The surgery still to come: tell the attorney before closing. Future care isn't paid from this settlement unless the client is told and decides.",
+        "Sound Capital's payoff on file expired 07/31/2026: updated payoff $1,640.00."
+    ],
+    "reception": {
+        "verify": "Tricia Nguyen · DOB 04/30/1995 · 3714 N. Proctor Street or SSN last 4 (0127).",
+        "calls": [
+            {
+                "from": "Tricia Nguyen (client)",
+                "ask": "\"When is my check ready?\"",
+                "handle": "Verify. The case is in disbursement: the Closing Specialist is confirming the liens and balances, then the closing statement goes to the client to review and sign. No date promised. Message the Lien Negotiator (Rosa Delgado, ext 341)."
+            },
+            {
+                "from": "Sound Capital Plaintiff Funding",
+                "ask": "\"We need our payoff on this file. When are you paying?\"",
+                "handle": "Route to Rosa Delgado, Lien Negotiator (ext 341). Payoffs and lien letters go in writing; nothing about the settlement amount is shared by the front desk."
+            }
+        ]
     }
 }
 ];
