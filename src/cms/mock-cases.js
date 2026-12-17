@@ -7839,6 +7839,1871 @@ const MOCK_CASES = [
             }
         ]
     }
+},
+/* ============================================================
+   🩺 Med Sum & Demand files (MC-77 … MC-82): one per Med Sum & Demand trainee, the same file as their Practice Lab
+   case (medsumanddemandtraining practice-lab, written by its .github/scripts/md-cases.mjs). Treatment complete, records and
+   bills on file, the demand being prepared. MC-77 is Dana Whitfield's, the class example the lessons use.
+   ============================================================ */
+{
+    "id": "MC-77",
+    "caseNumber": "LSH-2026-MVA-904101",
+    "level": "Intermediate",
+    "programs": [
+        "md"
+    ],
+    "summary": "Treatment complete, demand being prepared. Dana Whitfield's file was handed to the Demand Specialist on 10/05/2026: records and bills are on file. Whitfield v. Mercer.",
+    "client": {
+        "name": "Dana Whitfield",
+        "phone": "(555) 284-0193",
+        "email": "dana.whitfield@mail.example",
+        "dob": "06/11/1991",
+        "ssn": "XXX-XX-4400",
+        "address": "418 Larkspur Lane, Lakeside",
+        "emergency": {
+            "name": "",
+            "phone": "",
+            "relationship": ""
+        },
+        "employment": {
+            "status": "Employed",
+            "employer": "Lakeside Unified School District",
+            "title": "Instructional aide",
+            "wage": "$28.00/hr"
+        }
+    },
+    "caseType": "MVA",
+    "phase": "Pending Demand",
+    "attorney": "Atty. Bennett",
+    "caseManager": "Marcus Webb",
+    "dateOfLoss": "03/15/2026",
+    "sol": "03/15/2028",
+    "target": "",
+    "narrative": "Rear-end collision: Dana Whitfield was stopped at a red light at Oak St & 5th Ave when Grant Mercer struck her vehicle. Grant Mercer was cited for Following Too Closely. Keystone Mutual accepted liability.",
+    "injury": {
+        "primary": "Cervical strain; C5-6 disc protrusion with right C6 radiculopathy",
+        "parts": "Neck, right arm",
+        "type": "Spine / disc",
+        "surgery": "No",
+        "details": "Chiropractic, MRI, orthopedic consult, a cervical epidural steroid injection; at MMI with future injections recommended."
+    },
+    "police": {
+        "agency": "Lakeside PD",
+        "number": "LPD-26-031477",
+        "officer": "",
+        "narrative": "Rear-end collision at Oak St & 5th Ave. Driver 2 (Grant Mercer) cited for Following Too Closely."
+    },
+    "health": {
+        "carrier": "BlueHarbor Health",
+        "memberId": "",
+        "group": ""
+    },
+    "bi": [
+        {
+            "holder": "Grant Mercer",
+            "carrier": "Keystone Mutual Insurance Co.",
+            "policy": "",
+            "claim": "KM-26-0418823",
+            "adjuster": "Tom Reyes",
+            "contact": "(555) 410-7720",
+            "liability": "Yes",
+            "limits": "$100,000 per person / $300,000 per occurrence"
+        }
+    ],
+    "pipum": [
+        {
+            "type": "PIP",
+            "holder": "Dana Whitfield",
+            "carrier": "Summit Ridge Insurance",
+            "policy": "",
+            "claim": "PIP-7781-26",
+            "adjuster": "",
+            "contact": "",
+            "limits": "$ 2,500.00 (exhausted)"
+        }
+    ],
+    "liens": [
+        {
+            "type": "Medical Lien",
+            "entity": "Harbor Spine & Chiropractic",
+            "file": "",
+            "amount": "$ 5,760.00",
+            "status": "Unconfirmed",
+            "notes": "Treating on a letter of protection."
+        },
+        {
+            "type": "Medical Lien",
+            "entity": "Bayside Pain Management",
+            "file": "",
+            "amount": "$ 4,325.00",
+            "status": "Unconfirmed",
+            "notes": "Treating on a letter of protection."
+        },
+        {
+            "type": "Medical Lien",
+            "entity": "Clearview Imaging",
+            "file": "",
+            "amount": "$ 1,020.00",
+            "status": "Unconfirmed",
+            "notes": ""
+        },
+        {
+            "type": "HI Subro",
+            "entity": "BlueHarbor Health",
+            "file": "BH-R-55102",
+            "amount": "$ 2,575.00",
+            "status": "Confirmed (lien letter received)",
+            "notes": ""
+        }
+    ],
+    "facilities": [
+        {
+            "name": "Riverside Medical Center",
+            "specialty": "Emergency Hospital",
+            "phone": "",
+            "email": "records@riversidemedicalcenter.example",
+            "dates": "03/14/2026 – 03/14/2026",
+            "status": "Discharged",
+            "charges": "$ 4,850.00"
+        },
+        {
+            "name": "Riverside Emergency Physicians",
+            "specialty": "EMC",
+            "phone": "",
+            "email": "records@riversideemergencyphysicians.example",
+            "dates": "03/14/2026 – 03/14/2026",
+            "status": "Discharged",
+            "charges": "$ 1,120.00"
+        },
+        {
+            "name": "Harbor Spine & Chiropractic",
+            "specialty": "Chiro",
+            "phone": "",
+            "email": "records@harborspinechiropractic.example",
+            "dates": "01/08/2025 – 05/14/2026",
+            "status": "Discharged",
+            "charges": "$ 6,045.00"
+        },
+        {
+            "name": "Clearview Imaging",
+            "specialty": "MRI / Imaging",
+            "phone": "",
+            "email": "records@clearviewimaging.example",
+            "dates": "03/30/2026 – 04/02/2026",
+            "status": "Discharged",
+            "charges": "$ 4,800.00"
+        },
+        {
+            "name": "Summit Orthopedic Associates",
+            "specialty": "Ortho",
+            "phone": "",
+            "email": "records@summitorthopedicassociates.example",
+            "dates": "04/20/2026 – 08/21/2026",
+            "status": "Discharged",
+            "charges": "$ 975.00"
+        },
+        {
+            "name": "Northgate Family Practice",
+            "specialty": "Other",
+            "specialtyOther": "Primary care",
+            "phone": "",
+            "email": "records@northgatefamilypractice.example",
+            "dates": "05/02/2026 – 05/02/2026",
+            "status": "Discharged",
+            "charges": "$ 275.00"
+        },
+        {
+            "name": "Bayside Pain Management",
+            "specialty": "Pain Management",
+            "phone": "",
+            "email": "records@baysidepainmanagement.example",
+            "dates": "06/26/2026 – 07/10/2026",
+            "status": "Discharged",
+            "charges": "$ 4,325.00"
+        }
+    ],
+    "chrono": [
+        {
+            "dos": [
+                "03/14/2026"
+            ],
+            "facility": "Riverside Medical Center",
+            "next": "",
+            "notes": "Riverside Medical Center ED"
+        },
+        {
+            "dos": [
+                "03/17/2026"
+            ],
+            "facility": "Harbor Spine & Chiropractic",
+            "next": "",
+            "notes": "Harbor Spine initial exam (plan 3x/week × 8 weeks)"
+        },
+        {
+            "dos": [
+                "03/30/2026"
+            ],
+            "facility": "Clearview Imaging",
+            "next": "",
+            "notes": "Clearview MRI: 3 mm central disc protrusion at C5-6"
+        },
+        {
+            "dos": [
+                "03/31/2026"
+            ],
+            "facility": "Harbor Spine & Chiropractic",
+            "next": "",
+            "notes": "Harbor Spine re-evaluation, RTW 04/03"
+        },
+        {
+            "dos": [
+                "04/20/2026"
+            ],
+            "facility": "Summit Orthopedic Associates",
+            "next": "",
+            "notes": "Summit consult: Dx C5-6 protrusion, right C6 radiculopathy; causation"
+        },
+        {
+            "dos": [
+                "05/14/2026"
+            ],
+            "facility": "Harbor Spine & Chiropractic",
+            "next": "",
+            "notes": "Harbor Spine discharge (24 visits; childcare)"
+        },
+        {
+            "dos": [
+                "06/26/2026"
+            ],
+            "facility": "Bayside Pain Management",
+            "next": "",
+            "notes": "Bayside evaluation (continuing, worsening symptoms)"
+        },
+        {
+            "dos": [
+                "07/10/2026"
+            ],
+            "facility": "Bayside Pain Management",
+            "next": "",
+            "notes": "Cervical ESI C5-6, pain 6/10 → 2/10"
+        },
+        {
+            "dos": [
+                "08/21/2026"
+            ],
+            "facility": "Summit Orthopedic Associates",
+            "next": "",
+            "notes": "Summit follow-up: MMI, future care 2 ESIs × $3,900"
+        }
+    ],
+    "treatmentNotes": "Treatment complete: at MMI. Records and bills from every provider are on file.",
+    "lit": null,
+    "finance": [],
+    "docs": [
+        {
+            "cat": "Intake Documents",
+            "summary": "Intake summary and retainer. The intake's date of incident is 03/15/2026."
+        },
+        {
+            "cat": "Police Report",
+            "summary": "Lakeside PD report LPD-26-031477, with the scene photos."
+        },
+        {
+            "cat": "Case Files",
+            "summary": "Keystone Mutual: liability acceptance and the policy limits letter. Summit Ridge PIP payment log; BlueHarbor Health reimbursement notice."
+        },
+        {
+            "cat": "Medical Records",
+            "summary": "Records from every provider: Riverside Medical Center, Riverside Emergency Physicians, Harbor Spine & Chiropractic, Clearview Imaging, Summit Orthopedic Associates, Northgate Family Practice, Bayside Pain Management."
+        },
+        {
+            "cat": "Bills",
+            "summary": "Bills and ledgers from every provider (Bayside Pain Management sent a balance-due statement only), and the Corner Pharmacy receipt."
+        },
+        {
+            "cat": "Others",
+            "summary": "Wage verification from Lakeside Unified School District, and Dana's signed impact statement."
+        }
+    ],
+    "notes": [
+        {
+            "date": "10/05/2026",
+            "staff": "Case Manager",
+            "text": "Treatment phase closed. Everything is on file. Handed to the Demand Specialist for the medsum and the demand."
+        }
+    ],
+    "reception": {
+        "verify": "Dana Whitfield · DOB 06/11/1991 · 418 Larkspur Lane or SSN last 4 (4400).",
+        "calls": [
+            {
+                "from": "Dana Whitfield (client)",
+                "ask": "\"Has my demand gone out yet? How much will I get?\"",
+                "handle": "Verify. Treatment is complete and the demand is being prepared. No amounts and no dates promised. Message the Demand Specialist (Sam Whitaker, ext 331)."
+            },
+            {
+                "from": "Tom Reyes, Keystone Mutual adjuster",
+                "ask": "\"Checking on the demand for claim KM-26-0418823. When should we expect it?\"",
+                "handle": "Take a message for Sam Whitaker, Demand Specialist (ext 331). The front desk does not discuss the injuries, the bills or a number."
+            }
+        ]
+    },
+    "tasks": [
+        {
+            "date": "10/05/2026",
+            "staff": "Demand Specialist",
+            "text": "Medical summary, bills itemization and the demand to Keystone Mutual this week (Attorney Bennett sets the number)."
+        }
+    ]
+},
+{
+    "id": "MC-78",
+    "caseNumber": "LSH-2026-MVA-904218",
+    "level": "Intermediate",
+    "programs": [
+        "md"
+    ],
+    "summary": "Treatment complete, demand being prepared. Nora Castellanos's file was handed to the Demand Specialist on 10/19/2026: records and bills are on file. Castellanos v. Hollis.",
+    "client": {
+        "name": "Nora Castellanos",
+        "phone": "(555) 731-0448",
+        "email": "nora.castellanos@mail.example",
+        "dob": "06/11/1991",
+        "ssn": "XXX-XX-4537",
+        "address": "2207 Willowbrook Drive, Fairhaven",
+        "emergency": {
+            "name": "",
+            "phone": "",
+            "relationship": ""
+        },
+        "employment": {
+            "status": "Employed",
+            "employer": "Fairhaven Unified School District",
+            "title": "Instructional aide",
+            "wage": "$30.80/hr"
+        }
+    },
+    "caseType": "MVA",
+    "phase": "Pending Demand",
+    "attorney": "Atty. Bennett",
+    "caseManager": "Marcus Webb",
+    "dateOfLoss": "03/29/2026",
+    "sol": "03/29/2028",
+    "target": "",
+    "narrative": "Rear-end collision: Nora Castellanos was stopped at a red light at Cedar St & 3rd Ave when Derek Hollis struck her vehicle. Derek Hollis was cited for Following Too Closely. Pinecrest Mutual accepted liability.",
+    "injury": {
+        "primary": "Cervical strain; C5-6 disc protrusion with right C6 radiculopathy",
+        "parts": "Neck, right arm",
+        "type": "Spine / disc",
+        "surgery": "No",
+        "details": "Chiropractic, MRI, orthopedic consult, a cervical epidural steroid injection; at MMI with future injections recommended."
+    },
+    "police": {
+        "agency": "Fairhaven PD",
+        "number": "FPD-26-044812",
+        "officer": "",
+        "narrative": "Rear-end collision at Cedar St & 3rd Ave. Driver 2 (Derek Hollis) cited for Following Too Closely."
+    },
+    "health": {
+        "carrier": "Northwind Health",
+        "memberId": "",
+        "group": ""
+    },
+    "bi": [
+        {
+            "holder": "Derek Hollis",
+            "carrier": "Pinecrest Mutual Insurance Co.",
+            "policy": "",
+            "claim": "PM-26-0527741",
+            "adjuster": "Paul Kemper",
+            "contact": "(555) 410-8834",
+            "liability": "Yes",
+            "limits": "$110,000 per person / $330,000 per occurrence"
+        }
+    ],
+    "pipum": [
+        {
+            "type": "PIP",
+            "holder": "Nora Castellanos",
+            "carrier": "Granite Ridge Insurance",
+            "policy": "",
+            "claim": "PIP-6624-26",
+            "adjuster": "",
+            "contact": "",
+            "limits": "$ 2,750.00 (exhausted)"
+        }
+    ],
+    "liens": [
+        {
+            "type": "Medical Lien",
+            "entity": "Cornerstone Spine & Chiropractic",
+            "file": "",
+            "amount": "$ 6,336.00",
+            "status": "Unconfirmed",
+            "notes": "Treating on a letter of protection."
+        },
+        {
+            "type": "Medical Lien",
+            "entity": "Seacliff Pain Management",
+            "file": "",
+            "amount": "$ 4,757.50",
+            "status": "Unconfirmed",
+            "notes": "Treating on a letter of protection."
+        },
+        {
+            "type": "Medical Lien",
+            "entity": "Brightline Imaging",
+            "file": "",
+            "amount": "$ 1,122.00",
+            "status": "Unconfirmed",
+            "notes": ""
+        },
+        {
+            "type": "HI Subro",
+            "entity": "Northwind Health",
+            "file": "BH-R-55102",
+            "amount": "$ 2,832.50",
+            "status": "Confirmed (lien letter received)",
+            "notes": ""
+        }
+    ],
+    "facilities": [
+        {
+            "name": "Fairhaven General Hospital",
+            "specialty": "Emergency Hospital",
+            "phone": "",
+            "email": "records@fairhavengeneralhospital.example",
+            "dates": "03/28/2026 – 03/28/2026",
+            "status": "Discharged",
+            "charges": "$ 5,335.00"
+        },
+        {
+            "name": "Fairhaven Emergency Physicians",
+            "specialty": "EMC",
+            "phone": "",
+            "email": "records@fairhavenemergencyphysicians.example",
+            "dates": "03/28/2026 – 03/28/2026",
+            "status": "Discharged",
+            "charges": "$ 1,232.00"
+        },
+        {
+            "name": "Cornerstone Spine & Chiropractic",
+            "specialty": "Chiro",
+            "phone": "",
+            "email": "records@cornerstonespinechiropractic.example",
+            "dates": "01/08/2025 – 05/28/2026",
+            "status": "Discharged",
+            "charges": "$ 6,649.50"
+        },
+        {
+            "name": "Brightline Imaging",
+            "specialty": "MRI / Imaging",
+            "phone": "",
+            "email": "records@brightlineimaging.example",
+            "dates": "04/13/2026 – 04/16/2026",
+            "status": "Discharged",
+            "charges": "$ 5,280.00"
+        },
+        {
+            "name": "Westridge Orthopedic Associates",
+            "specialty": "Ortho",
+            "phone": "",
+            "email": "records@westridgeorthopedicassociates.example",
+            "dates": "05/04/2026 – 09/04/2026",
+            "status": "Discharged",
+            "charges": "$ 1,072.50"
+        },
+        {
+            "name": "Elmwood Family Practice",
+            "specialty": "Other",
+            "specialtyOther": "Primary care",
+            "phone": "",
+            "email": "records@elmwoodfamilypractice.example",
+            "dates": "05/16/2026 – 05/16/2026",
+            "status": "Discharged",
+            "charges": "$ 302.50"
+        },
+        {
+            "name": "Seacliff Pain Management",
+            "specialty": "Pain Management",
+            "phone": "",
+            "email": "records@seacliffpainmanagement.example",
+            "dates": "07/10/2026 – 07/24/2026",
+            "status": "Discharged",
+            "charges": "$ 4,757.50"
+        }
+    ],
+    "chrono": [
+        {
+            "dos": [
+                "03/28/2026"
+            ],
+            "facility": "Fairhaven General Hospital",
+            "next": "",
+            "notes": "Fairhaven General Hospital ED"
+        },
+        {
+            "dos": [
+                "03/31/2026"
+            ],
+            "facility": "Cornerstone Spine & Chiropractic",
+            "next": "",
+            "notes": "Cornerstone Spine initial exam (plan 3x/week × 8 weeks)"
+        },
+        {
+            "dos": [
+                "04/13/2026"
+            ],
+            "facility": "Brightline Imaging",
+            "next": "",
+            "notes": "Brightline MRI: 3 mm central disc protrusion at C5-6"
+        },
+        {
+            "dos": [
+                "04/14/2026"
+            ],
+            "facility": "Cornerstone Spine & Chiropractic",
+            "next": "",
+            "notes": "Cornerstone Spine re-evaluation, RTW 04/17"
+        },
+        {
+            "dos": [
+                "05/04/2026"
+            ],
+            "facility": "Westridge Orthopedic Associates",
+            "next": "",
+            "notes": "Westridge consult: Dx C5-6 protrusion, right C6 radiculopathy; causation"
+        },
+        {
+            "dos": [
+                "05/28/2026"
+            ],
+            "facility": "Cornerstone Spine & Chiropractic",
+            "next": "",
+            "notes": "Cornerstone Spine discharge (24 visits; childcare)"
+        },
+        {
+            "dos": [
+                "07/10/2026"
+            ],
+            "facility": "Seacliff Pain Management",
+            "next": "",
+            "notes": "Seacliff evaluation (continuing, worsening symptoms)"
+        },
+        {
+            "dos": [
+                "07/24/2026"
+            ],
+            "facility": "Seacliff Pain Management",
+            "next": "",
+            "notes": "Cervical ESI C5-6, pain 6/10 → 2/10"
+        },
+        {
+            "dos": [
+                "09/04/2026"
+            ],
+            "facility": "Westridge Orthopedic Associates",
+            "next": "",
+            "notes": "Westridge follow-up: MMI, future care 2 ESIs × $4,290"
+        }
+    ],
+    "treatmentNotes": "Treatment complete: at MMI. Records and bills from every provider are on file.",
+    "lit": null,
+    "finance": [],
+    "docs": [
+        {
+            "cat": "Intake Documents",
+            "summary": "Intake summary and retainer. The intake's date of incident is 03/29/2026."
+        },
+        {
+            "cat": "Police Report",
+            "summary": "Fairhaven PD report FPD-26-044812, with the scene photos."
+        },
+        {
+            "cat": "Case Files",
+            "summary": "Pinecrest Mutual: liability acceptance and the policy limits letter. Granite Ridge PIP payment log; Northwind Health reimbursement notice."
+        },
+        {
+            "cat": "Medical Records",
+            "summary": "Records from every provider: Fairhaven General Hospital, Fairhaven Emergency Physicians, Cornerstone Spine & Chiropractic, Brightline Imaging, Westridge Orthopedic Associates, Elmwood Family Practice, Seacliff Pain Management."
+        },
+        {
+            "cat": "Bills",
+            "summary": "Bills and ledgers from every provider (Seacliff Pain Management sent a balance-due statement only), and the Main Street Pharmacy receipt."
+        },
+        {
+            "cat": "Others",
+            "summary": "Wage verification from Fairhaven Unified School District, and Nora's signed impact statement."
+        }
+    ],
+    "notes": [
+        {
+            "date": "10/19/2026",
+            "staff": "Case Manager",
+            "text": "Treatment phase closed. Everything is on file. Handed to the Demand Specialist for the medsum and the demand."
+        }
+    ],
+    "reception": {
+        "verify": "Nora Castellanos · DOB 06/11/1991 · 2207 Willowbrook Drive or SSN last 4 (4537).",
+        "calls": [
+            {
+                "from": "Nora Castellanos (client)",
+                "ask": "\"Has my demand gone out yet? How much will I get?\"",
+                "handle": "Verify. Treatment is complete and the demand is being prepared. No amounts and no dates promised. Message the Demand Specialist (Sam Whitaker, ext 331)."
+            },
+            {
+                "from": "Paul Kemper, Pinecrest Mutual adjuster",
+                "ask": "\"Checking on the demand for claim PM-26-0527741. When should we expect it?\"",
+                "handle": "Take a message for Sam Whitaker, Demand Specialist (ext 331). The front desk does not discuss the injuries, the bills or a number."
+            }
+        ]
+    },
+    "tasks": [
+        {
+            "date": "10/19/2026",
+            "staff": "Demand Specialist",
+            "text": "Medical summary, bills itemization and the demand to Pinecrest Mutual this week (Attorney Bennett sets the number)."
+        }
+    ]
+},
+{
+    "id": "MC-79",
+    "caseNumber": "LSH-2026-MVA-904335",
+    "level": "Intermediate",
+    "programs": [
+        "md"
+    ],
+    "summary": "Treatment complete, demand being prepared. Leah Brennan's file was handed to the Demand Specialist on 11/02/2026: records and bills are on file. Brennan v. Strand.",
+    "client": {
+        "name": "Leah Brennan",
+        "phone": "(555) 642-1180",
+        "email": "leah.brennan@mail.example",
+        "dob": "06/11/1991",
+        "ssn": "XXX-XX-4674",
+        "address": "77 Thistle Court, Millbrook",
+        "emergency": {
+            "name": "",
+            "phone": "",
+            "relationship": ""
+        },
+        "employment": {
+            "status": "Employed",
+            "employer": "Millbrook Unified School District",
+            "title": "Instructional aide",
+            "wage": "$25.20/hr"
+        }
+    },
+    "caseType": "MVA",
+    "phase": "Pending Demand",
+    "attorney": "Atty. Bennett",
+    "caseManager": "Marcus Webb",
+    "dateOfLoss": "04/12/2026",
+    "sol": "04/12/2028",
+    "target": "",
+    "narrative": "Rear-end collision: Leah Brennan was stopped at a red light at Maple Ave & 9th St when Kevin Strand struck her vehicle. Kevin Strand was cited for Following Too Closely. Ironwood Casualty accepted liability.",
+    "injury": {
+        "primary": "Cervical strain; C5-6 disc protrusion with right C6 radiculopathy",
+        "parts": "Neck, right arm",
+        "type": "Spine / disc",
+        "surgery": "No",
+        "details": "Chiropractic, MRI, orthopedic consult, a cervical epidural steroid injection; at MMI with future injections recommended."
+    },
+    "police": {
+        "agency": "Millbrook PD",
+        "number": "MPD-26-052230",
+        "officer": "",
+        "narrative": "Rear-end collision at Maple Ave & 9th St. Driver 2 (Kevin Strand) cited for Following Too Closely."
+    },
+    "health": {
+        "carrier": "Crestline Health",
+        "memberId": "",
+        "group": ""
+    },
+    "bi": [
+        {
+            "holder": "Kevin Strand",
+            "carrier": "Ironwood Casualty Insurance Co.",
+            "policy": "",
+            "claim": "IC-26-0391156",
+            "adjuster": "Paul Danvers",
+            "contact": "(555) 410-6612",
+            "liability": "Yes",
+            "limits": "$90,000 per person / $270,000 per occurrence"
+        }
+    ],
+    "pipum": [
+        {
+            "type": "PIP",
+            "holder": "Leah Brennan",
+            "carrier": "Fairway Mutual Insurance",
+            "policy": "",
+            "claim": "PIP-5530-26",
+            "adjuster": "",
+            "contact": "",
+            "limits": "$ 2,250.00 (exhausted)"
+        }
+    ],
+    "liens": [
+        {
+            "type": "Medical Lien",
+            "entity": "Alder Spine & Chiropractic",
+            "file": "",
+            "amount": "$ 5,184.00",
+            "status": "Unconfirmed",
+            "notes": "Treating on a letter of protection."
+        },
+        {
+            "type": "Medical Lien",
+            "entity": "Tidewater Pain Management",
+            "file": "",
+            "amount": "$ 3,892.50",
+            "status": "Unconfirmed",
+            "notes": "Treating on a letter of protection."
+        },
+        {
+            "type": "Medical Lien",
+            "entity": "Northstar Imaging",
+            "file": "",
+            "amount": "$ 918.00",
+            "status": "Unconfirmed",
+            "notes": ""
+        },
+        {
+            "type": "HI Subro",
+            "entity": "Crestline Health",
+            "file": "BH-R-55102",
+            "amount": "$ 2,317.50",
+            "status": "Confirmed (lien letter received)",
+            "notes": ""
+        }
+    ],
+    "facilities": [
+        {
+            "name": "Millbrook Regional Medical Center",
+            "specialty": "Emergency Hospital",
+            "phone": "",
+            "email": "records@millbrookregionalmedicalcenter.example",
+            "dates": "04/11/2026 – 04/11/2026",
+            "status": "Discharged",
+            "charges": "$ 4,365.00"
+        },
+        {
+            "name": "Millbrook Emergency Physicians",
+            "specialty": "EMC",
+            "phone": "",
+            "email": "records@millbrookemergencyphysicians.example",
+            "dates": "04/11/2026 – 04/11/2026",
+            "status": "Discharged",
+            "charges": "$ 1,008.00"
+        },
+        {
+            "name": "Alder Spine & Chiropractic",
+            "specialty": "Chiro",
+            "phone": "",
+            "email": "records@alderspinechiropractic.example",
+            "dates": "01/08/2025 – 06/11/2026",
+            "status": "Discharged",
+            "charges": "$ 5,440.50"
+        },
+        {
+            "name": "Northstar Imaging",
+            "specialty": "MRI / Imaging",
+            "phone": "",
+            "email": "records@northstarimaging.example",
+            "dates": "04/27/2026 – 04/30/2026",
+            "status": "Discharged",
+            "charges": "$ 4,320.00"
+        },
+        {
+            "name": "Ridgeview Orthopedic Associates",
+            "specialty": "Ortho",
+            "phone": "",
+            "email": "records@ridgevieworthopedicassociates.example",
+            "dates": "05/18/2026 – 09/18/2026",
+            "status": "Discharged",
+            "charges": "$ 877.50"
+        },
+        {
+            "name": "Oakridge Family Practice",
+            "specialty": "Other",
+            "specialtyOther": "Primary care",
+            "phone": "",
+            "email": "records@oakridgefamilypractice.example",
+            "dates": "05/30/2026 – 05/30/2026",
+            "status": "Discharged",
+            "charges": "$ 247.50"
+        },
+        {
+            "name": "Tidewater Pain Management",
+            "specialty": "Pain Management",
+            "phone": "",
+            "email": "records@tidewaterpainmanagement.example",
+            "dates": "07/24/2026 – 08/07/2026",
+            "status": "Discharged",
+            "charges": "$ 3,892.50"
+        }
+    ],
+    "chrono": [
+        {
+            "dos": [
+                "04/11/2026"
+            ],
+            "facility": "Millbrook Regional Medical Center",
+            "next": "",
+            "notes": "Millbrook Regional Medical Center ED"
+        },
+        {
+            "dos": [
+                "04/14/2026"
+            ],
+            "facility": "Alder Spine & Chiropractic",
+            "next": "",
+            "notes": "Alder Spine initial exam (plan 3x/week × 8 weeks)"
+        },
+        {
+            "dos": [
+                "04/27/2026"
+            ],
+            "facility": "Northstar Imaging",
+            "next": "",
+            "notes": "Northstar MRI: 3 mm central disc protrusion at C5-6"
+        },
+        {
+            "dos": [
+                "04/28/2026"
+            ],
+            "facility": "Alder Spine & Chiropractic",
+            "next": "",
+            "notes": "Alder Spine re-evaluation, RTW 05/01"
+        },
+        {
+            "dos": [
+                "05/18/2026"
+            ],
+            "facility": "Ridgeview Orthopedic Associates",
+            "next": "",
+            "notes": "Ridgeview consult: Dx C5-6 protrusion, right C6 radiculopathy; causation"
+        },
+        {
+            "dos": [
+                "06/11/2026"
+            ],
+            "facility": "Alder Spine & Chiropractic",
+            "next": "",
+            "notes": "Alder Spine discharge (24 visits; childcare)"
+        },
+        {
+            "dos": [
+                "07/24/2026"
+            ],
+            "facility": "Tidewater Pain Management",
+            "next": "",
+            "notes": "Tidewater evaluation (continuing, worsening symptoms)"
+        },
+        {
+            "dos": [
+                "08/07/2026"
+            ],
+            "facility": "Tidewater Pain Management",
+            "next": "",
+            "notes": "Cervical ESI C5-6, pain 6/10 → 2/10"
+        },
+        {
+            "dos": [
+                "09/18/2026"
+            ],
+            "facility": "Ridgeview Orthopedic Associates",
+            "next": "",
+            "notes": "Ridgeview follow-up: MMI, future care 2 ESIs × $3,510"
+        }
+    ],
+    "treatmentNotes": "Treatment complete: at MMI. Records and bills from every provider are on file.",
+    "lit": null,
+    "finance": [],
+    "docs": [
+        {
+            "cat": "Intake Documents",
+            "summary": "Intake summary and retainer. The intake's date of incident is 04/12/2026."
+        },
+        {
+            "cat": "Police Report",
+            "summary": "Millbrook PD report MPD-26-052230, with the scene photos."
+        },
+        {
+            "cat": "Case Files",
+            "summary": "Ironwood Casualty: liability acceptance and the policy limits letter. Fairway Mutual PIP payment log; Crestline Health reimbursement notice."
+        },
+        {
+            "cat": "Medical Records",
+            "summary": "Records from every provider: Millbrook Regional Medical Center, Millbrook Emergency Physicians, Alder Spine & Chiropractic, Northstar Imaging, Ridgeview Orthopedic Associates, Oakridge Family Practice, Tidewater Pain Management."
+        },
+        {
+            "cat": "Bills",
+            "summary": "Bills and ledgers from every provider (Tidewater Pain Management sent a balance-due statement only), and the Village Pharmacy receipt."
+        },
+        {
+            "cat": "Others",
+            "summary": "Wage verification from Millbrook Unified School District, and Leah's signed impact statement."
+        }
+    ],
+    "notes": [
+        {
+            "date": "11/02/2026",
+            "staff": "Case Manager",
+            "text": "Treatment phase closed. Everything is on file. Handed to the Demand Specialist for the medsum and the demand."
+        }
+    ],
+    "reception": {
+        "verify": "Leah Brennan · DOB 06/11/1991 · 77 Thistle Court or SSN last 4 (4674).",
+        "calls": [
+            {
+                "from": "Leah Brennan (client)",
+                "ask": "\"Has my demand gone out yet? How much will I get?\"",
+                "handle": "Verify. Treatment is complete and the demand is being prepared. No amounts and no dates promised. Message the Demand Specialist (Sam Whitaker, ext 331)."
+            },
+            {
+                "from": "Paul Danvers, Ironwood Casualty adjuster",
+                "ask": "\"Checking on the demand for claim IC-26-0391156. When should we expect it?\"",
+                "handle": "Take a message for Sam Whitaker, Demand Specialist (ext 331). The front desk does not discuss the injuries, the bills or a number."
+            }
+        ]
+    },
+    "tasks": [
+        {
+            "date": "11/02/2026",
+            "staff": "Demand Specialist",
+            "text": "Medical summary, bills itemization and the demand to Ironwood Casualty this week (Attorney Bennett sets the number)."
+        }
+    ]
+},
+{
+    "id": "MC-80",
+    "caseNumber": "LSH-2026-MVA-904452",
+    "level": "Intermediate",
+    "programs": [
+        "md"
+    ],
+    "summary": "Treatment complete, demand being prepared. Tamika Rhodes's file was handed to the Demand Specialist on 09/21/2026: records and bills are on file. Rhodes v. Lindqvist.",
+    "client": {
+        "name": "Tamika Rhodes",
+        "phone": "(555) 518-2276",
+        "email": "tamika.rhodes@mail.example",
+        "dob": "06/11/1991",
+        "ssn": "XXX-XX-4811",
+        "address": "15 Juniper Way, Glenwood",
+        "emergency": {
+            "name": "",
+            "phone": "",
+            "relationship": ""
+        },
+        "employment": {
+            "status": "Employed",
+            "employer": "Glenwood Unified School District",
+            "title": "Instructional aide",
+            "wage": "$33.60/hr"
+        }
+    },
+    "caseType": "MVA",
+    "phase": "Pending Demand",
+    "attorney": "Atty. Bennett",
+    "caseManager": "Marcus Webb",
+    "dateOfLoss": "03/01/2026",
+    "sol": "03/01/2028",
+    "target": "",
+    "narrative": "Rear-end collision: Tamika Rhodes was stopped at a red light at Pine St & 2nd Ave when Brian Lindqvist struck her vehicle. Brian Lindqvist was cited for Following Too Closely. Meridian Shield accepted liability.",
+    "injury": {
+        "primary": "Cervical strain; C5-6 disc protrusion with right C6 radiculopathy",
+        "parts": "Neck, right arm",
+        "type": "Spine / disc",
+        "surgery": "No",
+        "details": "Chiropractic, MRI, orthopedic consult, a cervical epidural steroid injection; at MMI with future injections recommended."
+    },
+    "police": {
+        "agency": "Glenwood PD",
+        "number": "GPD-26-029915",
+        "officer": "",
+        "narrative": "Rear-end collision at Pine St & 2nd Ave. Driver 2 (Brian Lindqvist) cited for Following Too Closely."
+    },
+    "health": {
+        "carrier": "Cedarpoint Health",
+        "memberId": "",
+        "group": ""
+    },
+    "bi": [
+        {
+            "holder": "Brian Lindqvist",
+            "carrier": "Meridian Shield Insurance Co.",
+            "policy": "",
+            "claim": "MS-26-0288409",
+            "adjuster": "Gary Holt",
+            "contact": "(555) 410-5097",
+            "liability": "Yes",
+            "limits": "$120,000 per person / $360,000 per occurrence"
+        }
+    ],
+    "pipum": [
+        {
+            "type": "PIP",
+            "holder": "Tamika Rhodes",
+            "carrier": "Bluestem Insurance",
+            "policy": "",
+            "claim": "PIP-4417-26",
+            "adjuster": "",
+            "contact": "",
+            "limits": "$ 3,000.00 (exhausted)"
+        }
+    ],
+    "liens": [
+        {
+            "type": "Medical Lien",
+            "entity": "Pathway Spine & Chiropractic",
+            "file": "",
+            "amount": "$ 6,912.00",
+            "status": "Unconfirmed",
+            "notes": "Treating on a letter of protection."
+        },
+        {
+            "type": "Medical Lien",
+            "entity": "Stonebridge Pain Management",
+            "file": "",
+            "amount": "$ 5,190.00",
+            "status": "Unconfirmed",
+            "notes": "Treating on a letter of protection."
+        },
+        {
+            "type": "Medical Lien",
+            "entity": "Vista Imaging",
+            "file": "",
+            "amount": "$ 1,224.00",
+            "status": "Unconfirmed",
+            "notes": ""
+        },
+        {
+            "type": "HI Subro",
+            "entity": "Cedarpoint Health",
+            "file": "BH-R-55102",
+            "amount": "$ 3,090.00",
+            "status": "Confirmed (lien letter received)",
+            "notes": ""
+        }
+    ],
+    "facilities": [
+        {
+            "name": "Glenwood Memorial Hospital",
+            "specialty": "Emergency Hospital",
+            "phone": "",
+            "email": "records@glenwoodmemorialhospital.example",
+            "dates": "02/28/2026 – 02/28/2026",
+            "status": "Discharged",
+            "charges": "$ 5,820.00"
+        },
+        {
+            "name": "Glenwood Emergency Physicians",
+            "specialty": "EMC",
+            "phone": "",
+            "email": "records@glenwoodemergencyphysicians.example",
+            "dates": "02/28/2026 – 02/28/2026",
+            "status": "Discharged",
+            "charges": "$ 1,344.00"
+        },
+        {
+            "name": "Pathway Spine & Chiropractic",
+            "specialty": "Chiro",
+            "phone": "",
+            "email": "records@pathwayspinechiropractic.example",
+            "dates": "01/08/2025 – 04/30/2026",
+            "status": "Discharged",
+            "charges": "$ 7,254.00"
+        },
+        {
+            "name": "Vista Imaging",
+            "specialty": "MRI / Imaging",
+            "phone": "",
+            "email": "records@vistaimaging.example",
+            "dates": "03/16/2026 – 03/19/2026",
+            "status": "Discharged",
+            "charges": "$ 5,760.00"
+        },
+        {
+            "name": "Crescent Orthopedic Associates",
+            "specialty": "Ortho",
+            "phone": "",
+            "email": "records@crescentorthopedicassociates.example",
+            "dates": "04/06/2026 – 08/07/2026",
+            "status": "Discharged",
+            "charges": "$ 1,170.00"
+        },
+        {
+            "name": "Birchwood Family Practice",
+            "specialty": "Other",
+            "specialtyOther": "Primary care",
+            "phone": "",
+            "email": "records@birchwoodfamilypractice.example",
+            "dates": "04/18/2026 – 04/18/2026",
+            "status": "Discharged",
+            "charges": "$ 330.00"
+        },
+        {
+            "name": "Stonebridge Pain Management",
+            "specialty": "Pain Management",
+            "phone": "",
+            "email": "records@stonebridgepainmanagement.example",
+            "dates": "06/12/2026 – 06/26/2026",
+            "status": "Discharged",
+            "charges": "$ 5,190.00"
+        }
+    ],
+    "chrono": [
+        {
+            "dos": [
+                "02/28/2026"
+            ],
+            "facility": "Glenwood Memorial Hospital",
+            "next": "",
+            "notes": "Glenwood Memorial Hospital ED"
+        },
+        {
+            "dos": [
+                "03/03/2026"
+            ],
+            "facility": "Pathway Spine & Chiropractic",
+            "next": "",
+            "notes": "Pathway Spine initial exam (plan 3x/week × 8 weeks)"
+        },
+        {
+            "dos": [
+                "03/16/2026"
+            ],
+            "facility": "Vista Imaging",
+            "next": "",
+            "notes": "Vista MRI: 3 mm central disc protrusion at C5-6"
+        },
+        {
+            "dos": [
+                "03/17/2026"
+            ],
+            "facility": "Pathway Spine & Chiropractic",
+            "next": "",
+            "notes": "Pathway Spine re-evaluation, RTW 03/20"
+        },
+        {
+            "dos": [
+                "04/06/2026"
+            ],
+            "facility": "Crescent Orthopedic Associates",
+            "next": "",
+            "notes": "Crescent consult: Dx C5-6 protrusion, right C6 radiculopathy; causation"
+        },
+        {
+            "dos": [
+                "04/30/2026"
+            ],
+            "facility": "Pathway Spine & Chiropractic",
+            "next": "",
+            "notes": "Pathway Spine discharge (24 visits; childcare)"
+        },
+        {
+            "dos": [
+                "06/12/2026"
+            ],
+            "facility": "Stonebridge Pain Management",
+            "next": "",
+            "notes": "Stonebridge evaluation (continuing, worsening symptoms)"
+        },
+        {
+            "dos": [
+                "06/26/2026"
+            ],
+            "facility": "Stonebridge Pain Management",
+            "next": "",
+            "notes": "Cervical ESI C5-6, pain 6/10 → 2/10"
+        },
+        {
+            "dos": [
+                "08/07/2026"
+            ],
+            "facility": "Crescent Orthopedic Associates",
+            "next": "",
+            "notes": "Crescent follow-up: MMI, future care 2 ESIs × $4,680"
+        }
+    ],
+    "treatmentNotes": "Treatment complete: at MMI. Records and bills from every provider are on file.",
+    "lit": null,
+    "finance": [],
+    "docs": [
+        {
+            "cat": "Intake Documents",
+            "summary": "Intake summary and retainer. The intake's date of incident is 03/01/2026."
+        },
+        {
+            "cat": "Police Report",
+            "summary": "Glenwood PD report GPD-26-029915, with the scene photos."
+        },
+        {
+            "cat": "Case Files",
+            "summary": "Meridian Shield: liability acceptance and the policy limits letter. Bluestem PIP payment log; Cedarpoint Health reimbursement notice."
+        },
+        {
+            "cat": "Medical Records",
+            "summary": "Records from every provider: Glenwood Memorial Hospital, Glenwood Emergency Physicians, Pathway Spine & Chiropractic, Vista Imaging, Crescent Orthopedic Associates, Birchwood Family Practice, Stonebridge Pain Management."
+        },
+        {
+            "cat": "Bills",
+            "summary": "Bills and ledgers from every provider (Stonebridge Pain Management sent a balance-due statement only), and the Hilltop Pharmacy receipt."
+        },
+        {
+            "cat": "Others",
+            "summary": "Wage verification from Glenwood Unified School District, and Tamika's signed impact statement."
+        }
+    ],
+    "notes": [
+        {
+            "date": "09/21/2026",
+            "staff": "Case Manager",
+            "text": "Treatment phase closed. Everything is on file. Handed to the Demand Specialist for the medsum and the demand."
+        }
+    ],
+    "reception": {
+        "verify": "Tamika Rhodes · DOB 06/11/1991 · 15 Juniper Way or SSN last 4 (4811).",
+        "calls": [
+            {
+                "from": "Tamika Rhodes (client)",
+                "ask": "\"Has my demand gone out yet? How much will I get?\"",
+                "handle": "Verify. Treatment is complete and the demand is being prepared. No amounts and no dates promised. Message the Demand Specialist (Sam Whitaker, ext 331)."
+            },
+            {
+                "from": "Gary Holt, Meridian Shield adjuster",
+                "ask": "\"Checking on the demand for claim MS-26-0288409. When should we expect it?\"",
+                "handle": "Take a message for Sam Whitaker, Demand Specialist (ext 331). The front desk does not discuss the injuries, the bills or a number."
+            }
+        ]
+    },
+    "tasks": [
+        {
+            "date": "09/21/2026",
+            "staff": "Demand Specialist",
+            "text": "Medical summary, bills itemization and the demand to Meridian Shield this week (Attorney Bennett sets the number)."
+        }
+    ]
+},
+{
+    "id": "MC-81",
+    "caseNumber": "LSH-2026-MVA-904569",
+    "level": "Intermediate",
+    "programs": [
+        "md"
+    ],
+    "summary": "Treatment complete, demand being prepared. Erin Valdez's file was handed to the Demand Specialist on 11/16/2026: records and bills are on file. Valdez v. Penn.",
+    "client": {
+        "name": "Erin Valdez",
+        "phone": "(555) 863-4402",
+        "email": "erin.valdez@mail.example",
+        "dob": "06/11/1991",
+        "ssn": "XXX-XX-4948",
+        "address": "903 Heron Bay Road, Brookfield",
+        "emergency": {
+            "name": "",
+            "phone": "",
+            "relationship": ""
+        },
+        "employment": {
+            "status": "Employed",
+            "employer": "Brookfield Unified School District",
+            "title": "Instructional aide",
+            "wage": "$36.40/hr"
+        }
+    },
+    "caseType": "MVA",
+    "phase": "Pending Demand",
+    "attorney": "Atty. Bennett",
+    "caseManager": "Marcus Webb",
+    "dateOfLoss": "04/26/2026",
+    "sol": "04/26/2028",
+    "target": "",
+    "narrative": "Rear-end collision: Erin Valdez was stopped at a red light at Elm St & 7th Ave when Travis Penn struck her vehicle. Travis Penn was cited for Following Too Closely. Copperline Mutual accepted liability.",
+    "injury": {
+        "primary": "Cervical strain; C5-6 disc protrusion with right C6 radiculopathy",
+        "parts": "Neck, right arm",
+        "type": "Spine / disc",
+        "surgery": "No",
+        "details": "Chiropractic, MRI, orthopedic consult, a cervical epidural steroid injection; at MMI with future injections recommended."
+    },
+    "police": {
+        "agency": "Brookfield PD",
+        "number": "BPD-26-061905",
+        "officer": "",
+        "narrative": "Rear-end collision at Elm St & 7th Ave. Driver 2 (Travis Penn) cited for Following Too Closely."
+    },
+    "health": {
+        "carrier": "Sunpath Health",
+        "memberId": "",
+        "group": ""
+    },
+    "bi": [
+        {
+            "holder": "Travis Penn",
+            "carrier": "Copperline Mutual Insurance Co.",
+            "policy": "",
+            "claim": "CL-26-0610374",
+            "adjuster": "Victor Lam",
+            "contact": "(555) 410-3381",
+            "liability": "Yes",
+            "limits": "$130,000 per person / $390,000 per occurrence"
+        }
+    ],
+    "pipum": [
+        {
+            "type": "PIP",
+            "holder": "Erin Valdez",
+            "carrier": "Hartwell Insurance",
+            "policy": "",
+            "claim": "PIP-8206-26",
+            "adjuster": "",
+            "contact": "",
+            "limits": "$ 3,250.00 (exhausted)"
+        }
+    ],
+    "liens": [
+        {
+            "type": "Medical Lien",
+            "entity": "Willow Creek Spine & Chiropractic",
+            "file": "",
+            "amount": "$ 7,488.00",
+            "status": "Unconfirmed",
+            "notes": "Treating on a letter of protection."
+        },
+        {
+            "type": "Medical Lien",
+            "entity": "Meadowlark Pain Management",
+            "file": "",
+            "amount": "$ 5,622.50",
+            "status": "Unconfirmed",
+            "notes": "Treating on a letter of protection."
+        },
+        {
+            "type": "Medical Lien",
+            "entity": "Horizon Imaging",
+            "file": "",
+            "amount": "$ 1,326.00",
+            "status": "Unconfirmed",
+            "notes": ""
+        },
+        {
+            "type": "HI Subro",
+            "entity": "Sunpath Health",
+            "file": "BH-R-55102",
+            "amount": "$ 3,347.50",
+            "status": "Confirmed (lien letter received)",
+            "notes": ""
+        }
+    ],
+    "facilities": [
+        {
+            "name": "Brookfield Community Hospital",
+            "specialty": "Emergency Hospital",
+            "phone": "",
+            "email": "records@brookfieldcommunityhospital.example",
+            "dates": "04/25/2026 – 04/25/2026",
+            "status": "Discharged",
+            "charges": "$ 6,305.00"
+        },
+        {
+            "name": "Brookfield Emergency Physicians",
+            "specialty": "EMC",
+            "phone": "",
+            "email": "records@brookfieldemergencyphysicians.example",
+            "dates": "04/25/2026 – 04/25/2026",
+            "status": "Discharged",
+            "charges": "$ 1,456.00"
+        },
+        {
+            "name": "Willow Creek Spine & Chiropractic",
+            "specialty": "Chiro",
+            "phone": "",
+            "email": "records@willowcreekspinechiropractic.example",
+            "dates": "01/08/2025 – 06/25/2026",
+            "status": "Discharged",
+            "charges": "$ 7,858.50"
+        },
+        {
+            "name": "Horizon Imaging",
+            "specialty": "MRI / Imaging",
+            "phone": "",
+            "email": "records@horizonimaging.example",
+            "dates": "05/11/2026 – 05/14/2026",
+            "status": "Discharged",
+            "charges": "$ 6,240.00"
+        },
+        {
+            "name": "Granite Peak Orthopedic Associates",
+            "specialty": "Ortho",
+            "phone": "",
+            "email": "records@granitepeakorthopedicassociates.example",
+            "dates": "06/01/2026 – 10/02/2026",
+            "status": "Discharged",
+            "charges": "$ 1,267.50"
+        },
+        {
+            "name": "Ashford Family Practice",
+            "specialty": "Other",
+            "specialtyOther": "Primary care",
+            "phone": "",
+            "email": "records@ashfordfamilypractice.example",
+            "dates": "06/13/2026 – 06/13/2026",
+            "status": "Discharged",
+            "charges": "$ 357.50"
+        },
+        {
+            "name": "Meadowlark Pain Management",
+            "specialty": "Pain Management",
+            "phone": "",
+            "email": "records@meadowlarkpainmanagement.example",
+            "dates": "08/07/2026 – 08/21/2026",
+            "status": "Discharged",
+            "charges": "$ 5,622.50"
+        }
+    ],
+    "chrono": [
+        {
+            "dos": [
+                "04/25/2026"
+            ],
+            "facility": "Brookfield Community Hospital",
+            "next": "",
+            "notes": "Brookfield Community Hospital ED"
+        },
+        {
+            "dos": [
+                "04/28/2026"
+            ],
+            "facility": "Willow Creek Spine & Chiropractic",
+            "next": "",
+            "notes": "Willow Creek Spine initial exam (plan 3x/week × 8 weeks)"
+        },
+        {
+            "dos": [
+                "05/11/2026"
+            ],
+            "facility": "Horizon Imaging",
+            "next": "",
+            "notes": "Horizon MRI: 3 mm central disc protrusion at C5-6"
+        },
+        {
+            "dos": [
+                "05/12/2026"
+            ],
+            "facility": "Willow Creek Spine & Chiropractic",
+            "next": "",
+            "notes": "Willow Creek Spine re-evaluation, RTW 05/15"
+        },
+        {
+            "dos": [
+                "06/01/2026"
+            ],
+            "facility": "Granite Peak Orthopedic Associates",
+            "next": "",
+            "notes": "Granite Peak consult: Dx C5-6 protrusion, right C6 radiculopathy; causation"
+        },
+        {
+            "dos": [
+                "06/25/2026"
+            ],
+            "facility": "Willow Creek Spine & Chiropractic",
+            "next": "",
+            "notes": "Willow Creek Spine discharge (24 visits; childcare)"
+        },
+        {
+            "dos": [
+                "08/07/2026"
+            ],
+            "facility": "Meadowlark Pain Management",
+            "next": "",
+            "notes": "Meadowlark evaluation (continuing, worsening symptoms)"
+        },
+        {
+            "dos": [
+                "08/21/2026"
+            ],
+            "facility": "Meadowlark Pain Management",
+            "next": "",
+            "notes": "Cervical ESI C5-6, pain 6/10 → 2/10"
+        },
+        {
+            "dos": [
+                "10/02/2026"
+            ],
+            "facility": "Granite Peak Orthopedic Associates",
+            "next": "",
+            "notes": "Granite Peak follow-up: MMI, future care 2 ESIs × $5,070"
+        }
+    ],
+    "treatmentNotes": "Treatment complete: at MMI. Records and bills from every provider are on file.",
+    "lit": null,
+    "finance": [],
+    "docs": [
+        {
+            "cat": "Intake Documents",
+            "summary": "Intake summary and retainer. The intake's date of incident is 04/26/2026."
+        },
+        {
+            "cat": "Police Report",
+            "summary": "Brookfield PD report BPD-26-061905, with the scene photos."
+        },
+        {
+            "cat": "Case Files",
+            "summary": "Copperline Mutual: liability acceptance and the policy limits letter. Hartwell PIP payment log; Sunpath Health reimbursement notice."
+        },
+        {
+            "cat": "Medical Records",
+            "summary": "Records from every provider: Brookfield Community Hospital, Brookfield Emergency Physicians, Willow Creek Spine & Chiropractic, Horizon Imaging, Granite Peak Orthopedic Associates, Ashford Family Practice, Meadowlark Pain Management."
+        },
+        {
+            "cat": "Bills",
+            "summary": "Bills and ledgers from every provider (Meadowlark Pain Management sent a balance-due statement only), and the Neighborhood Pharmacy receipt."
+        },
+        {
+            "cat": "Others",
+            "summary": "Wage verification from Brookfield Unified School District, and Erin's signed impact statement."
+        }
+    ],
+    "notes": [
+        {
+            "date": "11/16/2026",
+            "staff": "Case Manager",
+            "text": "Treatment phase closed. Everything is on file. Handed to the Demand Specialist for the medsum and the demand."
+        }
+    ],
+    "reception": {
+        "verify": "Erin Valdez · DOB 06/11/1991 · 903 Heron Bay Road or SSN last 4 (4948).",
+        "calls": [
+            {
+                "from": "Erin Valdez (client)",
+                "ask": "\"Has my demand gone out yet? How much will I get?\"",
+                "handle": "Verify. Treatment is complete and the demand is being prepared. No amounts and no dates promised. Message the Demand Specialist (Sam Whitaker, ext 331)."
+            },
+            {
+                "from": "Victor Lam, Copperline Mutual adjuster",
+                "ask": "\"Checking on the demand for claim CL-26-0610374. When should we expect it?\"",
+                "handle": "Take a message for Sam Whitaker, Demand Specialist (ext 331). The front desk does not discuss the injuries, the bills or a number."
+            }
+        ]
+    },
+    "tasks": [
+        {
+            "date": "11/16/2026",
+            "staff": "Demand Specialist",
+            "text": "Medical summary, bills itemization and the demand to Copperline Mutual this week (Attorney Bennett sets the number)."
+        }
+    ]
+},
+{
+    "id": "MC-82",
+    "caseNumber": "LSH-2026-MVA-904686",
+    "level": "Intermediate",
+    "programs": [
+        "md"
+    ],
+    "summary": "Treatment complete, demand being prepared. Grace Holloway's file was handed to the Demand Specialist on 09/28/2026: records and bills are on file. Holloway v. Kessler.",
+    "client": {
+        "name": "Grace Holloway",
+        "phone": "(555) 207-9915",
+        "email": "grace.holloway@mail.example",
+        "dob": "06/11/1991",
+        "ssn": "XXX-XX-5085",
+        "address": "48 Aspen Hollow, Ridgefield",
+        "emergency": {
+            "name": "",
+            "phone": "",
+            "relationship": ""
+        },
+        "employment": {
+            "status": "Employed",
+            "employer": "Ridgefield Unified School District",
+            "title": "Instructional aide",
+            "wage": "$22.40/hr"
+        }
+    },
+    "caseType": "MVA",
+    "phase": "Pending Demand",
+    "attorney": "Atty. Bennett",
+    "caseManager": "Marcus Webb",
+    "dateOfLoss": "03/08/2026",
+    "sol": "03/08/2028",
+    "target": "",
+    "narrative": "Rear-end collision: Grace Holloway was stopped at a red light at Walnut St & 4th Ave when Martin Kessler struck her vehicle. Martin Kessler was cited for Following Too Closely. Silverlake General accepted liability.",
+    "injury": {
+        "primary": "Cervical strain; C5-6 disc protrusion with right C6 radiculopathy",
+        "parts": "Neck, right arm",
+        "type": "Spine / disc",
+        "surgery": "No",
+        "details": "Chiropractic, MRI, orthopedic consult, a cervical epidural steroid injection; at MMI with future injections recommended."
+    },
+    "police": {
+        "agency": "Ridgefield PD",
+        "number": "RPD-26-038821",
+        "officer": "",
+        "narrative": "Rear-end collision at Walnut St & 4th Ave. Driver 2 (Martin Kessler) cited for Following Too Closely."
+    },
+    "health": {
+        "carrier": "Bridgeway Health",
+        "memberId": "",
+        "group": ""
+    },
+    "bi": [
+        {
+            "holder": "Martin Kessler",
+            "carrier": "Silverlake General Insurance Co.",
+            "policy": "",
+            "claim": "SG-26-0472290",
+            "adjuster": "Neil Barrow",
+            "contact": "(555) 410-2256",
+            "liability": "Yes",
+            "limits": "$80,000 per person / $240,000 per occurrence"
+        }
+    ],
+    "pipum": [
+        {
+            "type": "PIP",
+            "holder": "Grace Holloway",
+            "carrier": "Redwood Valley Insurance",
+            "policy": "",
+            "claim": "PIP-3398-26",
+            "adjuster": "",
+            "contact": "",
+            "limits": "$ 2,000.00 (exhausted)"
+        }
+    ],
+    "liens": [
+        {
+            "type": "Medical Lien",
+            "entity": "Foothill Spine & Chiropractic",
+            "file": "",
+            "amount": "$ 4,608.00",
+            "status": "Unconfirmed",
+            "notes": "Treating on a letter of protection."
+        },
+        {
+            "type": "Medical Lien",
+            "entity": "Harmony Pain Management",
+            "file": "",
+            "amount": "$ 3,460.00",
+            "status": "Unconfirmed",
+            "notes": "Treating on a letter of protection."
+        },
+        {
+            "type": "Medical Lien",
+            "entity": "Westlake Imaging",
+            "file": "",
+            "amount": "$ 816.00",
+            "status": "Unconfirmed",
+            "notes": ""
+        },
+        {
+            "type": "HI Subro",
+            "entity": "Bridgeway Health",
+            "file": "BH-R-55102",
+            "amount": "$ 2,060.00",
+            "status": "Confirmed (lien letter received)",
+            "notes": ""
+        }
+    ],
+    "facilities": [
+        {
+            "name": "Ridgefield Medical Center",
+            "specialty": "Emergency Hospital",
+            "phone": "",
+            "email": "records@ridgefieldmedicalcenter.example",
+            "dates": "03/07/2026 – 03/07/2026",
+            "status": "Discharged",
+            "charges": "$ 3,880.00"
+        },
+        {
+            "name": "Ridgefield Emergency Physicians",
+            "specialty": "EMC",
+            "phone": "",
+            "email": "records@ridgefieldemergencyphysicians.example",
+            "dates": "03/07/2026 – 03/07/2026",
+            "status": "Discharged",
+            "charges": "$ 896.00"
+        },
+        {
+            "name": "Foothill Spine & Chiropractic",
+            "specialty": "Chiro",
+            "phone": "",
+            "email": "records@foothillspinechiropractic.example",
+            "dates": "01/08/2025 – 05/07/2026",
+            "status": "Discharged",
+            "charges": "$ 4,836.00"
+        },
+        {
+            "name": "Westlake Imaging",
+            "specialty": "MRI / Imaging",
+            "phone": "",
+            "email": "records@westlakeimaging.example",
+            "dates": "03/23/2026 – 03/26/2026",
+            "status": "Discharged",
+            "charges": "$ 3,840.00"
+        },
+        {
+            "name": "Valley Orthopedic Associates",
+            "specialty": "Ortho",
+            "phone": "",
+            "email": "records@valleyorthopedicassociates.example",
+            "dates": "04/13/2026 – 08/14/2026",
+            "status": "Discharged",
+            "charges": "$ 780.00"
+        },
+        {
+            "name": "Parkside Family Practice",
+            "specialty": "Other",
+            "specialtyOther": "Primary care",
+            "phone": "",
+            "email": "records@parksidefamilypractice.example",
+            "dates": "04/25/2026 – 04/25/2026",
+            "status": "Discharged",
+            "charges": "$ 220.00"
+        },
+        {
+            "name": "Harmony Pain Management",
+            "specialty": "Pain Management",
+            "phone": "",
+            "email": "records@harmonypainmanagement.example",
+            "dates": "06/19/2026 – 07/03/2026",
+            "status": "Discharged",
+            "charges": "$ 3,460.00"
+        }
+    ],
+    "chrono": [
+        {
+            "dos": [
+                "03/07/2026"
+            ],
+            "facility": "Ridgefield Medical Center",
+            "next": "",
+            "notes": "Ridgefield Medical Center ED"
+        },
+        {
+            "dos": [
+                "03/10/2026"
+            ],
+            "facility": "Foothill Spine & Chiropractic",
+            "next": "",
+            "notes": "Foothill Spine initial exam (plan 3x/week × 8 weeks)"
+        },
+        {
+            "dos": [
+                "03/23/2026"
+            ],
+            "facility": "Westlake Imaging",
+            "next": "",
+            "notes": "Westlake MRI: 3 mm central disc protrusion at C5-6"
+        },
+        {
+            "dos": [
+                "03/24/2026"
+            ],
+            "facility": "Foothill Spine & Chiropractic",
+            "next": "",
+            "notes": "Foothill Spine re-evaluation, RTW 03/27"
+        },
+        {
+            "dos": [
+                "04/13/2026"
+            ],
+            "facility": "Valley Orthopedic Associates",
+            "next": "",
+            "notes": "Valley consult: Dx C5-6 protrusion, right C6 radiculopathy; causation"
+        },
+        {
+            "dos": [
+                "05/07/2026"
+            ],
+            "facility": "Foothill Spine & Chiropractic",
+            "next": "",
+            "notes": "Foothill Spine discharge (24 visits; childcare)"
+        },
+        {
+            "dos": [
+                "06/19/2026"
+            ],
+            "facility": "Harmony Pain Management",
+            "next": "",
+            "notes": "Harmony evaluation (continuing, worsening symptoms)"
+        },
+        {
+            "dos": [
+                "07/03/2026"
+            ],
+            "facility": "Harmony Pain Management",
+            "next": "",
+            "notes": "Cervical ESI C5-6, pain 6/10 → 2/10"
+        },
+        {
+            "dos": [
+                "08/14/2026"
+            ],
+            "facility": "Valley Orthopedic Associates",
+            "next": "",
+            "notes": "Valley follow-up: MMI, future care 2 ESIs × $3,120"
+        }
+    ],
+    "treatmentNotes": "Treatment complete: at MMI. Records and bills from every provider are on file.",
+    "lit": null,
+    "finance": [],
+    "docs": [
+        {
+            "cat": "Intake Documents",
+            "summary": "Intake summary and retainer. The intake's date of incident is 03/08/2026."
+        },
+        {
+            "cat": "Police Report",
+            "summary": "Ridgefield PD report RPD-26-038821, with the scene photos."
+        },
+        {
+            "cat": "Case Files",
+            "summary": "Silverlake General: liability acceptance and the policy limits letter. Redwood Valley PIP payment log; Bridgeway Health reimbursement notice."
+        },
+        {
+            "cat": "Medical Records",
+            "summary": "Records from every provider: Ridgefield Medical Center, Ridgefield Emergency Physicians, Foothill Spine & Chiropractic, Westlake Imaging, Valley Orthopedic Associates, Parkside Family Practice, Harmony Pain Management."
+        },
+        {
+            "cat": "Bills",
+            "summary": "Bills and ledgers from every provider (Harmony Pain Management sent a balance-due statement only), and the Plaza Pharmacy receipt."
+        },
+        {
+            "cat": "Others",
+            "summary": "Wage verification from Ridgefield Unified School District, and Grace's signed impact statement."
+        }
+    ],
+    "notes": [
+        {
+            "date": "09/28/2026",
+            "staff": "Case Manager",
+            "text": "Treatment phase closed. Everything is on file. Handed to the Demand Specialist for the medsum and the demand."
+        }
+    ],
+    "reception": {
+        "verify": "Grace Holloway · DOB 06/11/1991 · 48 Aspen Hollow or SSN last 4 (5085).",
+        "calls": [
+            {
+                "from": "Grace Holloway (client)",
+                "ask": "\"Has my demand gone out yet? How much will I get?\"",
+                "handle": "Verify. Treatment is complete and the demand is being prepared. No amounts and no dates promised. Message the Demand Specialist (Sam Whitaker, ext 331)."
+            },
+            {
+                "from": "Neil Barrow, Silverlake General adjuster",
+                "ask": "\"Checking on the demand for claim SG-26-0472290. When should we expect it?\"",
+                "handle": "Take a message for Sam Whitaker, Demand Specialist (ext 331). The front desk does not discuss the injuries, the bills or a number."
+            }
+        ]
+    },
+    "tasks": [
+        {
+            "date": "09/28/2026",
+            "staff": "Demand Specialist",
+            "text": "Medical summary, bills itemization and the demand to Silverlake General this week (Attorney Bennett sets the number)."
+        }
+    ]
 }
 ];
 /* =========================================================
