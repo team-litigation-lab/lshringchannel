@@ -652,6 +652,18 @@
   /* ☎ The switchboard, beside the dialer and part of it: the trainer's own line, the other trainers
      who are on, and every phone that's open by batch — with how the next call is placed at its foot. */
   const ONLINE_INLINE = 4;   // more trainees online than this: they go in the 👥 dropdown
+  /* 👥 The dropdown's list fits on the screen: it opens downwards into the room below its row, or upwards when there's
+     more room above (a laptop, the row low on the screen), and scrolls inside itself, never off the foot of the page. */
+  function placePop(o) {
+    const list = o && o.open && o.querySelector('.off-list'); if (!list) return;
+    const r = o.querySelector('summary').getBoundingClientRect(), pad = 12;
+    const below = innerHeight - r.bottom - pad, above = r.top - 80 - pad;   // 80: the top bar
+    const up = below < 300 && above > below;
+    o.classList.toggle('up', up);
+    list.style.maxHeight = Math.max(160, Math.min(460, up ? above : below)) + 'px';
+  }
+  window.addEventListener('resize', () => placePop(document.getElementById('onPop')));
+  window.addEventListener('scroll', () => placePop(document.getElementById('onPop')), { passive: true });
   function renderRoster() {
     const side = U.$('#sideL'); if (!side) return;
     if (!U.$('#roster', side)) {
@@ -683,13 +695,13 @@
       <select class="input" id="batchSel" style="margin-bottom:10px"><option value="">All batches</option>${batches.map((b) => `<option ${b === pick.batch ? 'selected' : ''}>${esc(b)}</option>`).join('')}</select>
       ${!shown.length ? '<div class="empty small">Nobody is online. Trainees open <b>📞 My phone</b> to take calls.</div>'
         : shown.length <= ONLINE_INLINE ? shown.map(row).join('')
-        : `${sel ? row(sel) : ''}<details class="off-pop on-pop" id="onPop" ${C.onOpen ? 'open' : ''}><summary class="on-sum" title="Everyone online: pick a trainee, or 📞 ring them">👥 <b>${shown.length} online</b> · ${avail} available${hands ? ` · ✋ ${hands}` : ''}<span class="spacer"></span><span class="caret">▾</span></summary><div class="off-list">${shown.map(row).join('')}</div></details>`}
+        : `${sel ? row(sel) : ''}<details class="off-pop on-pop" id="onPop" ${C.onOpen ? 'open' : ''}><summary class="on-sum" title="Everyone online: pick a trainee, or 📞 ring them"><span class="on-txt"><b>👥 ${shown.length} online</b><span class="on-sub">${avail} available${hands ? ` · ✋ ${hands} waiting` : ''}</span></span><span class="caret">▾</span></summary><div class="off-list">${shown.map(row).join('')}</div></details>`}
       ${offline.length ? `<details class="off-pop" id="offPop" ${C.offOpen ? 'open' : ''}><summary class="small muted" style="cursor:pointer">${offline.length} offline</summary><div class="off-list">${offline.map((x) => `<div class="tr" style="cursor:default"><span class="led"></span><div><div class="nm" style="font-weight:500">${esc(x.name)}</div><div class="bt">${esc(x.batch)}${x.ext ? ` · ext <span class="mono">${esc(x.ext)}</span>` : ''}${x.last_seen ? ' · seen ' + U.when(x.last_seen) : ''}</div></div></div>`).join('')}</div></details>` : ''}
       ${optionsHTML()}`;
     const off = U.$('#offPop', el);
     if (off) off.addEventListener('toggle', () => { C.offOpen = off.open; });
     const onp = U.$('#onPop', el);
-    if (onp) onp.addEventListener('toggle', () => { C.onOpen = onp.open; });
+    if (onp) { onp.addEventListener('toggle', () => { C.onOpen = onp.open; placePop(onp); }); if (onp.open) placePop(onp); }
     matchHeights();
   }
 
