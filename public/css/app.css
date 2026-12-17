@@ -448,7 +448,11 @@ table.list tr.click:hover td { background: #f8fafc; }
   background: #0a1530; border: 1px solid #22386a; box-shadow: 0 18px 40px -10px rgba(0, 0, 0, .6); }
 /* 👥 A long batch online: the same pop-out, under a summary row that looks like a trainee row */
 .roster details.on-pop { margin-top: 4px; }
-.roster .on-sum { display: flex; align-items: center; gap: 6px; list-style: none; cursor: pointer; padding: 10px 12px; border-radius: 12px; border: 1px solid #22386a; background: rgba(255, 255, 255, .04); color: #e2e8f0; font-size: 14px; }
+.roster .on-sum { display: flex; align-items: center; gap: 8px; list-style: none; cursor: pointer; padding: 10px 12px; border-radius: 12px; border: 1px solid #22386a; background: rgba(255, 255, 255, .04); color: #e2e8f0; font-size: 14px; }
+.roster .on-sum .on-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.roster .on-sum .on-txt b { white-space: nowrap; }
+.roster .on-sum .on-sub { font-size: 12px; color: #94a3b8; }
+.roster details.on-pop.up > .off-list { top: auto; bottom: calc(100% + 6px); }
 .roster .on-sum::-webkit-details-marker { display: none; }
 .roster .on-sum:hover { border-color: var(--orange); }
 .roster .on-sum .caret { transition: transform .15s; }

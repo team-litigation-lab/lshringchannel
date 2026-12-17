@@ -648,6 +648,7 @@ const playCall = async (pg, sid) => {
     const out = { n: App.presence.trainees.length, pop: !!pop, inline: document.querySelectorAll('#roster > .tr[data-tid]').length, gap: gap(), sum: pop ? pop.querySelector('summary').textContent : '' };
     pop.querySelector('summary').click(); await new Promise((r) => setTimeout(r, 200));
     out.listed = document.querySelectorAll('#onPop .off-list .tr[data-tid]').length; out.openGap = gap();
+    const lr = document.querySelector('#onPop .off-list').getBoundingClientRect(); out.onScreen = lr.top >= 0 && lr.bottom <= innerHeight;
     document.querySelector('#onPop .off-list .tr[data-tid="fake3"] .nm').click(); await new Promise((r) => setTimeout(r, 200));
     out.closed = !document.querySelector('#onPop').open; out.picked = (document.querySelector('#roster > .tr.sel') || {}).dataset ? document.querySelector('#roster > .tr.sel').dataset.tid : null;
     App.presence = Object.assign({}, App.presence, { trainees: real }); Console.onPresence();
@@ -656,8 +657,8 @@ const playCall = async (pg, sid) => {
     Console.pick.traineeId = was; Console.pick.dial = dial; Console.onPresence();
     return out;
   });
-  if (!(crowd.pop && crowd.gap <= 2 && crowd.openGap <= 2 && crowd.sum.includes(crowd.n + ' online') && crowd.listed === crowd.n && crowd.closed && crowd.picked === 'fake3' && crowd.back)) throw new Error('A long batch online should go in a dropdown beside an even board: ' + JSON.stringify(crowd));
-  ok(`👥 ${crowd.listed} trainees online go in a dropdown: the board stays the dialer's length, open or closed, and the one picked from it stays in sight`);
+  if (!(crowd.pop && crowd.gap <= 2 && crowd.openGap <= 2 && crowd.sum.includes(crowd.n + ' online') && crowd.listed === crowd.n && crowd.onScreen && crowd.closed && crowd.picked === 'fake3' && crowd.back)) throw new Error('A long batch online should go in a dropdown beside an even board: ' + JSON.stringify(crowd));
+  ok(`👥 ${crowd.listed} trainees online go in a dropdown: the board stays the dialer's length, open or closed, the open list stays on the screen, and the one picked from it stays in sight`);
   // An open call: no script picked. The line key picks the line (Intake), and the trainer improvises the caller.
   await te.route(/lshcasemanagementtraining/, (r) => r.fulfill({ contentType: 'text/html', body: '<!doctype html><title>CMS</title><h1 id="cms">CMS stand-in</h1>' }));
   await tr.click('#dialer [data-line="intake"]');
