@@ -29,5 +29,8 @@ for (const role of ['t', 'a']) {
 const old = await readTokenString(env, await makeToken(env, 't', 'old--b1', 24 * 30));
 const swapped = await readTokenString(env, await renewToken(env, old));
 if (!swapped || Math.abs(swapped.exp - (realNow() + 8 * H)) > 5000) fail('an old 30-day token wasn\'t replaced by an 8-hour one');
-if (await readTokenString(env, (await makeToken(env, 't', 'x', 8)).replace(/.$/, 'A'))) fail('an altered token was accepted');
+// (the last character is swapped for a different one: a signature's last character is one of 16, so writing "A" over it
+// left one token in 16 unchanged, and the check then failed by chance)
+const tok = await makeToken(env, 't', 'x', 8);
+if (await readTokenString(env, tok.slice(0, -1) + (tok.endsWith('A') ? 'E' : 'A'))) fail('an altered token was accepted');
 console.log('✅ Sign-in lifetime: 8 hours with no activity (7 h idle signed in, 9 h idle signed out, renewed with use; trainee and trainer; old long tokens shortened)');
