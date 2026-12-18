@@ -78,8 +78,6 @@ p { margin: 0 0 .7em; }
 .who-pop .dot-on.busy { background: #f59e0b; }
 .who-pop .none { margin: 0 0 6px; font-size: 13px; color: #64748b; }
 .who button { background: transparent; border: 1px solid rgba(255, 255, 255, .25); color: #e2e8f0; border-radius: 8px; padding: 5px 10px; cursor: pointer; }
-.who .hdr-btn { border: 1px solid rgba(255, 255, 255, .25); color: #e2e8f0; border-radius: 8px; padding: 4px 9px; text-decoration: none; line-height: 1.3; }
-.who .hdr-btn:hover { background: rgba(255, 255, 255, .08); }
 .who button.hdr-install { background: linear-gradient(180deg, #fde7b0, #f5c451, #e0a43a); border-color: #e0a43a; color: #1E2340; font-weight: 800; }
 .login form.card.pick { box-shadow: 0 0 0 3px rgba(249, 115, 22, .35); border-color: var(--orange); }
 .netbar { background: var(--amber-soft); color: #7c2d12; text-align: center; padding: 6px; font-size: 13px; font-weight: 600; }
@@ -133,8 +131,6 @@ main:has(#phoneGrid), main:has(#consoleGrid), main:has(.practice-grid) { max-wid
 .btn-danger-soft:hover:not(:disabled) { background: #fef2f2; border-color: #f87171; }
 .btn-green { background: var(--green); border-color: var(--green); color: #fff; }
 .btn-green:hover { background: #15803d; }
-.btn-red { background: var(--red); border-color: var(--red); color: #fff; }
-.btn-red:hover { background: #b91c1c; }
 .btn-ghost { background: transparent; border-color: transparent; }
 .btn-sm { padding: 5px 10px; font-size: 13px; border-radius: 8px; }
 .btn-lg { padding: 12px 20px; font-size: 16px; }
@@ -205,7 +201,6 @@ table.list tr.click:hover td { background: #f8fafc; }
 .deck .btn-primary { background: var(--orange); border-color: var(--orange); color: #fff; box-shadow: 0 6px 18px -6px rgba(249, 115, 22, .7); }
 .deck .btn-primary:hover { background: #ea580c; border-color: #ea580c; }
 .deck .btn-green { background: var(--green); border-color: var(--green); color: #fff; }
-.deck .btn-red { background: var(--red); border-color: var(--red); color: #fff; }
 .deck .card { background: rgba(255, 255, 255, .04); border-color: #22386a; color: #cbd5e1; box-shadow: none; }
 .deck .note-box, .deck .warn-box { background: rgba(249, 115, 22, .1); border-color: rgba(249, 115, 22, .45); color: #fde2c8; }
 .deck table td, .deck table th { border-color: #22386a; color: #cbd5e1; }
@@ -309,10 +304,6 @@ table.list tr.click:hover td { background: #f8fafc; }
 .dev-hint b { color: #94a3b8; font-weight: 600; }
 .dev-foot { display: flex; align-items: center; gap: 10px; margin-top: 14px; font-size: 12px; color: #94a3b8; padding: 0 4px; }
 .dev-foot input[type=range] { flex: 1; accent-color: var(--orange); }
-.dev-status { display: flex; gap: 6px; margin-top: 12px; }
-.dev-status button { flex: 1; border: 1px solid #22386a; background: transparent; color: #94a3b8; padding: 7px; border-radius: 10px; cursor: pointer; font-weight: 600; font-size: 13px; }
-.dev-status button.on { background: #0f3d2a; border-color: #166534; color: #86efac; }
-.dev-status button.on.away { background: #3f2a06; border-color: #92400e; color: #fcd34d; }
 .dev-msg { margin-top: 12px; background: rgba(255, 255, 255, .06); border-radius: 12px; padding: 10px 12px; font-size: 13px; color: #cbd5e1; }
 .dev-msg b { color: #fff; }
 .dev-msg.coach { background: #083344; color: #a5f3fc; }
@@ -518,7 +509,6 @@ table.list tr.click:hover td { background: #f8fafc; }
 .my-line .nm { font-weight: 700; font-size: 14px; }
 .my-line .bt { font-size: 12px; color: var(--muted); }
 .side-h { text-transform: uppercase; letter-spacing: .5px; font-weight: 700; margin: 12px 0 4px; }
-.side-card { margin: 0; }
 /* how the next call is placed, at the foot of the switchboard beside the dialer */
 .board-opts { flex: none; margin-top: auto; padding-top: 16px; border-top: 1px solid var(--orange); }
 .board-opts .side-h:first-child { margin-top: 4px; }
@@ -630,18 +620,12 @@ a.dev-btn:hover { color: #fff; }
 .line-keys button:hover { color: #fff; } .line-keys button.on { background: #22386a; color: #fff; box-shadow: inset 0 -2px 0 var(--orange); }
 .callers { display: grid; grid-template-columns: repeat(auto-fill, minmax(380px, 1fr)); gap: 8px; margin-top: 12px; }
 @media (max-width: 560px) { .callers { grid-template-columns: minmax(0, 1fr); } }
-.callers .scen.open .cav { background: #0f766e; font-size: 16px; }
-.callers .scen.open.sel .cav { background: var(--orange); }
 .callers .scen { flex-direction: row; align-items: center; gap: 12px; padding: 9px 12px; }
-.callers .scen .cav { flex: none; width: 34px; height: 34px; border-radius: 50%; background: var(--navy); color: #fff; display: grid; place-items: center; font-size: 12px; font-weight: 700; letter-spacing: .5px; }
-.callers .scen.sel .cav { background: var(--orange); }
-.callers .scen .cbody { flex: 1; min-width: 0; }
 .callers .scen h4 { font-size: 14px; } .callers .scen p { font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .callers .scen .meta { flex: none; justify-content: flex-end; }
 /* a line per call, the title and its badges */
 .callers.compact { grid-template-columns: minmax(0, 1fr); gap: 4px; margin-top: 10px; overflow-y: auto; overflow-x: hidden; }
 .callers.compact .scen { padding: 7px 9px; gap: 9px; }
-.callers.compact .scen .cav { width: 28px; height: 28px; font-size: 11px; }
 .callers.compact .scen h4 { font-size: 13.5px; line-height: 1.25; white-space: normal; }
 .callers.compact .scen p { margin-top: 3px; display: flex; gap: 4px; flex-wrap: wrap; white-space: normal; }
 .dial-side > .card + .card { margin-top: 16px; }
@@ -672,8 +656,6 @@ a.dev-btn:hover { color: #fff; }
 .stat.good .v { color: var(--green); } .stat.bad .v { color: var(--red); }
 .score-big { font-size: 40px; font-weight: 800; font-family: var(--mono); color: var(--navy); line-height: 1; }
 .crit { border: 1px solid var(--line); border-radius: 12px; padding: 12px; margin-bottom: 10px; }
-.crit-head { display: flex; align-items: center; gap: 10px; }
-.crit-head b { flex: 1; }
 .dots { display: inline-flex; gap: 4px; }
 .dots button { width: 30px; height: 30px; border-radius: 8px; border: 1px solid #cbd5e1; background: #fff; font-weight: 700; cursor: pointer; }
 .dots button.on { background: var(--navy); color: #fff; border-color: var(--navy); }
