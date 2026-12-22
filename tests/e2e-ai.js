@@ -34,6 +34,22 @@ const playCall = async (pg, sid) => {
   // Voice practice call: picked on 🎭 the Scenario Picker, taken on ☎ the Console
   await toPicker(te);
   await te.waitForSelector('.scen[data-id="ft_rc_appt"]');
+  // 🎲 Surprise me on a line with no calls says so (it used to do nothing), and rings nothing
+  {
+    const empty = await te.evaluate(() => { const progs = App.cfg.programs || [];
+      for (const p of progs) for (const t of Object.keys(App.cfg.tracks)) if (!App.cfg.scenarios.some((s) => s.track === t && s.ai !== false && (!s.program || s.program === p.k))) return { p: p.k, t };
+      return null; });
+    if (empty) {
+      await te.click(`#tpg [data-prog="${empty.p}"]`); await te.click(`#trk [data-track="${empty.t}"]`);
+      await te.waitForSelector('.practice-grid .empty');
+      await te.click('#surprise');
+      await te.waitForSelector('#toast .toast:has-text("No practice calls on this line yet")', { timeout: 3000 });
+      if (await te.evaluate(() => !!(App.p && App.p.status && App.p.status !== 'ended'))) throw new Error('🎲 Surprise me on a line with no calls should ring nothing');
+      ok(`🎲 Surprise me on a line with no calls (${empty.p} · ${empty.t}) says there are none`);
+      await te.click('#tpg [data-prog=""]'); await te.click('#trk [data-track="reception"]');
+      await te.waitForSelector('.scen[data-id="ft_rc_appt"]');
+    } else console.log('(every line has calls: no empty line to try 🎲 Surprise me on)');
+  }
   await te.check('#optTr');
   await te.screenshot({ path: OUT + '/10-practice-picker.png', fullPage: true });
   await te.click('.scen[data-id="ft_rc_appt"] button');

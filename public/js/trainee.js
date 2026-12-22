@@ -1308,7 +1308,8 @@
       U.$('#tpg').onclick = (e) => { const b = e.target.closest('[data-prog]'); if (b) { T.program = b.dataset.prog; T.page = 0; App.views.practice.render(); } };
       U.$('#trk').onclick = (e) => { const b = e.target.closest('[data-track]'); if (b) { T.track = b.dataset.track; T.page = 0; App.views.practice.render(); } };
       app.querySelector('.scen-grid').onclick = (e) => { const c = e.target.closest('[data-id]'); if (c) startAi(c.dataset.id, opts()); };
-      U.$('#surprise').onclick = () => { if (!list.length) return; const s = list[Math.floor(Math.random() * list.length)]; startAi(s.id, Object.assign(opts(), { surprise: true })); };
+      // (a line with no calls says so: the button used to do nothing at all there)
+      U.$('#surprise').onclick = () => { if (!list.length) return U.toast('No practice calls on this line yet: pick another program or line.'); const s = list[Math.floor(Math.random() * list.length)]; startAi(s.id, Object.assign(opts(), { surprise: true })); };
       fitPractice(); requestAnimationFrame(fitPractice);
     }
   });
