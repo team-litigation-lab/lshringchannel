@@ -1,0 +1,131 @@
+# 🕷 Three crawlers keep watch on the LIVE LSH CommX, so a problem shows up before a trainer or a trainee meets it.
+#
+#   🕷 1 Live site         every 30 min   No sign-in. Every file the page loads, the build that's live (it must be the one
+#                                         on main: a deploy that didn't go out fails), the API and the Switchboard up and
+#                                         refusing what isn't signed in, the sign-in page in Chrome with no errors, and
+#                                         LSH CaseWorX (front desk and Intake) and the LSH Training Portal answering.
+#   🕷 2 Trainer console   every hour     Signed in as "🤖 Site check" (a trainer) with the trainers' fallback passphrase.
+#                                         Reads only, places no call. Every trainer screen's data, the Console (switchboard
+#                                         level with the dialer, the 👥 dropdown on the screen), every 🛡 Admin tab and the
+#                                         📺 Class view, with no page errors. Trainers see "🤖 Site check" online for about
+#                                         a minute while it looks. Needs the TRAINER_PASSPHRASE secret (below); skipped without it.
+#   🕷 3 Calls end to end  every 6 hours  The whole browser test suite (tests/run.sh) on what's on main: real calls between
+#                                         two Chromes, hold, transfers, the switchboard fallback relay, CaseWorX on intake
+#                                         calls, the AI caller, grading. Calls can't be placed on the live site (trainees
+#                                         sign in only from the Portal), so this crawler places them on a copy of it.
+#
+# A crawler that fails opens an issue "🕷 Crawler alert: <crawler>" (or adds the new failure to it), so GitHub emails the
+# repository's watchers; the next passing run closes it. Run them any time from Actions → Crawlers → Run workflow.
+# The logs are public (a public repository): the crawlers print what they checked and how many, never a name or a call.
+#
+# Set up once: Settings → Secrets and variables → Actions → New repository secret: TRAINER_PASSPHRASE = the trainers'
+# passphrase (the Worker's ADMIN_PASSPHRASE). Optional variable LIVE_SITE: the address to crawl, if it isn't the one below.
+name: Crawlers
+
+on:
+  schedule:
+    - cron: '*/30 * * * *'   # 🕷 1
+    - cron: '41 * * * *'     # 🕷 2
+    - cron: '23 */6 * * *'   # 🕷 3
+  workflow_dispatch:
+    inputs:
+      crawler:
+        description: Which crawler to run
+        type: choice
+        options: [all, live-site, trainer-console, calls-end-to-end]
+        default: all
+
+permissions:
+  contents: read
+  issues: write
+
+env:
+  SITE: ${{ vars.LIVE_SITE || 'https://lshringchannel.legalsupporthelp.workers.dev' }}
+
+jobs:
+  live-site:
+    name: "🕷 1 Live site"
+    if: github.event.schedule == '*/30 * * * *' || (github.event_name == 'workflow_dispatch' && contains(fromJSON('["all","live-site"]'), inputs.crawler))
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    concurrency: { group: crawler-live-site, cancel-in-progress: false }
+    steps:
+      - uses: actions/checkout@v5
+        with: { ref: main, fetch-depth: 50 }   # enough history to see when the build stamp last changed
+      - uses: actions/setup-node@v5
+        with: { node-version: 22 }
+      - name: Install Playwright and Chromium
+        run: |
+          npm ci --prefix tests
+          tests/node_modules/.bin/playwright install --with-deps chromium
+      # The build on main must be the one that's live, once its deploy has had 20 minutes to go out.
+      - name: Which build should be live
+        run: |
+          stamp=$(grep -o 'build 20[0-9.]*-[0-9]*' public/index.html | head -1 | cut -d' ' -f2)
+          age=$(( $(date +%s) - $(git log -1 --format=%ct -- public/index.html) ))
+          if [ "$age" -gt 1200 ]; then echo "EXPECT_BUILD=$stamp" >> "$GITHUB_ENV"; echo "main's build $stamp should be live"; else echo "main's build $stamp is only $age s old: not checked this time"; fi
+      # A second try a minute later before it counts as a failure, so a passing blip doesn't raise an alert.
+      - name: Crawl the live site
+        run: node tests/crawl-live.js || { echo "::warning::Trying again in a minute"; sleep 60; node tests/crawl-live.js; }
+        env: { CRAWL: public }
+      - name: Raise or close the alert
+        if: always() && github.event_name == 'schedule'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const name = '🕷 1 Live site';
+            await require(`${process.env.GITHUB_WORKSPACE}/.github/crawler-alert.js`)({ github, context, name, failed: '${{ job.status }}' !== 'success' });
+
+  trainer-console:
+    name: "🕷 2 Trainer console"
+    if: github.event.schedule == '41 * * * *' || (github.event_name == 'workflow_dispatch' && contains(fromJSON('["all","trainer-console"]'), inputs.crawler))
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    concurrency: { group: crawler-trainer-console, cancel-in-progress: false }
+    steps:
+      - uses: actions/checkout@v5
+        with: { ref: main }
+      - uses: actions/setup-node@v5
+        with: { node-version: 22 }
+      - name: Install Playwright and Chromium
+        run: |
+          npm ci --prefix tests
+          tests/node_modules/.bin/playwright install --with-deps chromium
+      - name: Crawl the Console signed in as a trainer
+        run: node tests/crawl-live.js || { echo "::warning::Trying again in a minute"; sleep 60; node tests/crawl-live.js; }
+        env:
+          CRAWL: trainer
+          TRAINER_PASSPHRASE: ${{ secrets.TRAINER_PASSPHRASE }}
+      - name: Raise or close the alert
+        if: always() && github.event_name == 'schedule'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const name = '🕷 2 Trainer console';
+            await require(`${process.env.GITHUB_WORKSPACE}/.github/crawler-alert.js`)({ github, context, name, failed: '${{ job.status }}' !== 'success' });
+
+  calls-end-to-end:
+    name: "🕷 3 Calls end to end"
+    if: github.event.schedule == '23 */6 * * *' || (github.event_name == 'workflow_dispatch' && contains(fromJSON('["all","calls-end-to-end"]'), inputs.crawler))
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    concurrency: { group: crawler-calls, cancel-in-progress: false }
+    steps:
+      - uses: actions/checkout@v5
+        with: { ref: main }
+      - uses: actions/setup-node@v5
+        with: { node-version: 22 }
+      - name: Install Wrangler, Playwright and Chromium
+        run: |
+          npm ci
+          npm ci --prefix tests
+          tests/node_modules/.bin/playwright install --with-deps chromium
+      - name: Calls, transfers, the relay, CaseWorX, the AI caller and grading (two browsers, a copy of the site)
+        run: bash tests/run.sh
+      - name: Raise or close the alert
+        if: always() && github.event_name == 'schedule'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const name = '🕷 3 Calls end to end';
+            await require(`${process.env.GITHUB_WORKSPACE}/.github/crawler-alert.js`)({ github, context, name, failed: '${{ job.status }}' !== 'success' });

@@ -235,6 +235,10 @@
     App.onCallBar();
     const main = document.getElementById('app');
     main.onclick = main.onchange = main.oninput = null;
+    // Leaving a screen with tabs (🛡 Admin, 🗂 Call Logs): its tab's box goes too. Left in place, the next page drew inside it,
+    // and a tab still loading (⚙️ Setup's figures) then wrote over that page (the Console lost its switchboard).
+    const host = document.getElementById('appHost');
+    if (host && !['admin', 'logs'].includes(name)) main.innerHTML = '';
     window.scrollTo(0, 0);
     App.views[name].render(App.route.arg);
   };

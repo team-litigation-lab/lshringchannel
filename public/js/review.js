@@ -69,8 +69,10 @@
       load();
       async function load() {
         const el = U.$('#callList');
+        if (!el) return;   // the page went on to another tab before the list was drawn
         try {
           const r = await API.post('/api/calls', tr ? { traineeId: F.traineeId, batch: F.batch, mode: F.mode, needsReview: F.needsReview, limit: 200 } : { limit: 200 });
+          if (!el.isConnected) return;
           if (!tr) { App.unread = r.calls.some((c) => c.reviewed && !c.reviewSeen); App.header(); }
           el.innerHTML = r.calls.length ? `<table class="list"><thead><tr><th>When</th>${tr ? '<th>Trainee</th>' : ''}<th>Call</th><th>Type</th><th>Answered</th><th>Length</th><th>Score</th><th>Status</th></tr></thead><tbody>
             ${r.calls.map((c) => `<tr class="click" data-open="${esc(c.id)}"><td>${U.when(c.createdAt)}</td>${tr ? `<td><b>${esc(c.traineeName)}</b><div class="tiny muted">${esc(c.batch)}</div></td>` : ''}
@@ -81,7 +83,7 @@
               <td>${c.score != null ? `<b>${c.score}%</b>` : tr && c.aiScore != null ? `<span class="muted" title="The AI's grade, not sent yet">🤖 ${c.aiScore}%</span>` : '–'}</td><td>${statusBadge(c)}${!tr && c.reviewed && !c.reviewSeen ? ' <span class="badge orange">New</span>' : ''}</td></tr>`).join('')}</tbody></table>`
             : `<div class="empty">${tr ? 'No calls match.' : 'No calls yet. Keep <a href="#/phone">☎ the Console</a> open for live calls, or <a href="#/logs/scenarios">practice with an AI caller</a>.'}</div>`;
           el.onclick = (e) => { const row = e.target.closest('[data-open]'); if (row) location.hash = '#/call/' + row.dataset.open; };
-        } catch (e) { el.innerHTML = `<div class="err-box">${esc(e.message)}</div>`; }
+        } catch (e) { if (el.isConnected) el.innerHTML = `<div class="err-box">${esc(e.message)}</div>`; }
       }
     }
   });
@@ -379,7 +381,8 @@
       app.innerHTML = '<div class="card"><div class="empty">Loading the graded mock calls…</div></div>';
       let calls, ts;
       try { [calls, ts] = await Promise.all([API.post('/api/graded', { batch: G.batch }).then((r) => r.calls), API.post('/api/trainees').then((r) => r.trainees)]); }
-      catch (e) { app.innerHTML = `<div class="card err-box">${esc(e.message)}</div>`; return; }
+      catch (e) { if (app.isConnected) app.innerHTML = `<div class="card err-box">${esc(e.message)}</div>`; return; }
+      if (!app.isConnected) return;   // the trainer went on to another tab while it loaded
       const batches = [...new Set(ts.map((x) => x.batch).filter(Boolean))].sort();
       const tracks = Object.entries(App.cfg.tracks);
       const people = new Map();
@@ -413,7 +416,7 @@
         </tbody></table></div></div>` : ''}`;
       app.onclick = (e) => { const o = e.target.closest('[data-open]'); if (o) location.hash = '#/call/' + o.dataset.open; };
       app.onchange = (e) => { if (e.target.id === 'gBatch') { G.batch = e.target.value; App.views.graded.render(); } };
-      U.$('#gCsv').onclick = () => downloadCsv(calls);
+      U.$('#gCsv', app).onclick = () => downloadCsv(calls);
     }
   });
 
@@ -654,7 +657,8 @@
       const app = App.host();
       app.innerHTML = '<div class="card"><div class="empty">Checking…</div></div>';
       let r;
-      try { r = await API.post('/api/stats'); } catch (e) { app.innerHTML = `<div class="card err-box">${esc(e.message)}</div>`; return; }
+      try { r = await API.post('/api/stats'); } catch (e) { if (app.isConnected) app.innerHTML = `<div class="card err-box">${esc(e.message)}</div>`; return; }
+      if (!app.isConnected) return;   // the trainer went on to another tab while it loaded
       const st = r.stats;   // (the ⚙️ Setup checklist card is gone: the tiles, the grading settings and the computer test stay)
       app.innerHTML = `<div class="stats" style="margin-top:0">
           <div class="stat"><div class="v">${st.online}</div><div class="k">Trainees online</div></div>

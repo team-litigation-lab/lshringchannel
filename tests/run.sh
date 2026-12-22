@@ -39,6 +39,8 @@ node e2e-portal.js
 node e2e-trainee.js
 node e2e-staff.js
 node e2e-relay.js
+# 🕷 The signed-in crawler (tests/crawl-live.js) on this copy, so a change that breaks what it checks fails here first
+SITE="$BASE" CRAWL=trainer TRAINER_PASSPHRASE=test-pass node crawl-live.js
 if [ -z "${LIVE_ONLY:-}" ]; then
   node e2e-ai.js
   node e2e-msg.js
