@@ -3006,6 +3006,9 @@ const MOCK_CASES = [
    The facts here are the CS course's (closingspecialisttraining js/ln-desk-cases.js): change both together.
    The Liens tab and the Doc Hub show what is ON FILE (out-of-date bills and payoffs included), so the trainee
    has something to verify and correct. `key` is what should be fixed: trainers only (🔒 Trainer key).
+   A Doc Hub row with a planted billing error carries its document's itemized `lines` (and `payments`): the bill or
+   lien itemization as it is on file, the erroneous lines included (the CS course's onFile.extraLines / onFile.extra).
+   They total the balance the summary shows; library-docs.js draws them and .github/scripts/library-docs.cjs checks them.
    --------------------------------------------------------- */
 {
     "id": "MC-61",
@@ -4518,7 +4521,15 @@ const MOCK_CASES = [
         },
         {
             "cat": "Bills",
-            "summary": "Trinity Orthopedic Associates: itemized statement as of 07/02/2026, DOS 01/19/2026 – 06/15/2026. Balance shown: $ 1,600.00."
+            "summary": "Trinity Orthopedic Associates: itemized statement as of 07/02/2026, DOS 01/19/2026 – 06/15/2026. Balance shown: $ 1,600.00.",
+            "lines": [
+                { "date": "01/19/2026", "code": "99213", "desc": "Post-op visit", "charge": 250 },
+                { "date": "02/16/2026", "code": "99213", "desc": "Post-op visit", "charge": 250 },
+                { "date": "02/16/2026", "code": "99213", "desc": "Post-op visit", "charge": 250 },
+                { "date": "03/30/2026", "code": "99213", "desc": "Post-op visit", "charge": 250 },
+                { "date": "05/11/2026", "code": "99213", "desc": "Post-op visit", "charge": 250 },
+                { "date": "06/15/2026", "code": "99214", "desc": "Hardware removal consult", "charge": 350 }
+            ]
         },
         {
             "cat": "Bills",
@@ -4854,7 +4865,46 @@ const MOCK_CASES = [
         },
         {
             "cat": "Bills",
-            "summary": "Cedar Valley Chiropractic: itemized statement as of 07/30/2026, DOS 02/23/2026 – 07/17/2026. Balance shown: $ 6,120.00."
+            "summary": "Cedar Valley Chiropractic: itemized statement as of 07/30/2026, DOS 02/23/2026 – 07/17/2026. Balance shown: $ 6,120.00.",
+            "lines": [
+                { "date": "01/06/2026", "code": "98940", "desc": "Chiropractic manipulation, shoulder", "charge": 120 },
+                { "date": "01/13/2026", "code": "98940", "desc": "Chiropractic manipulation, shoulder", "charge": 120 },
+                { "date": "01/20/2026", "code": "98940", "desc": "Chiropractic manipulation, shoulder", "charge": 120 },
+                { "date": "01/27/2026", "code": "98940", "desc": "Chiropractic manipulation, shoulder", "charge": 120 },
+                { "date": "02/03/2026", "code": "98940", "desc": "Chiropractic manipulation, shoulder", "charge": 120 },
+                { "date": "02/10/2026", "code": "98940", "desc": "Chiropractic manipulation, shoulder", "charge": 120 },
+                { "date": "02/23/2026", "code": "99204", "desc": "New patient exam", "charge": 300 },
+                { "date": "02/25/2026", "code": "98941", "desc": "Chiropractic manipulation, spinal, 3–4 regions", "charge": 170 },
+                { "date": "03/02/2026", "code": "98941", "desc": "Chiropractic manipulation, spinal, 3–4 regions", "charge": 170 },
+                { "date": "03/09/2026", "code": "98941", "desc": "Chiropractic manipulation, spinal, 3–4 regions", "charge": 170 },
+                { "date": "03/12/2026", "code": "98941", "desc": "Chiropractic manipulation, spinal, 3–4 regions", "charge": 170 },
+                { "date": "03/17/2026", "code": "98941", "desc": "Chiropractic manipulation, spinal, 3–4 regions", "charge": 170 },
+                { "date": "03/23/2026", "code": "98941", "desc": "Chiropractic manipulation, spinal, 3–4 regions", "charge": 170 },
+                { "date": "03/26/2026", "code": "98941", "desc": "Chiropractic manipulation, spinal, 3–4 regions", "charge": 170 },
+                { "date": "03/31/2026", "code": "98941", "desc": "Chiropractic manipulation, spinal, 3–4 regions", "charge": 170 },
+                { "date": "04/06/2026", "code": "98941", "desc": "Chiropractic manipulation, spinal, 3–4 regions", "charge": 170 },
+                { "date": "04/10/2026", "code": "98941", "desc": "Chiropractic manipulation, spinal, 3–4 regions", "charge": 170 },
+                { "date": "04/15/2026", "code": "98941", "desc": "Chiropractic manipulation, spinal, 3–4 regions", "charge": 170 },
+                { "date": "04/20/2026", "code": "98941", "desc": "Chiropractic manipulation, spinal, 3–4 regions", "charge": 170 },
+                { "date": "04/27/2026", "code": "98941", "desc": "Chiropractic manipulation, spinal, 3–4 regions", "charge": 170 },
+                { "date": "04/30/2026", "code": "98941", "desc": "Chiropractic manipulation, spinal, 3–4 regions", "charge": 170 },
+                { "date": "05/05/2026", "code": "98941", "desc": "Chiropractic manipulation, spinal, 3–4 regions", "charge": 170 },
+                { "date": "05/11/2026", "code": "98941", "desc": "Chiropractic manipulation, spinal, 3–4 regions", "charge": 170 },
+                { "date": "05/14/2026", "code": "98941", "desc": "Chiropractic manipulation, spinal, 3–4 regions", "charge": 170 },
+                { "date": "05/19/2026", "code": "98941", "desc": "Chiropractic manipulation, spinal, 3–4 regions", "charge": 170 },
+                { "date": "05/26/2026", "code": "98941", "desc": "Chiropractic manipulation, spinal, 3–4 regions", "charge": 170 },
+                { "date": "05/29/2026", "code": "98941", "desc": "Chiropractic manipulation, spinal, 3–4 regions", "charge": 170 },
+                { "date": "06/03/2026", "code": "98941", "desc": "Chiropractic manipulation, spinal, 3–4 regions", "charge": 170 },
+                { "date": "06/08/2026", "code": "98941", "desc": "Chiropractic manipulation, spinal, 3–4 regions", "charge": 170 },
+                { "date": "06/15/2026", "code": "98941", "desc": "Chiropractic manipulation, spinal, 3–4 regions", "charge": 170 },
+                { "date": "06/18/2026", "code": "98941", "desc": "Chiropractic manipulation, spinal, 3–4 regions", "charge": 170 },
+                { "date": "06/23/2026", "code": "98941", "desc": "Chiropractic manipulation, spinal, 3–4 regions", "charge": 170 },
+                { "date": "06/29/2026", "code": "98941", "desc": "Chiropractic manipulation, spinal, 3–4 regions", "charge": 170 },
+                { "date": "07/02/2026", "code": "98941", "desc": "Chiropractic manipulation, spinal, 3–4 regions", "charge": 170 },
+                { "date": "07/07/2026", "code": "98941", "desc": "Chiropractic manipulation, spinal, 3–4 regions", "charge": 170 },
+                { "date": "07/13/2026", "code": "98941", "desc": "Chiropractic manipulation, spinal, 3–4 regions", "charge": 170 },
+                { "date": "07/17/2026", "code": "98941", "desc": "Chiropractic manipulation, spinal, 3–4 regions", "charge": 170 }
+            ]
         },
         {
             "cat": "Bills",
@@ -5453,7 +5503,13 @@ const MOCK_CASES = [
         },
         {
             "cat": "Invoices",
-            "summary": "Medicare — Benefits Coordination & Recovery Center: lien letter, good through 07/15/2026: $ 21,980.00."
+            "summary": "Medicare — Benefits Coordination & Recovery Center: lien letter, good through 07/15/2026: $ 21,980.00.",
+            "lines": [
+                { "date": "04/01/2026 – 04/05/2026", "desc": "Lakewood General Hospital: inpatient admission, hip hemiarthroplasty", "paid": 15200 },
+                { "date": "04/05/2026 – 04/19/2026", "desc": "Northgate Rehab & Skilled Nursing: skilled nursing facility stay", "paid": 4960 },
+                { "date": "04/20/2026 – 05/29/2026", "desc": "HomeAgain Health Services: home health physical therapy", "paid": 1180 },
+                { "date": "05/12/2026", "desc": "Dallas Heart Associates: cardiology follow-up, atrial fibrillation", "paid": 640 }
+            ]
         },
         {
             "cat": "Invoices",
@@ -5750,7 +5806,18 @@ const MOCK_CASES = [
         },
         {
             "cat": "Bills",
-            "summary": "NeuroCare Brain Injury Clinic: itemized statement as of 08/31/2026, DOS 03/30/2026 – 08/24/2026. Balance shown: $ 5,425.00."
+            "summary": "NeuroCare Brain Injury Clinic: itemized statement as of 08/31/2026, DOS 03/30/2026 – 08/24/2026. Balance shown: $ 5,425.00.",
+            "lines": [
+                { "date": "03/30/2026", "code": "99244", "desc": "Neurology consultation", "charge": 650 },
+                { "date": "04/28/2026", "code": "96132/96133", "desc": "Neuropsychological evaluation", "charge": 3200 },
+                { "date": "05/18/2026", "code": "99214", "desc": "Follow-up visit", "charge": 225 },
+                { "date": "06/15/2026", "code": "99214", "desc": "Follow-up visit", "charge": 225 },
+                { "date": "07/13/2026", "code": "99214", "desc": "Follow-up visit", "charge": 225 },
+                { "date": "07/13/2026", "code": "99214", "desc": "Follow-up visit", "charge": 225 },
+                { "date": "07/27/2026", "code": "99214", "desc": "Follow-up visit", "charge": 225 },
+                { "date": "08/10/2026", "code": "99214", "desc": "Follow-up visit", "charge": 225 },
+                { "date": "08/24/2026", "code": "99214", "desc": "Follow-up visit", "charge": 225 }
+            ]
         },
         {
             "cat": "Bills",
@@ -6053,7 +6120,34 @@ const MOCK_CASES = [
         },
         {
             "cat": "Bills",
-            "summary": "Motion Sports Physical Therapy: itemized statement as of 08/05/2026, DOS 05/04/2026 – 07/31/2026. Balance shown: $ 3,550.00."
+            "summary": "Motion Sports Physical Therapy: itemized statement as of 08/05/2026, DOS 05/04/2026 – 07/31/2026. Balance shown: $ 3,550.00.",
+            "lines": [
+                { "date": "05/04/2026", "code": "97110/97140", "desc": "Therapeutic exercise & manual therapy", "charge": 140 },
+                { "date": "05/08/2026", "code": "97110/97140", "desc": "Therapeutic exercise & manual therapy", "charge": 140 },
+                { "date": "05/12/2026", "code": "97110/97140", "desc": "Therapeutic exercise & manual therapy", "charge": 140 },
+                { "date": "05/15/2026", "code": "97110/97140", "desc": "Therapeutic exercise & manual therapy", "charge": 140 },
+                { "date": "05/19/2026", "code": "97110/97140", "desc": "Therapeutic exercise & manual therapy", "charge": 140 },
+                { "date": "05/22/2026", "code": "97110 ×2", "desc": "Therapeutic exercise (patient no-show)", "charge": 190 },
+                { "date": "05/26/2026", "code": "97110/97140", "desc": "Therapeutic exercise & manual therapy", "charge": 140 },
+                { "date": "05/27/2026", "code": "97110/97140", "desc": "Therapeutic exercise & manual therapy", "charge": 140 },
+                { "date": "06/01/2026", "code": "97110/97140", "desc": "Therapeutic exercise & manual therapy", "charge": 140 },
+                { "date": "06/04/2026", "code": "97110/97140", "desc": "Therapeutic exercise & manual therapy", "charge": 140 },
+                { "date": "06/08/2026", "code": "97110/97140", "desc": "Therapeutic exercise & manual therapy", "charge": 140 },
+                { "date": "06/11/2026", "code": "97110/97140", "desc": "Therapeutic exercise & manual therapy", "charge": 140 },
+                { "date": "06/15/2026", "code": "97110/97140", "desc": "Therapeutic exercise & manual therapy", "charge": 140 },
+                { "date": "06/19/2026", "code": "97110/97140", "desc": "Therapeutic exercise & manual therapy", "charge": 140 },
+                { "date": "06/23/2026", "code": "97110/97140", "desc": "Therapeutic exercise & manual therapy", "charge": 140 },
+                { "date": "06/29/2026", "code": "97110/97140", "desc": "Therapeutic exercise & manual therapy", "charge": 140 },
+                { "date": "06/30/2026", "code": "97110/97140", "desc": "Therapeutic exercise & manual therapy", "charge": 140 },
+                { "date": "07/06/2026", "code": "97110/97140", "desc": "Therapeutic exercise & manual therapy", "charge": 140 },
+                { "date": "07/08/2026", "code": "97110/97140", "desc": "Therapeutic exercise & manual therapy", "charge": 140 },
+                { "date": "07/13/2026", "code": "97110/97140", "desc": "Therapeutic exercise & manual therapy", "charge": 140 },
+                { "date": "07/16/2026", "code": "97110/97140", "desc": "Therapeutic exercise & manual therapy", "charge": 140 },
+                { "date": "07/20/2026", "code": "97110/97140", "desc": "Therapeutic exercise & manual therapy", "charge": 140 },
+                { "date": "07/23/2026", "code": "97110/97140", "desc": "Therapeutic exercise & manual therapy", "charge": 140 },
+                { "date": "07/27/2026", "code": "97110/97140", "desc": "Therapeutic exercise & manual therapy", "charge": 140 },
+                { "date": "07/31/2026", "code": "97110/97140", "desc": "Therapeutic exercise & manual therapy", "charge": 140 }
+            ]
         },
         {
             "cat": "Invoices",
@@ -6372,7 +6466,12 @@ const MOCK_CASES = [
         },
         {
             "cat": "Invoices",
-            "summary": "Meridian Choice Health: lien letter, good through 06/30/2026: $ 2,455.00."
+            "summary": "Meridian Choice Health: lien letter, good through 06/30/2026: $ 2,455.00.",
+            "lines": [
+                { "date": "11/21/2025 – 12/12/2025", "desc": "Oakridge Primary Care: office visits", "paid": 610 },
+                { "date": "12/15/2025", "desc": "Westpark MRI: MRI lumbar spine", "paid": 980 },
+                { "date": "02/14/2026", "desc": "Endocrinology visit and diabetes supplies", "paid": 865 }
+            ]
         },
         {
             "cat": "Invoices",
@@ -6667,7 +6766,20 @@ const MOCK_CASES = [
         },
         {
             "cat": "Bills",
-            "summary": "Reconstructive Plastic Surgery of Houston: itemized statement as of 09/01/2026, DOS 05/02/2026 – 08/21/2026. Balance shown: $ 21,840.00."
+            "summary": "Reconstructive Plastic Surgery of Houston: itemized statement as of 09/01/2026, DOS 05/02/2026 – 08/21/2026. Balance shown: $ 21,840.00.",
+            "lines": [
+                { "date": "05/02/2026", "code": "15100", "desc": "Split-thickness skin graft", "charge": 6800 },
+                { "date": "05/09/2026", "code": "15100", "desc": "Split-thickness skin graft", "charge": 6800 },
+                { "date": "05/30/2026", "code": "15100", "desc": "Split-thickness skin graft", "charge": 6800 },
+                { "date": "06/05/2026", "code": "97597", "desc": "Wound care, debridement", "charge": 180 },
+                { "date": "06/12/2026", "code": "97597", "desc": "Wound care, debridement", "charge": 180 },
+                { "date": "06/19/2026", "code": "97597", "desc": "Wound care, debridement", "charge": 180 },
+                { "date": "06/26/2026", "code": "97597", "desc": "Wound care, debridement", "charge": 180 },
+                { "date": "07/10/2026", "code": "97597", "desc": "Wound care, debridement", "charge": 180 },
+                { "date": "07/24/2026", "code": "97597", "desc": "Wound care, debridement", "charge": 180 },
+                { "date": "08/07/2026", "code": "97597", "desc": "Wound care, debridement", "charge": 180 },
+                { "date": "08/21/2026", "code": "97597", "desc": "Wound care, debridement", "charge": 180 }
+            ]
         },
         {
             "cat": "Bills",
@@ -6963,7 +7075,17 @@ const MOCK_CASES = [
         },
         {
             "cat": "Bills",
-            "summary": "Orlando Children's Hospital: itemized statement as of 06/20/2026, DOS 05/09/2026 – 05/11/2026. Balance shown: $ 950.00."
+            "summary": "Orlando Children's Hospital: itemized statement as of 06/20/2026, DOS 05/09/2026 – 05/11/2026. Balance shown: $ 950.00.",
+            "lines": [
+                { "date": "05/09/2026", "code": "99285", "desc": "Emergency department visit, high severity", "charge": 4800 },
+                { "date": "05/09/2026", "code": "70450", "desc": "CT head without contrast", "charge": 2400 },
+                { "date": "05/09/2026", "code": "99283", "desc": "Emergency department visit, moderate severity. Patient: Lucas Ortiz, DOB 03/02/2019", "charge": 950 },
+                { "date": "05/09/2026 – 05/11/2026", "code": "G0378", "desc": "Observation stay, casting", "charge": 6200 }
+            ],
+            "payments": [
+                { "date": "06/12/2026", "desc": "Payment: Sunstate Medicaid", "amount": 3900 },
+                { "date": "06/12/2026", "desc": "Contractual adjustment (Medicaid)", "amount": 9500 }
+            ]
         },
         {
             "cat": "Bills",
@@ -7220,7 +7342,47 @@ const MOCK_CASES = [
         },
         {
             "cat": "Bills",
-            "summary": "Midtown Physical Therapy: itemized statement as of 09/01/2026, DOS 02/09/2026 – 07/30/2026. Balance shown: $ 2,030.00."
+            "summary": "Midtown Physical Therapy: itemized statement as of 09/01/2026, DOS 02/09/2026 – 07/30/2026. Balance shown: $ 2,030.00.",
+            "lines": [
+                { "date": "02/09/2026", "code": "97163", "desc": "Physical therapy evaluation", "charge": 250 },
+                { "date": "02/11/2026", "code": "97110", "desc": "Therapeutic exercise", "charge": 160 },
+                { "date": "02/17/2026", "code": "97110", "desc": "Therapeutic exercise", "charge": 160 },
+                { "date": "02/23/2026", "code": "97110", "desc": "Therapeutic exercise", "charge": 160 },
+                { "date": "03/02/2026", "code": "97110", "desc": "Therapeutic exercise", "charge": 160 },
+                { "date": "03/06/2026", "code": "97110", "desc": "Therapeutic exercise", "charge": 160 },
+                { "date": "03/12/2026", "code": "97110", "desc": "Therapeutic exercise", "charge": 160 },
+                { "date": "03/18/2026", "code": "97110", "desc": "Therapeutic exercise", "charge": 160 },
+                { "date": "03/24/2026", "code": "97110", "desc": "Therapeutic exercise", "charge": 160 },
+                { "date": "03/30/2026", "code": "97110", "desc": "Therapeutic exercise", "charge": 160 },
+                { "date": "04/06/2026", "code": "97110", "desc": "Therapeutic exercise", "charge": 160 },
+                { "date": "04/10/2026", "code": "97110", "desc": "Therapeutic exercise", "charge": 160 },
+                { "date": "04/16/2026", "code": "97110", "desc": "Therapeutic exercise", "charge": 160 },
+                { "date": "04/22/2026", "code": "97110", "desc": "Therapeutic exercise", "charge": 160 },
+                { "date": "04/28/2026", "code": "97110", "desc": "Therapeutic exercise", "charge": 160 },
+                { "date": "05/04/2026", "code": "97110", "desc": "Therapeutic exercise", "charge": 160 },
+                { "date": "05/11/2026", "code": "97110", "desc": "Therapeutic exercise", "charge": 160 },
+                { "date": "05/15/2026", "code": "97110", "desc": "Therapeutic exercise", "charge": 160 },
+                { "date": "05/21/2026", "code": "97110", "desc": "Therapeutic exercise", "charge": 160 },
+                { "date": "05/27/2026", "code": "97110", "desc": "Therapeutic exercise", "charge": 160 },
+                { "date": "06/02/2026", "code": "97110", "desc": "Therapeutic exercise", "charge": 160 },
+                { "date": "06/08/2026", "code": "97110", "desc": "Therapeutic exercise", "charge": 160 },
+                { "date": "06/15/2026", "code": "97110", "desc": "Therapeutic exercise", "charge": 160 },
+                { "date": "06/19/2026", "code": "97110", "desc": "Therapeutic exercise", "charge": 160 },
+                { "date": "06/25/2026", "code": "97110", "desc": "Therapeutic exercise", "charge": 160 },
+                { "date": "07/01/2026", "code": "97110", "desc": "Therapeutic exercise", "charge": 160 },
+                { "date": "07/07/2026", "code": "97110", "desc": "Therapeutic exercise", "charge": 160 },
+                { "date": "07/13/2026", "code": "97110", "desc": "Therapeutic exercise", "charge": 160 },
+                { "date": "07/20/2026", "code": "97110", "desc": "Therapeutic exercise", "charge": 160 },
+                { "date": "07/24/2026", "code": "97110", "desc": "Therapeutic exercise", "charge": 160 },
+                { "date": "07/30/2026", "code": "97110", "desc": "Therapeutic exercise", "charge": 160 },
+                { "date": "08/31/2026", "code": "97110", "desc": "Therapeutic exercise, right ankle sprain (date of injury 08/30/2026)", "charge": 160 },
+                { "date": "09/02/2026", "code": "97110", "desc": "Therapeutic exercise, right ankle sprain (date of injury 08/30/2026)", "charge": 160 },
+                { "date": "09/04/2026", "code": "97110", "desc": "Therapeutic exercise, right ankle sprain (date of injury 08/30/2026)", "charge": 160 }
+            ],
+            "payments": [
+                { "date": "03/20/2026", "desc": "Payment: Cobalt Freight Employee Benefit Plan", "amount": 1400 },
+                { "date": "03/20/2026", "desc": "Contractual adjustment", "amount": 2100 }
+            ]
         },
         {
             "cat": "Invoices",
