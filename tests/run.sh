@@ -6,6 +6,7 @@
 # Also runs 💬 Automated Messaging (msg-unit.mjs, e2e-msg.js), the Blueprint test (blueprint.cjs), and the
 # LSH Training Portal sign-in (portal-unit.mjs, session-unit.mjs, e2e-portal.js;
 # mock-gemini.js stands in for the Portal's /api/verify-ticket).
+# e2e-nocopy.js: a signed-in trainee can't copy, print or screenshot the page (public/js/lsh-no-copy.js); a trainer can.
 set -euo pipefail
 cd "$(dirname "$0")"
 ROOT=..
@@ -37,6 +38,7 @@ node --no-warnings gemini-unit.mjs
 node e2e-live.js
 node e2e-portal.js
 node e2e-trainee.js
+node e2e-nocopy.js
 node e2e-staff.js
 node e2e-relay.js
 # 🕷 The signed-in crawler (tests/crawl-live.js) on this copy, so a change that breaks what it checks fails here first
