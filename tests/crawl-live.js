@@ -12,6 +12,8 @@ const { chromium } = require('playwright');
 const WebSocket = require('ws');
 const SITE = (process.env.SITE || 'https://lshringchannel.legalsupporthelp.workers.dev').replace(/\/+$/, '');
 const CRAWL = process.env.CRAWL || 'public';
+// Every request has 30 seconds: a host that stalls fails its check instead of holding the crawl up.
+const fetch = (u, o) => globalThis.fetch(u, Object.assign({ signal: AbortSignal.timeout(30000) }, o || {}));
 let step = 0, failed = 0;
 const ok = (msg) => console.log(`✅ ${++step}. ${msg}`);
 const bad = (msg) => { failed++; console.log(`❌ ${++step}. ${msg}`); };
@@ -78,7 +80,8 @@ async function crawlPublic(browser) {
     const code = await new Promise((resolve) => {
       const ws = new WebSocket(SITE.replace(/^http/, 'ws') + '/ws', ['mcv', 'not-a-token']);
       const t = setTimeout(() => { try { ws.terminate(); } catch (e) {} resolve('timeout'); }, 15000);
-      ws.on('unexpected-response', (req, res) => { clearTimeout(t); resolve(res.statusCode); });
+      // Refused: close the request too, or its socket keeps the crawler running long after it has finished.
+      ws.on('unexpected-response', (req, res) => { clearTimeout(t); resolve(res.statusCode); try { res.resume(); req.destroy(); ws.terminate(); } catch (e) {} });
       ws.on('open', () => { clearTimeout(t); ws.close(); resolve('open'); });
       ws.on('error', () => {});
     });
@@ -211,5 +214,6 @@ async function crawlTrainer(browser) {
   } catch (e) { bad('The crawl stopped: ' + ((e && e.message) || e)); }
   finally { await browser.close(); }
   console.log(failed ? `\n❌ ${failed} of ${step} checks failed` : `\nALL PASSED (${step} checks)`);
-  process.exitCode = failed ? 1 : 0;
+  // Done: exit now, whatever is still open (a keep-alive socket, a closing browser), so a finished crawl never runs on to its time limit.
+  process.exit(failed ? 1 : 0);
 })();
