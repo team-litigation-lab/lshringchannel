@@ -3304,7 +3304,7 @@ const MOCK_CASES = [
         "Colonnade's ledger posts $6,286.20 in payments, but the PIP log shows $6,272.66 paid to it: square the bill with the PIP log (balance $7,858.13), as the demo does. Its updated bill confirms it.",
         "Shreeve MRI: $5,400.00 – PIP $2,974.62 – adjustment $1,681.73 = $743.65 (reduced to $250.00). MediVista: $168.55, waived to $0.00.",
         "Mary Ashworth joins the release: the closing statement is paid to JONAH ASHWORTH & MARY ASHWORTH (as husband and wife), and both sign it.",
-        "Sunshine Health paid Palmetto's visit ($312.00): Palmetto has nothing owed; the plan's lien reduces by one-third to $208.00.",
+        "Sunshine Health paid Palmetto's visit ($312.00): Palmetto has nothing owed; the plan's lien takes its pro-rata share of the fee and costs off: ($3,333.33 + $692.48) ÷ $10,000.00 = 40.26%, so $186.39.",
         "Harbor's payoff on file expired 03/31/2026: updated payoff $1,315.00."
     ],
     "reception": {
@@ -3601,7 +3601,7 @@ const MOCK_CASES = [
         "HighView MRI's statement shows a $1,657.84 insurance payment; the PIP log shows $1,831.74. Balance $2,018.26, not $2,192.16 (reduced to $900.00).",
         "Good Hope: $450.00 – PIP $266.61 – provider discount $116.74 = $66.65, waived to $0.00.",
         "The fee is 40% (suit filed). PIP paid $9,266.08 in all against the $10,000.00 limit, after the $500.00 deductible.",
-        "Floridian's lien reduces at the 40% fee charged: $147.00. Keel's payoff on file expired 06/30/2026: updated payoff $925.00."
+        "Floridian's lien takes its pro-rata share of the 40% fee charged and the costs: ($4,000.00 + $455.19) ÷ $10,000.00 = 44.55% off, $135.85. Keel's payoff on file expired 06/30/2026: updated payoff $925.00."
     ],
     "reception": {
         "verify": "Jane Doe · DOB 04/19/1990 · 1180 Lake Underhill Rd or SSN last 4 (0162).",
@@ -3657,7 +3657,7 @@ const MOCK_CASES = [
                 },
                 {
                     "cat": "Invoices",
-                    "summary": "PIP payment log, Paramount American Insurance Company (PIP): 8 payments, $ 10,024.77 of the $ 10,000.00 limit."
+                    "summary": "PIP payment log, Paramount American Insurance Company (PIP): 8 payments, $ 10,000.00 of the $ 10,000.00 limit."
                 },
                 {
                     "cat": "Bills",
@@ -3881,7 +3881,7 @@ const MOCK_CASES = [
         },
         {
             "cat": "Invoices",
-            "summary": "PIP payment log, Paramount American Insurance Company (PIP): 8 payments, $ 10,024.77 of the $ 10,000.00 limit."
+            "summary": "PIP payment log, Paramount American Insurance Company (PIP): 8 payments, $ 10,000.00 of the $ 10,000.00 limit."
         },
         {
             "cat": "Bills",
@@ -3934,7 +3934,7 @@ const MOCK_CASES = [
         "Two settlements from one carrier, two releases: BI $10,000.00 and UM/UIM $25,000.00 = $35,000.00 gross.",
         "PIP is exhausted ($10,000.00, $1,000.00 deductible): Pagewood's whole $536.42 went to the deductible, so it's owed in full.",
         "Spinewell's statement shows $750.00 due with no payment; the PIP log shows $190.35 paid: $559.65. Allied's ledger shows $3,550.00 with no payment; PIP paid $1,937.06: $1,612.94.",
-        "Triad Lakes' ledger posts $6,353.94; the PIP log shows $7,897.36 paid (with interest): $7,517.58 owed, not $9,061.00.",
+        "Triad Lakes' ledger posts $6,353.94; the PIP log shows $7,872.59 paid (its last payment used up the $10,000.00 PIP limit): $7,542.35 owed, not $9,061.00.",
         "Sable Point's payoff on file expired 06/30/2026: updated payoff $2,560.00."
     ],
     "reception": {
@@ -4263,7 +4263,7 @@ const MOCK_CASES = [
         "Mercy General's statement on file (as of 04/12/2026) predates State Shield's $2,500.00 PIP payment (05/02/2026, on the PIP log). Request an updated bill: the corrected statement shows a $2,350.00 balance.",
         "PIP is not a lien and not recovery: it appears only as a payment on the ER's ledger row.",
         "Northside PT was paid by Blue Horizon ($960.00) with a $640.00 contractual write-off: its balance is $0.00 and it is not a payee. The $960.00 comes back as Blue Horizon's health subrogation lien.",
-        "Blue Horizon is a fully insured plan (not ERISA self-funded), so the procurement-cost reduction applies: $960.00 less one-third = $640.00.",
+        "Blue Horizon is a fully insured plan (not ERISA self-funded), so the procurement-cost reduction applies: $960.00 less ($8,333.33 + $208.70) ÷ $25,000.00 = $631.99.",
         "Summit Legal Funding's payoff on file is good only through 09/30/2026 ($2,145.00). Request an updated payoff: $2,235.00 through the disbursement date. Funding companies don't reduce.",
         "The LOP providers reduce: Mercy General accepts $1,762.50 (25% off its corrected balance), Align $2,880.00, Clearview $1,295.00."
     ],
@@ -4569,7 +4569,7 @@ const MOCK_CASES = [
     "key": [
         "Two settlements, two releases: Northstar BI $50,000.00 and Pacific Crest UIM $30,000.00. The gross is $80,000.00 and the fee one-third of it.",
         "Trinity's statement on file bills the 02/16/2026 post-op visit twice: the itemization shows five 99213 lines for four visits. Request a corrected bill ($1,350.00).",
-        "Harborline is a self-funded ERISA plan: no common-fund reduction. It still approves $18,500.00 on a hardship request.",
+        "Harborline is a self-funded ERISA plan whose document overrides the common fund (McCutchen): no pro-rata share. It still approves $18,500.00 on a hardship request.",
         "Riverbend PT has a $0.00 balance (paid by the plan, written off): its $2,160.00 is inside Harborline's lien. Don't count it twice.",
         "Liberty Bridge's payoff on file expired 08/31/2026: the updated payoff is $6,480.00. Funding companies don't reduce."
     ],
@@ -4953,7 +4953,7 @@ const MOCK_CASES = [
         "Cedar Valley's statement on file includes six visits from 01/06/2026 – 02/10/2026, before the 02/20/2026 accident (a prior shoulder complaint): $720.00 that isn't related. Request a corrected bill ($5,400.00).",
         "BI $25,000.00 (Car #5's limits) + UIM $45,000.00 = $70,000.00 gross; two releases.",
         "The child support lien is statutory: it isn't reduced and is paid in full ($3,850.00).",
-        "Metro Imaging has a $0.00 balance; its $1,100.00 is Allcare's lien, reduced by one-third to $733.33 (fully insured, Texas law).",
+        "Metro Imaging has a $0.00 balance; its $1,100.00 is Allcare's lien, reduced by its pro-rata share of the fee and costs to $708.65 (fully insured, Texas law).",
         "Pinnacle's payoff on file expired 08/15/2026: the updated payoff is $3,540.00."
     ],
     "reception": {
@@ -5263,7 +5263,7 @@ const MOCK_CASES = [
     "key": [
         "Suit was filed: the fee is 40% ($40,000.00), not one-third. Filing, service and deposition costs are on the ledger.",
         "Saint Agnes's statement on file (as of 02/20/2026) predates Unity Choice's $3,120.00 payment and the $3,910.00 contractual write-off: request an updated bill (balance $1,140.00).",
-        "Unity Choice's reduction follows the 40% fee: $3,120.00 less 40% = $1,872.00.",
+        "Unity Choice's reduction follows the 40% fee and the costs: $3,120.00 less ($40,000.00 + $1,395.50) ÷ $100,000.00 = $1,828.46. That's the share the plan agreed to in writing: absent an agreement, Texas CPRC § 140.007 caps a payor's fee share at one-third of its recovery ($2,036.46 here), so get the agreement in the plan's letter.",
         "Atlas made two advances; its payoff on file expired 07/31/2026. Updated payoff: $8,415.00."
     ],
     "reception": {
@@ -5320,7 +5320,7 @@ const MOCK_CASES = [
                 },
                 {
                     "cat": "Bills",
-                    "summary": "Lakewood General Hospital: itemized statement, DOS 04/01/2026 – 04/05/2026. Balance shown: $ 1,632.00."
+                    "summary": "Lakewood General Hospital: itemized statement, DOS 04/01/2026 – 04/05/2026. Balance shown: $ 1,736.00."
                 },
                 {
                     "cat": "Bills",
@@ -5340,7 +5340,7 @@ const MOCK_CASES = [
                 },
                 {
                     "cat": "Bills",
-                    "summary": "Medical provider ledger: Lakewood General Hospital $ 1,632.00 · Northgate Rehab & Skilled Nursing $ 0.00 · HomeAgain Health Services $ 2,600.00. Total on file $ 4,232.00. Charges, PIP and health insurance payments and adjustments by provider."
+                    "summary": "Medical provider ledger: Lakewood General Hospital $ 1,736.00 · Northgate Rehab & Skilled Nursing $ 0.00 · HomeAgain Health Services $ 2,600.00. Total on file $ 4,336.00. Charges, PIP and health insurance payments and adjustments by provider."
                 },
                 {
                     "cat": "Case Files",
@@ -5495,7 +5495,7 @@ const MOCK_CASES = [
         },
         {
             "cat": "Bills",
-            "summary": "Lakewood General Hospital: itemized statement, DOS 04/01/2026 – 04/05/2026. Balance shown: $ 1,632.00."
+            "summary": "Lakewood General Hospital: itemized statement, DOS 04/01/2026 – 04/05/2026. Balance shown: $ 1,736.00."
         },
         {
             "cat": "Bills",
@@ -5540,9 +5540,9 @@ const MOCK_CASES = [
     ],
     "key": [
         "Medicare's conditional payment letter on file includes a $640.00 cardiology visit for atrial fibrillation, unrelated to the fall. Dispute it and request the Final Demand: $21,340.00.",
-        "Medicare's reduction is its own formula, not a negotiation: (fees + costs) ÷ gross = 34.69% off, $13,937.00.",
+        "Medicare's reduction is its own formula, not a negotiation: (fees + costs) ÷ gross = 34.69% off, $13,937.15 ($13,937.01 with the share unrounded: either is right).",
         "HomeAgain's statement on file (06/02/2026) predates Medicare's $1,180.00 payment and the $1,420.00 adjustment, so it shows $2,600.00 owed. Request an updated bill: the balance is $0.00, and it comes off the payables.",
-        "Northgate has a $0.00 balance; Lakewood's $1,632.00 is the Medicare Part A deductible (reducible to $1,224.00).",
+        "Northgate has a $0.00 balance; Lakewood's $1,736.00 is the 2026 Medicare Part A deductible (reducible to $1,302.00).",
         "Keystone's payoff on file expired 09/01/2026: updated payoff $4,515.00."
     ],
     "reception": {
@@ -5857,7 +5857,7 @@ const MOCK_CASES = [
     "key": [
         "UM only: one release, type UM. There is no BI claim (no contact, phantom driver).",
         "NeuroCare's statement on file bills the 07/13/2026 follow-up twice (seven 99214 lines for six visits): request a corrected bill ($5,200.00).",
-        "Crestmark is a self-funded ERISA plan (JT is a dependent): no common-fund reduction, but a 10% hardship reduction to $2,682.00.",
+        "Crestmark is a self-funded ERISA plan (JT is a dependent) whose document excludes the common fund: no pro-rata share, but a 10% hardship reduction to $2,682.00.",
         "Momentum's payoff on file expired 08/20/2026: updated payoff $2,805.00."
     ],
     "reception": {
@@ -6183,7 +6183,7 @@ const MOCK_CASES = [
     "key": [
         "The gross is the BI settlement only, $15,000.00: the $5,000.00 bicycle payment is property damage, resolved separately, and isn't recovery on the Net Sheet.",
         "Motion Sports PT's statement on file bills a 05/22/2026 no-show ($190.00): request a corrected bill ($3,360.00).",
-        "A small, contested-liability settlement: the reductions matter. Bluebonnet takes one-third off ($273.33).",
+        "A small, contested-liability settlement: the reductions matter. Bluebonnet takes its pro-rata share of the fee and costs off ($267.96).",
         "Bridgepoint's payoff on file expired 08/01/2026: updated payoff $1,915.00."
     ],
     "reception": {
@@ -7075,6 +7075,10 @@ const MOCK_CASES = [
         },
         {
             "cat": "Case Files",
+            "summary": "Order Approving Minor's Settlement, Case No. 2026-CP-1187, entered 10/28/2026: the court approved Mia's settlement. The order says Mia's net goes into a restricted depository account until she turns 18."
+        },
+        {
+            "cat": "Case Files",
             "summary": "Retainer agreement: attorney fee 33⅓%. Settled before suit: the pre-suit tier, as approved by the court."
         },
         {
@@ -7131,6 +7135,7 @@ const MOCK_CASES = [
         "Orlando Children's statement on file has a $950.00 ER visit for Mia's brother Lucas (another DOB) on her account: request a corrected bill. Medicaid paid the rest and the hospital took Medicaid as payment in full: its balance is $0.00 and it can't bill the family.",
         "Medicaid's $4,520.00 lien is statutory. Florida's formula ($50,000.00 − 25% deemed fee − $1,501.00 costs, then half) caps it at $17,999.50, which is more than Medicaid paid: it's paid in full. Don't take a one-third reduction.",
         "The guardian ad litem fee and the petition filing fee are case costs the court approved: they belong on the closing statement.",
+        "Mia's net ($22,522.33) is over $15,000: in Florida a guardianship of the property is required (Fla. Stat. § 744.301(2), § 744.387) unless the court's order directs the funds into a restricted depository account, as this order does. Word the payee and the deposit exactly as the order directs. Evergreen advanced money on a minor's claim: that needed the court's approval, so confirm the order covers it or flag it to the attorney.",
         "Evergreen's payoff on file expired 09/15/2026: updated payoff $2,190.00. Lakeside (LOP) reduces to $2,600.00."
     ],
     "reception": {
@@ -7708,7 +7713,7 @@ const MOCK_CASES = [
         "He was on the job: workers' comp paid $9,800.00 of medical care and $4,800.00 of wages, and its lien covers both. The WC-paid bills aren't on the provider ledger: don't look for them there, and don't add them twice.",
         "The WC lien is reduced by statute, not negotiated: its share of the fees and costs, 34.53% off, $9,558.13. Tell the attorney that the carrier also takes a credit against Andre's future WC benefits, so he must hear that before he signs.",
         "Desert Sky's statement on file (07/01/2026) predates NevadaCare's $980.00 payment and the $1,320.00 adjustment: request an updated bill ($700.00, reduced to $500.00).",
-        "Two different liens for two different payers: NevadaCare paid the chiropractic that WC denied. Its $980.00 is reduced by one-third to $653.33 (fully insured, Nevada law).",
+        "Two different liens for two different payers: NevadaCare paid the chiropractic that WC denied. Its $980.00 is reduced by its pro-rata share of the fee and costs to $641.57 (fully insured, Nevada law).",
         "Ridgeline's payoff on file expired 08/31/2026: updated payoff $4,260.00."
     ],
     "reception": {
