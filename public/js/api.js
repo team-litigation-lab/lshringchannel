@@ -9,10 +9,10 @@
   let memToken = store.get(K_TOKEN), memMe = null;
   try { memMe = JSON.parse(store.get(K_ME) || 'null'); } catch (e) { memMe = null; }
 
-  /* 🔓 A sign-in lasts until 8 hours with no activity (src/auth.js). The token is kept in the browser, so closing the tab or
-     the browser doesn't sign anyone out; every answer to a signed-in request carries a fresh 8-hour token (X-Session-Token),
-     and an open page asks for one every few minutes and when it's looked at again. After 8 hours with nothing open,
-     the old token is refused and the page goes back to the sign-in. */
+  /* 🔓 A trainee is never signed out for being idle (30 days, started again with use); a trainer's sign-in ends after 8 hours
+     with no activity (src/auth.js). The token is kept in the browser, so closing the tab or the browser doesn't sign anyone
+     out; a signed-in request's answer carries a fresh token (X-Session-Token), and an open page asks for one every few
+     minutes and when it's looked at again. Once a token has run out it is refused and the page goes back to the sign-in. */
   const RENEW_HEADER = 'X-Session-Token', RENEW_EVERY_MS = 10 * 60 * 1000;
   function renewed(res) {
     const t = res && res.headers && res.headers.get(RENEW_HEADER);
@@ -80,7 +80,7 @@
     initials(name) { return String(name || '').split(/\s+/).filter(Boolean).map((w) => w[0]).join('').slice(0, 3).toUpperCase(); }
   };
 
-  // An open page keeps its sign-in going (a laptop that slept past 8 hours finds it ended when it wakes); another tab's
+  // An open page keeps its sign-in going (a trainer's laptop that slept past 8 hours finds it ended when it wakes); another tab's
   // fresh token is taken up here too.
   let lastRenew = Date.now();
   function keepSignedIn() {
