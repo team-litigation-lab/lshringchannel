@@ -123,7 +123,7 @@ async function gradeThread(env, sb, id) {
   }
 }
 
-// The sign-in lasts until 8 hours with no activity (src/auth.js): a signed-in request's answer carries a fresh token.
+// A trainee's sign-in lasts 30 days from last use, a trainer's 8 hours (src/auth.js): a signed-in request's answer carries a fresh token.
 export default {
   async fetch(request, env) {
     const s = {};
@@ -199,7 +199,7 @@ async function handle(request, env, s) {
         if (!t || t.archived) return json({ error: 'Sign-in required' }, 401);
         me = { role: 't', id: t.id, name: t.name, batch: t.batch };
       }
-      s.renew = await renewToken(env, tok);   // still signed in (an archived trainee never gets here): 8 more hours
+      s.renew = await renewToken(env, tok);   // still signed in (an archived trainee never gets here): the full time again
       const body = path === '/api/recording/put' ? null : await request.json().catch(() => ({}));
 
       if (path === '/api/me') return json(me);

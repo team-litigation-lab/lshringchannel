@@ -27,28 +27,28 @@ const ok = (msg) => console.log(`✅ ${++step}. ${msg}`);
   await te.waitForFunction(() => /ext 7\d{3}/.test(document.querySelector('#device .dev-head').textContent));
   ok('From the Portal, a trainee lands on their phone (with a desk extension), signed in as their Portal name and batch; the ticket leaves the address');
 
-  // Closing the tab doesn't sign anyone out: the sign-in lasts until 8 hours with no activity (src/auth.js), and a
-  // signed-in request is answered with a fresh 8-hour token that the page keeps (public/js/api.js)
+  // Closing the tab doesn't sign anyone out: a trainee's sign-in lasts 30 days from last use (src/auth.js), and a
+  // signed-in request is answered with a fresh 30-day token that the page keeps (public/js/api.js)
   const exp0 = await te.evaluate(() => Number(String(API.token).split('.')[2]));
-  if (Math.abs(exp0 - Date.now() - 8 * 3600000) > 120000) throw new Error(`A new sign-in lasts ${((exp0 - Date.now()) / 3600000).toFixed(2)} h, not 8`);
-  // a token 7 hours into its 8 (signed here with the test's secret, tests/run.sh): the answer carries a fresh 8-hour one
+  if (Math.abs(exp0 - Date.now() - 720 * 3600000) > 120000) throw new Error(`A new sign-in lasts ${((exp0 - Date.now()) / 3600000).toFixed(2)} h, not 720`);
+  // a token with an hour left (signed here with the test's secret, tests/run.sh): the answer carries a fresh 30-day one
   const { makeToken } = await import('../src/auth.js');
   const tid = await te.evaluate(() => API.me.id);
   const aged = await makeToken({ ADMIN_PASSPHRASE: 'test-pass' }, 't', tid, 1);
   const r1 = await fetch(B + '/api/me', { method: 'POST', headers: { Authorization: 'Bearer ' + aged } });
   const fresh = r1.headers.get('X-Session-Token');
-  if (r1.status !== 200 || !fresh || Math.abs(Number(fresh.split('.')[2]) - Date.now() - 8 * 3600000) > 120000) throw new Error(`A signed-in request 7 hours in wasn't given 8 more hours (${r1.status}, ${fresh})`);
+  if (r1.status !== 200 || !fresh || Math.abs(Number(fresh.split('.')[2]) - Date.now() - 720 * 3600000) > 120000) throw new Error(`A signed-in request with an hour left wasn't given 30 more days (${r1.status}, ${fresh})`);
   const forged = aged.split('.'); forged[2] = String(Date.now() + 8 * 3600000);
   if ((await fetch(B + '/api/me', { method: 'POST', headers: { Authorization: 'Bearer ' + forged.join('.') } })).status !== 401) throw new Error('A token with its expiry pushed out by hand was accepted');
-  const expired = await makeToken({ ADMIN_PASSPHRASE: 'test-pass' }, 't', tid, -1);   // last used 9 hours ago
-  if ((await fetch(B + '/api/me', { method: 'POST', headers: { Authorization: 'Bearer ' + expired } })).status !== 401) throw new Error('A sign-in idle past 8 hours was still accepted');
+  const expired = await makeToken({ ADMIN_PASSPHRASE: 'test-pass' }, 't', tid, -1);   // ran out an hour ago
+  if ((await fetch(B + '/api/me', { method: 'POST', headers: { Authorization: 'Bearer ' + expired } })).status !== 401) throw new Error('A sign-in that had run out was still accepted');
   const reopened = await te.context().newPage();
   await te.close();
   await reopened.goto(B + '/');
   await reopened.waitForSelector('#device .lcd');
   const again = await reopened.evaluate(() => ({ name: App.me && App.me.name, url: location.href }));
   if (again.name !== 'Riley Santos') throw new Error('After closing the tab: ' + JSON.stringify(again));
-  ok('Closing the tab doesn\'t sign a trainee out: opened again, LSH CommX is on their phone, signed in for 8 hours from their last activity');
+  ok('Closing the tab doesn\'t sign a trainee out: opened again, LSH CommX is on their phone, signed in for 30 days from their last activity');
   te = reopened;
 
   // Each ticket works once: the same link from history or another browser is no use
